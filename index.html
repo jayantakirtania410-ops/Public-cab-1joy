@@ -1992,10 +1992,10 @@ table { display:block; overflow-x:auto; }
         </div>
         <div class="space-y-2 border border-white/10 rounded-xl p-3">
           <label class="text-sm text-yellow-300 font-extrabold">Driver Photo & Required Documents *</label>
-          <div class="space-y-1"><label for="drvRegPhoto" class="block text-xs text-gray-200 font-semibold">1. Driver Profile Photo (Camera / Gallery — saved under 100 KB)</label><input id="drvRegPhoto" type="file" accept="image/*" capture="environment" class="w-full text-xs" /><p id="status_drvRegPhoto" class="text-[11px] text-gray-400">ফাইল নির্বাচন করা হয়নি</p></div>
-          <div class="space-y-1"><label for="drvRegLicense" class="block text-xs text-gray-200 font-semibold">2. Driving License Photo (Camera / Gallery — saved under 100 KB)</label><input id="drvRegLicense" type="file" accept="image/*" capture="environment" class="w-full text-xs" /><p id="status_drvRegLicense" class="text-[11px] text-gray-400">ফাইল নির্বাচন করা হয়নি</p></div>
-          <div class="space-y-1"><label for="drvRegIdDoc" class="block text-xs text-gray-200 font-semibold">3. ID Proof / Aadhaar / Voter ID Photo (saved under 100 KB)</label><input id="drvRegIdDoc" type="file" accept="image/*" capture="environment" class="w-full text-xs" /><p id="status_drvRegIdDoc" class="text-[11px] text-gray-400">ফাইল নির্বাচন করা হয়নি</p></div>
-          <div class="space-y-1"><label for="drvRegVehicleDoc" class="block text-xs text-gray-200 font-semibold">4. Vehicle RC / Registration Document Photo (saved under 100 KB)</label><input id="drvRegVehicleDoc" type="file" accept="image/*" capture="environment" class="w-full text-xs" /><p id="status_drvRegVehicleDoc" class="text-[11px] text-gray-400">ফাইল নির্বাচন করা হয়নি</p></div>
+          <div class="space-y-1"><label for="drvRegPhoto" class="block text-xs text-gray-200 font-semibold">1. Driver Profile Photo (Camera / Gallery — saved under 100 KB)</label><input id="drvRegPhoto" type="file" accept="image/*" class="w-full text-xs" /><p id="status_drvRegPhoto" class="text-[11px] text-gray-400">ফাইল নির্বাচন করা হয়নি</p></div>
+          <div class="space-y-1"><label for="drvRegLicense" class="block text-xs text-gray-200 font-semibold">2. Driving License Photo (Camera / Gallery — saved under 100 KB)</label><input id="drvRegLicense" type="file" accept="image/*" class="w-full text-xs" /><p id="status_drvRegLicense" class="text-[11px] text-gray-400">ফাইল নির্বাচন করা হয়নি</p></div>
+          <div class="space-y-1"><label for="drvRegIdDoc" class="block text-xs text-gray-200 font-semibold">3. ID Proof / Aadhaar / Voter ID Photo (saved under 100 KB)</label><input id="drvRegIdDoc" type="file" accept="image/*" class="w-full text-xs" /><p id="status_drvRegIdDoc" class="text-[11px] text-gray-400">ফাইল নির্বাচন করা হয়নি</p></div>
+          <div class="space-y-1"><label for="drvRegVehicleDoc" class="block text-xs text-gray-200 font-semibold">4. Vehicle RC / Registration Document Photo (saved under 100 KB)</label><input id="drvRegVehicleDoc" type="file" accept="image/*" class="w-full text-xs" /><p id="status_drvRegVehicleDoc" class="text-[11px] text-gray-400">ফাইল নির্বাচন করা হয়নি</p></div>
           <div id="driverUploadProgress" class="hidden text-xs text-yellow-300 font-semibold" aria-live="polite"></div>
           <p class="text-[10px] text-gray-400">প্রতিটি ঘরে নির্দিষ্ট ডকুমেন্ট দিন। সব ফাইল সফলভাবে আপলোড ও রেজিস্ট্রেশন সেভ হলে Success দেখাবে। Public Cab approval না পাওয়া পর্যন্ত account Pending থাকবে।</p>
         </div>
@@ -3465,6 +3465,26 @@ table { display:block; overflow-x:auto; }
       return score;
     }
 
+    const PC_LOCATION_CACHE_KEY = "pc_location_search_cache_v2";
+    const PC_SELECTED_LOCATION_KEY = "pc_selected_locations_v2";
+    const PC_POPULAR_WB = [
+      {name:"Biswa Bangla Gate, New Town, Kolkata, West Bengal",lat:22.5769,lng:88.4731,state:"West Bengal",city:"Kolkata",source:"popular"},
+      {name:"Howrah Railway Station, Howrah, West Bengal",lat:22.5838,lng:88.3426,state:"West Bengal",city:"Howrah",source:"popular"},
+      {name:"Sealdah Railway Station, Kolkata, West Bengal",lat:22.5676,lng:88.3697,state:"West Bengal",city:"Kolkata",source:"popular"},
+      {name:"Kolkata Airport, Dum Dum, West Bengal",lat:22.6547,lng:88.4467,state:"West Bengal",city:"Kolkata",source:"popular"},
+      {name:"Kalyani, Nadia, West Bengal",lat:22.9750,lng:88.4345,state:"West Bengal",city:"Kalyani",source:"popular"},
+      {name:"Chakdaha, Nadia, West Bengal",lat:23.0530,lng:88.5200,state:"West Bengal",city:"Chakdaha",source:"popular"},
+      {name:"Krishnanagar, Nadia, West Bengal",lat:23.4000,lng:88.5000,state:"West Bengal",city:"Krishnanagar",source:"popular"},
+      {name:"Durgapur, West Bengal",lat:23.5204,lng:87.3119,state:"West Bengal",city:"Durgapur",source:"popular"},
+      {name:"Siliguri, West Bengal",lat:26.7271,lng:88.3953,state:"West Bengal",city:"Siliguri",source:"popular"},
+      {name:"Bardhaman, West Bengal",lat:23.2324,lng:87.8615,state:"West Bengal",city:"Bardhaman",source:"popular"}
+    ];
+    function pcReadLocationCache(){ try{return JSON.parse(localStorage.getItem(PC_LOCATION_CACHE_KEY)||"{}")}catch(_){return {}} }
+    function pcWriteLocationCache(cache){ try{localStorage.setItem(PC_LOCATION_CACHE_KEY,JSON.stringify(cache))}catch(_){} }
+    function pcCacheLocationQuery(q,items){ if(!q||!items?.length)return; const c=pcReadLocationCache(); c[normalizeLocationSearchText(q)]={at:Date.now(),items:items.slice(0,40)}; try{const keys=Object.keys(c).sort((a,b)=>(c[b].at||0)-(c[a].at||0)).slice(0,120);const trimmed={};keys.forEach(k=>trimmed[k]=c[k]);pcWriteLocationCache(trimmed)}catch(_){} }
+    function pcTypoMatch(token,word){ if(token===word||word.includes(token)||token.includes(word))return true;if(Math.abs(token.length-word.length)>1||token.length<4)return false;let i=0,j=0,d=0;while(i<token.length&&j<word.length){if(token[i]===word[j]){i++;j++}else{if(++d>1)return false;if(token.length>word.length)i++;else if(word.length>token.length)j++;else{i++;j++}}}return d+(token.length-i)+(word.length-j)<=1; }
+    function pcFallbackLocations(q){const norm=normalizeLocationSearchText(q);const tokens=locationQueryTokens(q);let pool=[...(Array.isArray(INDIA_WB_LOCATIONS)?INDIA_WB_LOCATIONS:[]),...PC_POPULAR_WB];const matched=pool.map(x=>({...x,matchScore:scoreLocationMatch(q,x)})).filter(x=>x.matchScore>0);if(!matched.length&&tokens.length){const fuzzy=pool.map(x=>{const words=normalizeLocationSearchText(x.name||"").split(" ");const hit=tokens.filter(t=>words.some(w=>pcTypoMatch(t,w))).length;return {...x,matchScore:hit*8}}).filter(x=>x.matchScore>0).sort((a,b)=>b.matchScore-a.matchScore);matched.push(...fuzzy.slice(0,12))}if(!matched.length)return PC_POPULAR_WB.map(x=>({...x,region:"Popular West Bengal places"}));return matched.slice(0,20)}
+
     function searchLocationSuggestions(type, query) {
       const box = document.getElementById(type === 'pickup' ? 'pickupSuggestions' : 'dropSuggestions');
       const q = (query || '').trim();
@@ -3508,8 +3528,11 @@ table { display:block; overflow-x:auto; }
         ].map(v => String(v || '').trim()).filter(v => v.length >= 2))].slice(0, 6);
         const biasPoint = lastKnownCustomerGPS || (pickupCoords.lat != null ? pickupCoords : (dropCoords.lat != null ? dropCoords : null));
         const photonUrl = v => `https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=30&lang=en${biasPoint ? `&lat=${biasPoint.lat}&lon=${biasPoint.lng}` : ''}`;
-        const all = INDIA_WB_LOCATIONS.filter(x => scoreLocationMatch(q, x) > 0).map(x=>({...x,state:'West Bengal',source:'local'}));
-        const seen = new Set();
+        const cache=pcReadLocationCache();
+        const cachedEntry=cache[normalized] || Object.entries(cache).find(([k,v])=>k&&normalized&& (k.includes(normalized)||normalized.includes(k)) && (v.items||[]).length)?.[1];
+        const all = [...(Array.isArray(INDIA_WB_LOCATIONS)?INDIA_WB_LOCATIONS:[]),...PC_POPULAR_WB].filter(x => scoreLocationMatch(q, x) > 0).map(x=>({...x,state:x.state||'West Bengal',source:x.source||'local'}));
+        if(cachedEntry?.items) all.push(...cachedEntry.items.map(x=>({...x,source:'cache'})));
+        const seen = new Set(all.map(x=>`${Number(x.lat).toFixed(5)},${Number(x.lng).toFixed(5)}`));
         const addPhoton = payload => (payload?.features || []).forEach(f => {
           const p=f.properties||{}, c=f.geometry?.coordinates||[];
           const lat=Number(c[1]), lng=Number(c[0]);
@@ -3537,11 +3560,8 @@ table { display:block; overflow-x:auto; }
             ...wbFar.map(x=>({...x,region:'West Bengal — other results'})),
             ...otherFar.map(x=>({...x,region:'Other India — further results'}))
           ];
-          if (finalItems.length) renderSuggestionItems(type, finalItems, box);
-          else {
-            box.innerHTML = '<div class="px-3 py-2 text-xs text-gray-600">এখনও নির্ভরযোগ্য ফলাফল মেলেনি। বানান/ইংরেজি নাম দিয়ে আবার খোঁজা হচ্ছে...</div>';
-            box.classList.remove('hidden');
-          }
+          if (finalItems.length) { pcCacheLocationQuery(q,finalItems); renderSuggestionItems(type, finalItems, box); }
+          else { const fallback=pcFallbackLocations(q).map(x=>({...x,region:'Popular West Bengal places'})); pcCacheLocationQuery(q,fallback); renderSuggestionItems(type,fallback,box); }
         };
 
         try {
@@ -3567,9 +3587,10 @@ table { display:block; overflow-x:auto; }
           }, wait);
         } catch (err) {
           if (seq !== locationSearchSequence[type]) return;
-          box.innerHTML = '<div class="px-3 py-2 text-xs text-amber-700">লোকেশন সার্চে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন অথবা ম্যাপ থেকে পয়েন্ট করুন।</div>';
+          const offlineItems=pcFallbackLocations(q).map(x=>({...x,region:'Saved / popular West Bengal places'}));
+          renderSuggestionItems(type,offlineItems,box);
         }
-      }, 180);
+      }, 80);
     }
 
     function renderSuggestionItems(type, items, box) {
@@ -3599,6 +3620,7 @@ table { display:block; overflow-x:auto; }
 
     function selectLocationItem(type, lat, lng, name) {
       const coords = { lat: Number(lat), lng: Number(lng), name: String(name || '') };
+      try { const saved=JSON.parse(localStorage.getItem(PC_SELECTED_LOCATION_KEY)||"[]"); saved.unshift({...coords,selectedAt:Date.now()}); localStorage.setItem(PC_SELECTED_LOCATION_KEY,JSON.stringify(saved.slice(0,100))); pcCacheLocationQuery(coords.name,[coords]); } catch(_){}
       if (type === 'pickup') {
         pickupCoords = coords;
         document.getElementById("pickupInput").value = coords.name;
@@ -3950,7 +3972,7 @@ table { display:block; overflow-x:auto; }
         synth.cancel();
         const success = kind === "success";
         const phrases = success
-          ? ["Access granted.", "Founder and Owner, Mr. Joyanta Kirtaniya.", "Welcome to Public Cab."]
+          ? ["Access granted.", "Founder, Mr. Joyanta Kirtaniya.", "Welcome to Public Cab."]
           : ["Access denied. Public Cab."];
         const voices = synth.getVoices ? synth.getVoices() : [];
         const voice = voices.find(v => /^en-IN$/i.test(v.lang))
@@ -5665,74 +5687,63 @@ Note: Pickup OTP / PIN is not included in this message.`;
       const driver = allDrivers[driverId];
       if (!driver) { showToast("Driver record not found"); return; }
       const docs = [
-        ["Profile Photo", driver.profilePhotoUrl],
         ["Driving License", driver.documents?.licenseUrl],
         ["ID Proof", driver.documents?.idDocUrl],
         ["Vehicle RC", driver.documents?.vehicleDocUrl]
       ].filter(x => !!x[1]);
-      if (!docs.length) { showToast("No documents available for this driver"); return; }
+      if (!driver.profilePhotoUrl && !docs.length) { showToast("No driver details or documents available"); return; }
       if (!window.jspdf?.jsPDF) { showToast("PDF library is unavailable. Check internet connection and reload."); return; }
-
       const btn = document.querySelector(`button[onclick="adminDownloadDriverDocumentsPDF('${driverId}')"]`);
       const oldText = btn?.textContent;
       if (btn) { btn.disabled = true; btn.textContent = "Preparing PDF…"; }
       try {
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
-        let pageAdded = false;
-        for (const [label, url] of docs) {
-          const response = await fetch(url);
-          if (!response.ok) throw new Error(label + " download failed (" + response.status + ")");
-          const blob = await response.blob();
-          if (blob.type === "application/pdf" || /\.pdf(?:$|\?)/i.test(url)) {
-            if (!window.pdfjsLib) {
-              await new Promise((resolve, reject) => {
-                const sc = document.createElement("script");
-                sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-                sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc);
-              });
-              window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const brand = String(appSettings.brandName || "Public Cab");
+        const name = String(driver.name || driver.fullName || "Driver");
+        const dateVal = v => v ? (typeof v === "number" ? new Date(v) : new Date(v)).toLocaleString("en-IN") : "Not recorded";
+        const fields = [
+          ["Driver Name", name], ["Driver ID", driver.id || driverId], ["Registration Date", dateVal(driver.createdAt || driver.registeredAt || driver.registrationDate || driver.createdOn)],
+          ["Approval / Verification Date", dateVal(driver.verifiedAt || driver.approvedAt || driver.approvalDate)], ["Status", driver.status || (driver.verified ? "Verified" : "Pending")],
+          ["Phone", driver.phone || driver.mobile || "Not provided"], ["Email", driver.email || "Not provided"], ["Address", driver.address || driver.fullAddress || driver.village || driver.city || driver.district || "Not provided"],
+          ["Service Category", driver.category || driver.serviceCategory || "Not provided"], ["Vehicle Name / Model", driver.vehicleName || driver.vehicleModel || driver.vehicle || driver.carName || "Not provided"],
+          ["Vehicle Type", driver.vehicleType || driver.category || "Not provided"], ["Vehicle Number", driver.vehicleNumber || driver.plate || driver.registrationNumber || "Not provided"],
+          ["Vehicle Color", driver.vehicleColor || driver.color || "Not provided"], ["Online Status", driver.isOnline ? "Online" : "Offline"],
+          ["Subscription Status", driver.subscriptionActive ? "Active" : (driver.subscriptionStatus || "Not provided")], ["Subscription Expiry", dateVal(driver.subscriptionExpiresAt)],
+          ["Approved / Updated By", driver.adminStatusUpdatedBy || "Not recorded"], ["Last Status Update", dateVal(driver.adminStatusUpdatedAt)],
+          ["Wallet / Platform Fee Due", "₹" + String(driver.platformFeeDue || 0)], ["Extra Charge Due", "₹" + String(driver.extraChargeDue || 0)]
+        ];
+        pdf.setFont("helvetica","bold"); pdf.setFontSize(17); pdf.text(brand,14,17);
+        pdf.setFontSize(13); pdf.text("Complete Driver Profile & Documents",14,25);
+        pdf.setFont("helvetica","normal"); pdf.setFontSize(8); pdf.text("Generated: " + new Date().toLocaleString("en-IN"),14,31);
+        pdf.setFont("helvetica","bold"); pdf.setFontSize(12); pdf.text(name.slice(0,90),14,39);
+        if (driver.profilePhotoUrl) {
+          try {
+            const r=await fetch(driver.profilePhotoUrl); if(r.ok){const blob=await r.blob();const data=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob);});
+              const props=pdf.getImageProperties(data);const scale=Math.min(45/props.width,55/props.height);pdf.addImage(data,blob.type.includes("png")?"PNG":"JPEG",14,44,props.width*scale,props.height*scale,undefined,"FAST");
             }
-            const data = new Uint8Array(await blob.arrayBuffer());
-            const sourcePdf = await window.pdfjsLib.getDocument({ data }).promise;
-            for (let n = 1; n <= sourcePdf.numPages; n++) {
-              const page = await sourcePdf.getPage(n);
-              const viewport = page.getViewport({ scale: 1.5 });
-              const canvas = document.createElement("canvas");
-              canvas.width = viewport.width; canvas.height = viewport.height;
-              await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-              if (pageAdded) pdf.addPage();
-              pdf.setFontSize(11); pdf.text(label + " — Page " + n, 12, 10);
-              pdf.addImage(canvas.toDataURL("image/jpeg", 0.82), "JPEG", 10, 16, 190, 270, undefined, "FAST");
-              pageAdded = true;
-              canvas.width = 1; canvas.height = 1;
-            }
-          } else if (blob.type.startsWith("image/") || /\.(png|jpe?g|webp)(?:$|\?)/i.test(url)) {
-            const dataUrl = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(reader.result);
-              reader.onerror = reject;
-              reader.readAsDataURL(blob);
-            });
-            const format = blob.type.includes("png") ? "PNG" : "JPEG";
-            const props = pdf.getImageProperties(dataUrl);
-            const ratio = Math.min(190 / props.width, 260 / props.height);
-            if (pageAdded) pdf.addPage();
-            pdf.setFontSize(12); pdf.text(label, 12, 12);
-            pdf.addImage(dataUrl, format, 10, 20, props.width * ratio, props.height * ratio, undefined, "FAST");
-            pageAdded = true;
-          } else {
-            throw new Error(label + " is not a supported image or PDF file");
-          }
+          } catch(photoErr){console.warn("Driver profile photo could not be embedded",photoErr);}
         }
-        pdf.save(`Driver-${driver.id}-All-Documents.pdf`);
-        showToast("All available driver documents downloaded as one PDF");
-      } catch (e) {
-        console.error("Combined driver PDF error:", e);
-        showToast("PDF তৈরি হয়নি: " + (e.message || "ডকুমেন্ট পড়া যায়নি"));
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = oldText || "Download All Documents (PDF)"; }
-      }
+        const tableStart=driver.profilePhotoUrl?104:48;
+        if(pdf.autoTable) pdf.autoTable({startY:tableStart,head:[["Driver Detail","Value"]],body:fields.map(([k,v])=>[k,String(v??"—")]),styles:{font:"helvetica",fontSize:8,cellPadding:2.3,overflow:"linebreak",valign:"top"},headStyles:{fillColor:[30,41,59]},columnStyles:{0:{cellWidth:55,fontStyle:"bold"},1:{cellWidth:125}},margin:{left:14,right:14}});
+        else {let y=tableStart;fields.forEach(([k,v])=>{pdf.text(pdf.splitTextToSize(k+": "+String(v??"—"),180),14,y);y+=6;});}
+        let pageAdded=true;
+        for (const [label,url] of docs) {
+          const response=await fetch(url);if(!response.ok)throw new Error(label+" download failed ("+response.status+")");
+          const blob=await response.blob();
+          if(blob.type==="application/pdf"||/\.pdf(?:$|\?)/i.test(url)){
+            if(!window.pdfjsLib){await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
+            const source=await window.pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+            for(let n=1;n<=source.numPages;n++){const page=await source.getPage(n),viewport=page.getViewport({scale:1.5}),canvas=document.createElement("canvas");canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;pdf.addPage();pdf.setFontSize(11);pdf.text(label+" — Page "+n,12,10);pdf.addImage(canvas.toDataURL("image/jpeg",0.82),"JPEG",10,16,190,270,undefined,"FAST");canvas.width=1;canvas.height=1;}
+          } else if(blob.type.startsWith("image/")||/\.(png|jpe?g|webp)(?:$|\?)/i.test(url)){
+            const data=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob);});const props=pdf.getImageProperties(data),ratio=Math.min(190/props.width,260/props.height);pdf.addPage();pdf.setFontSize(12);pdf.text(label,12,12);pdf.addImage(data,blob.type.includes("png")?"PNG":"JPEG",10,20,props.width*ratio,props.height*ratio,undefined,"FAST");
+          } else throw new Error(label+" is not a supported image or PDF file");
+        }
+        const safeName=name.replace(/[^a-z0-9_-]+/gi,"_").replace(/^_+|_+$/g,"")||"Driver";
+        pdf.save(`${safeName}_Driver_Complete_Details.pdf`);
+        showToast("Complete driver details and available documents PDF downloaded");
+      } catch(e) { console.error("Complete driver PDF error:",e);showToast("PDF তৈরি হয়নি: "+(e.message||"ডকুমেন্ট পড়া যায়নি")); }
+      finally { if(btn){btn.disabled=false;btn.textContent=oldText||"Download All Documents (PDF)";} }
     }
 
     async function adminSetDriverStatus(id, status) {
@@ -6624,7 +6635,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
       if(pcThemeTimer){clearTimeout(pcThemeTimer);clearInterval(pcThemeTimer);pcThemeTimer=null;}
       const baseIndex=((Number(appSettings.themeIndex)||0)%50+50)%50;
       const interval=6*60*60*1000;
-      const changedAt=Number(appSettings.themeChangedAt)||Date.now();
+      const changedAt=Number(appSettings.themeBroadcast?.updatedAt||appSettings.themeBroadcast?.revision||appSettings.themeChangedAt)||Date.now();
       const applySynchronizedTheme=()=>{
         const elapsed=appSettings.autoTheme===false?0:Math.max(0,Math.floor((Date.now()-changedAt)/interval));
         const effectiveIndex=(baseIndex+elapsed)%50;
@@ -6737,6 +6748,13 @@ Note: Pickup OTP / PIN is not included in this message.`;
         const val = snap.val();
         if (val) {
           appSettings = { ...appSettings, ...val, brandName: "Public Cab" };
+          // Apply the newest global theme broadcast on every connected client immediately.
+          const broadcast=val.themeBroadcast;
+          if(broadcast&&Number.isFinite(Number(broadcast.themeIndex))){
+            appSettings.themeIndex=Math.max(0,Math.min(49,Number(broadcast.themeIndex)));
+            if(typeof broadcast.autoTheme==="boolean")appSettings.autoTheme=broadcast.autoTheme;
+            if(Number(broadcast.updatedAt||broadcast.revision))appSettings.themeChangedAt=Number(broadcast.updatedAt||broadcast.revision);
+          }
         }
         appSettings.brandName = "Public Cab";
         renderGlobalAppDownloadButton();
@@ -6979,7 +6997,9 @@ async function saveThemeSettings(){
  const sel=document.getElementById("admThemeSelect"),autoEl=document.getElementById("admAutoThemeToggle");
  if(!sel||!sel.options.length){showToast("Theme list is not ready. Reopen the Ads & Themes section.");return;}
  const themeIndex=Math.max(0,Math.min(49,Number(sel.value)||0)),autoTheme=!!autoEl?.checked,now=Date.now();
- try{await db.ref("settings").update({themeIndex,autoTheme,themeChangedAt:now,themeRotationHours:6});appSettings.themeIndex=themeIndex;appSettings.autoTheme=autoTheme;appSettings.themeChangedAt=now;applyPublicCabTheme(themeIndex);startPcThemeRotation();pcRenderThemePicker();showToast("Theme saved successfully. Automatic change: every 6 hours.");}
+ // Broadcast one authoritative theme configuration through Firebase for every app/device.
+ const globalTheme={themeIndex,autoTheme,themeChangedAt:now,themeRotationHours:6,themeBroadcast:{themeIndex,autoTheme,updatedAt:now,revision:now}};
+ try{await db.ref("settings").update(globalTheme);appSettings={...appSettings,...globalTheme};applyPublicCabTheme(themeIndex);startPcThemeRotation();pcRenderThemePicker();showToast("Global theme saved and broadcast to all connected Public Cab devices.");}
  catch(e){showToast("Theme save failed: "+(e.message||e));}
 }
 async function saveFleetControls(){
