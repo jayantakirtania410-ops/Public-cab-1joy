@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+    <link rel="manifest" id="pcInlineManifest">
+  <meta name="theme-color" content="#9b1450">
+  <link rel="apple-touch-icon" id="pcInlineAppleIcon" href="">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Public Cab</title>
+  <title>Public Cab — Customer & Driver</title>
   <meta name="description" content="Public Cab — Ride, Parcel, Shop, Mechanic & Hotel services.">
   <meta property="og:title" content="Public Cab — All-in-One Super App">
   <meta property="og:description" content="Ride, Parcel, Shop, Mechanic & Hotel services with Public Cab.">
@@ -367,6 +370,14 @@ table { display:block; overflow-x:auto; }
         padding-top: 52px !important;
       }
     }
+    /* AUTH/PARTNER PAGES: header is hidden here, so remove the reserved fixed-header gap. */
+    #mainAppWrapper:has(#driverAuthView:not(.hidden)),
+    #mainAppWrapper:has(#partnerPanelView:not(.hidden)),
+    #mainAppWrapper:has(#servicePortalView:not(.hidden)) {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+
     /* Do not turn the page wrapper into a scrolling/overflow clipping container. */
     html, body {
       overflow-x: hidden !important;
@@ -1012,6 +1023,16 @@ table { display:block; overflow-x:auto; }
   if (pcSharedFavicon && window.PC_SHARED_LOGO_DATA) {
     pcSharedFavicon.href = window.PC_SHARED_LOGO_DATA;
   }
+  // Inline PWA manifest: keeps deployment to exactly the two HTML files; icon reuses embedded company logo.
+  (function pcInlineManifestInit(){
+    const manifestLink=document.getElementById('pcInlineManifest');
+    const appleIcon=document.getElementById('pcInlineAppleIcon');
+    const logo=window.PC_SHARED_LOGO_DATA||'';
+    if(appleIcon&&logo)appleIcon.href=logo;
+    if(!manifestLink||!logo)return;
+    const manifest={name:'Public Cab',short_name:'Public Cab',start_url:new URL('index.html',location.href).href,scope:new URL('./',location.href).href,display:'standalone',orientation:'portrait',background_color:'#101a2e',theme_color:'#9b1450',icons:[{src:logo,sizes:'512x512',type:'image/jpeg',purpose:'any maskable'}]};
+    try{const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});manifestLink.href=URL.createObjectURL(blob);}catch(e){console.warn('Inline manifest setup failed',e);}
+  })();
 </script>
 
 
@@ -1248,6 +1269,33 @@ table { display:block; overflow-x:auto; }
  #driverDashboardView.pc-driver-has-active-ride #driverActiveRideCard > .bg-white\/90{gap:6px!important;padding:8px!important}
 }
 </style>
+
+<style id="pc-drawer-visible-mode-switch-v1">
+  /* Drawer sits above the fixed app header and its mode shortcuts are visible below the drawer brand. */
+  #sideDrawerOverlay{z-index:1001 !important}
+  #sideDrawer{z-index:1002 !important;max-height:100dvh; padding-top:max(12px,env(safe-area-inset-top)); padding-bottom:max(12px,env(safe-area-inset-bottom)); overscroll-behavior:contain; scrollbar-width:thin}
+  #sideDrawer > div:first-child{flex:0 0 auto}
+  #sideDrawer > div:last-child{flex:0 0 auto}
+  #sideDrawer button{min-width:0;white-space:normal;line-height:1.25}
+  #sideDrawer button span{overflow-wrap:anywhere;text-align:center}
+  @media(max-height:560px){#sideDrawer{padding-top:8px;padding-bottom:8px}#sideDrawer .mt-3.mb-3{margin-top:8px;margin-bottom:8px}}
+</style>
+
+<style id="pc-fare-history-responsive-v2">
+html,body{width:100%;max-width:100%;overflow-x:hidden}*{box-sizing:border-box}
+.pc-ride-ledger{width:100%;max-width:100%;min-width:0}
+.pc-ride-summary::-webkit-details-marker{display:none}
+.pc-ride-summary{list-style:none;min-height:76px;align-items:center}
+.pc-ride-summary:after{content:'＋';color:#aeb8c8;font-size:17px;flex:0 0 auto}
+.pc-ride-ledger[open]>.pc-ride-summary:after{content:'−'}
+.pc-ride-detail{min-width:0;overflow-wrap:anywhere}
+.pc-ride-detail .flex{min-width:0;align-items:flex-start}
+.pc-ride-detail .flex>span{min-width:0;overflow-wrap:anywhere}
+.pc-ride-detail b{white-space:nowrap}
+@media(max-width:420px){.pc-ride-summary{padding:11px;gap:8px}.pc-ride-summary>strong{font-size:13px}.pc-ride-detail{padding:10px}.pc-ride-detail .text-xs{font-size:11px}}
+</style>
+
+<style id="pc-public-only-mode">#adminLoginModal,#adminPanelWrapper{display:none!important}#mainAppWrapper{display:block!important}</style>
 </head>
 <body>
   <div id="pcAccountRestriction" class="hidden fixed inset-0 z-[99998] bg-slate-950/95 text-white flex items-center justify-center p-5">
@@ -1358,8 +1406,8 @@ table { display:block; overflow-x:auto; }
     </header>
 
     <!-- SIDE DRAWER MENU -->
-    <div id="sideDrawerOverlay" onclick="toggleSideDrawer()" class="fixed inset-0 bg-black/60 z-50 hidden"></div>
-    <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 w-72 dark-navy text-white z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-4 overflow-y-auto">
+    <div id="sideDrawerOverlay" onclick="toggleSideDrawer()" class="fixed inset-0 bg-black/60 z-[1001] hidden"></div>
+    <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 w-72 dark-navy text-white z-[1002] transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-4 overflow-y-auto">
       <div>
         <div class="flex items-center justify-between pb-4 border-b border-white/10">
           <div onclick="handleSecretAdminTap()" class="flex items-center gap-2.5 cursor-pointer select-none">
@@ -1372,7 +1420,20 @@ table { display:block; overflow-x:auto; }
           <button onclick="toggleSideDrawer()" class="text-gray-400 hover:text-white"><i class="fas fa-times text-lg"></i></button>
         </div>
 
-        <div class="mt-4 space-y-1.5 text-sm">
+        <!-- Customer / Driver mode shortcuts moved into the drawer below its header, so both remain visible. -->
+        <div class="mt-3 mb-3 rounded-xl border border-white/10 bg-white/5 p-2.5">
+          <p class="text-[11px] font-bold text-gray-300 mb-2 text-center">Switch Mode</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="toggleSideDrawer();openSection('customerHomeView')" class="min-w-0 rounded-lg bg-gradient-to-r from-pink-600 to-pink-300 text-white px-2 py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-bold shadow">
+              <i class="fas fa-user text-base"></i><span>Customer Mode</span>
+            </button>
+            <button onclick="navFromDrawer('driverAuthOrDash')" class="min-w-0 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-bold shadow">
+              <i class="fas fa-car-side text-base"></i><span>Driver Mode</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-2 space-y-1.5 text-sm">
           <button onclick="navFromDrawer('customerHomeView')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-yellow-400 text-slate-900 font-semibold">
             <i class="fas fa-home w-5"></i> Customer Home
           </button>
@@ -1724,7 +1785,7 @@ table { display:block; overflow-x:auto; }
               <i class="fas fa-user text-lg mb-1"></i> Customer Mode
             </button>
             <button onclick="navFromDrawer('driverAuthOrDash')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-xl flex flex-col items-center justify-center font-bold text-xs">
-              <i class="fas fa-steering-wheel text-lg mb-1 text-emerald-600"></i> Driver Mode
+              <i class="fas fa-car-side text-lg mb-1 text-emerald-600"></i> Driver Mode
             </button>
           </div>
         </div>
@@ -2443,6 +2504,7 @@ table { display:block; overflow-x:auto; }
           <button onclick="switchAdminTab('drivers')" class="adm-nav-btn text-gray-300 hover:bg-white/10 px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-left"><i class="fas fa-taxi w-4 text-yellow-400"></i> Drivers & Verify</button>
           <button onclick="switchAdminTab('bookings')" class="adm-nav-btn text-gray-300 hover:bg-white/10 px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-left"><i class="fas fa-route w-4 text-purple-400"></i> Bookings & History</button>
           <button onclick="switchAdminTab('pricing')" class="adm-nav-btn text-gray-300 hover:bg-white/10 px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-left"><i class="fas fa-tags w-4 text-emerald-400"></i> Fare, Fee & Timings</button>
+          <button onclick="switchAdminTab('locationFares')" class="adm-nav-btn text-gray-300 hover:bg-white/10 px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-left"><i class="fas fa-map-location-dot w-4 text-cyan-400"></i> Location-wise Fare Rates</button>
           <button onclick="switchAdminTab('wallets')" class="adm-nav-btn text-gray-300 hover:bg-white/10 px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-left"><i class="fas fa-wallet w-4 text-amber-400"></i> Wallet & UPI Control</button>
           <button onclick="switchAdminTab('services')" class="adm-nav-btn text-gray-300 hover:bg-white/10 px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-left"><i class="fas fa-store w-4 text-cyan-400"></i> Service Providers</button>
           <button onclick="switchAdminTab('partners')" class="adm-nav-btn text-gray-300 hover:bg-white/10 px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-left"><i class="fas fa-users-gear w-4 text-blue-400"></i> Staff, Worker & Ref</button>
@@ -2592,6 +2654,18 @@ table { display:block; overflow-x:auto; }
         <div id="admVehiclePricingGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
+      <!-- LOCATION-WISE FARE CONTROL: unlimited rules, per-location/per-category rates -->
+      <div id="admTab_locationFares" class="adm-tab-section hidden bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-bold text-base text-slate-900">Location / PIN Code Wise Fare Control</h3><p class="text-xs text-slate-500">Create as many independent location profiles as needed. Exact pickup PIN code has priority; area/place keywords are fallback. Each profile has separate rates for every vehicle: first 3 km base fare, per-km fare after 3 km, platform fee, fixed extra charge and extra charge per km.</p></div><button onclick="pcSaveLocationFareRules()" class="yellow-grad text-slate-900 font-extrabold px-4 py-2 rounded-xl text-xs">Save All Location Rates</button></div>
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-2">
+          <h4 class="font-bold text-sm">Search Saved Location / PIN Code</h4>
+          <div class="flex flex-wrap gap-2"><input id="pcLocFareSearchInput" class="flex-1 min-w-[180px] border rounded-lg p-2 text-sm" placeholder="Enter location name or 6-digit PIN code" onkeydown="if(event.key==='Enter')pcSearchLocationFareRule()"><button type="button" onclick="pcSearchLocationFareRule()" class="bg-indigo-700 text-white rounded-lg px-4 py-2 text-xs font-bold">Search</button></div>
+          <div id="pcLocFareSearchResult" class="text-xs text-slate-600" aria-live="polite">Search a saved location to see its active fare rules.</div>
+        </div>
+        <div class="rounded-xl border border-cyan-200 bg-cyan-50 p-3 space-y-2"><h4 class="font-bold text-sm">Add Location Rule</h4><div class="grid grid-cols-1 md:grid-cols-3 gap-2"><input id="pcLocFareName" class="border rounded-lg p-2 text-sm" placeholder="Location / Area (e.g. New Town, Kolkata)"/><input id="pcLocFarePins" class="border rounded-lg p-2 text-sm" placeholder="PIN code(s), comma separated"/><input id="pcLocFareKeywords" class="border rounded-lg p-2 text-sm" placeholder="Match keywords, comma separated (optional)"/></div><button onclick="pcAddLocationFareRule()" class="bg-cyan-700 text-white rounded-lg px-4 py-2 text-xs font-bold">+ Add Location Rate Rule</button><p class="text-[11px] text-slate-600">Each new location gets its own editable page/card for every vehicle category. Rates start from the current global vehicle rates; extra/km starts at ₹0.50. PIN code is the strongest match. Avoid assigning one active PIN to two locations.</p></div>
+        <div id="pcLocationFareRulesGrid" class="space-y-3"><p class="text-xs text-slate-500">Location rate rules loading…</p></div>
+      </div>
+
       <!-- TAB 5: WALLET LIMIT (₹29 DEFAULT), VISIBILITY TOGGLE, SUBSCRIPTIONS & UPI QR -->
       <div id="admTab_wallets" class="adm-tab-section hidden space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2658,7 +2732,25 @@ table { display:block; overflow-x:auto; }
               <label class="text-xs font-semibold text-gray-600">Customer Support Call Number (With Country Code)</label>
               <input id="admSupportPhoneInput" type="tel" value="919932956815" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold mt-1" />
             </div>
-            <button onclick="savePaymentAndWhatsappSettings()" class="w-full bg-slate-900 text-yellow-400 font-extrabold py-2.5 rounded-xl text-xs">Save Payment & WhatsApp</button>
+            <div class="border-t pt-3 space-y-2">
+              <h4 class="font-extrabold text-sm text-slate-900">GST & Tax Configuration</h4>
+              <label class="flex items-center gap-2 text-xs font-semibold"><input id="admGstEnabled" type="checkbox" class="accent-emerald-600"> Apply GST</label>
+              <label class="block text-xs font-semibold">GST কে বহন করবে?<select id="admGstPayer" class="w-full border rounded-lg p-2 mt-1"><option value="customer">Customer-এর কাছ থেকে</option><option value="driver">Driver earning থেকে কাটবে</option></select></label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-xs">GST type<select id="admGstType" class="w-full border rounded-lg p-2 mt-1"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (₹)</option></select></label>
+                <label class="text-xs">GST value<input id="admGstValue" type="number" min="0" step="0.01" value="0" class="w-full border rounded-lg p-2 mt-1"></label>
+              </div>
+              <p class="text-[10px] text-slate-500">GST will be shown separately and added to the customer total. Configure only the rate applicable to your business; tax compliance should be verified with your accountant.</p>
+            </div>
+            <div class="border-t pt-3 space-y-2">
+              <h4 class="font-extrabold text-sm text-slate-900">Third-party Payment Gateway (Future Integration)</h4>
+              <label class="text-xs">Gateway provider<input id="admGatewayProvider" type="text" placeholder="e.g. Razorpay / Cashfree / PayU" class="w-full border rounded-lg p-2 mt-1"></label>
+              <label class="text-xs">Checkout / API endpoint URL<input id="admGatewayEndpoint" type="url" placeholder="https://your-server.example/payment/create-order" class="w-full border rounded-lg p-2 mt-1"></label>
+              <label class="text-xs">Public Key / Merchant ID<input id="admGatewayPublicKey" type="text" placeholder="Public key only — never enter secret keys here" class="w-full border rounded-lg p-2 mt-1"></label>
+              <label class="text-xs">Webhook verification endpoint<input id="admGatewayWebhook" type="url" placeholder="https://your-server.example/payment/webhook" class="w-full border rounded-lg p-2 mt-1"></label>
+              <p class="text-[10px] text-amber-700">These fields save integration details only. Automatic payment verification requires a secure backend, provider credentials and signed webhook verification. Never store secret keys in this HTML or Firebase client settings.</p>
+            </div>
+            <button onclick="savePaymentAndWhatsappSettings()" class="w-full bg-slate-900 text-yellow-400 font-extrabold py-2.5 rounded-xl text-xs">Save Payment, GST & Gateway Settings</button>
           </div>
         </div>
 
@@ -2993,6 +3085,7 @@ table { display:block; overflow-x:auto; }
       companyDocuments: {},
       companyExtraDocuments: [],
       driverWalletLimit: 29,
+      locationFareRules: [],
       showDriverFeeWallet: true,
       platformFeesEnabled: true,
       extraChargesEnabled: true,
@@ -3250,7 +3343,7 @@ table { display:block; overflow-x:auto; }
         clearTimeout(timer);
         if (!res.ok) return '';
         const data = await res.json();
-        return data.display_name ? data.display_name.split(',').slice(0, 4).join(', ') : '';
+        return data.display_name ? [data.display_name.split(',').slice(0, 4).join(', '), data.address?.postcode].filter(Boolean).join(', ') : '';
       } catch (e) { return ''; }
     }
 
@@ -3612,14 +3705,15 @@ table { display:block; overflow-x:auto; }
         label.className = 'truncate';
         label.textContent = item.name;
         row.appendChild(label);
-        row.addEventListener('click', () => selectLocationItem(type, item.lat, item.lng, item.name));
+        row.addEventListener('click', () => selectLocationItem(type, item.lat, item.lng, item.name, item));
         box.appendChild(row);
       });
       box.classList.remove('hidden');
     }
 
-    function selectLocationItem(type, lat, lng, name) {
-      const coords = { lat: Number(lat), lng: Number(lng), name: String(name || '') };
+    function selectLocationItem(type, lat, lng, name, meta = {}) {
+      const addr = meta.address || meta.properties || {};
+      const coords = { lat: Number(lat), lng: Number(lng), name: String(name || ''), postcode: String(meta.postcode || addr.postcode || addr.postalcode || addr.zip || '').match(/\b\d{6}\b/)?.[0] || '', city: String(meta.city || addr.city || addr.town || addr.village || addr.county || ''), district: String(meta.district || addr.district || addr.state_district || ''), state: String(meta.state || addr.state || ''), address: addr };
       try { const saved=JSON.parse(localStorage.getItem(PC_SELECTED_LOCATION_KEY)||"[]"); saved.unshift({...coords,selectedAt:Date.now()}); localStorage.setItem(PC_SELECTED_LOCATION_KEY,JSON.stringify(saved.slice(0,100))); pcCacheLocationQuery(coords.name,[coords]); } catch(_){}
       if (type === 'pickup') {
         pickupCoords = coords;
@@ -3646,6 +3740,95 @@ table { display:block; overflow-x:auto; }
       updateMapRoute();
     }
 
+    // Location-wise fare rules: exact 6-digit pickup PIN always wins; place/area keywords are fallback.
+    function pcNormalizeFareDigits(value){return String(value??"").replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[०-९]/g,d=>String("०१२३४५६७८९".indexOf(d)));}
+    function pcNormalizeFareLocation(value){return pcNormalizeFareDigits(value).toLowerCase().replace(/[^a-z0-9\u0980-\u09ff\u0900-\u097f]+/g," ").trim();}
+    function pcListValue(value){return Array.isArray(value)?value.map(String):String(value||"").split(/[;,\s]+/).filter(Boolean);}
+    function pcFindLocationFareRule(coords, category){
+      const rawAddress=coords?.address||{};
+      const rules=Array.isArray(appSettings.locationFareRules)?appSettings.locationFareRules:Object.values(appSettings.locationFareRules||{});
+      const locationParts=[coords?.name,coords?.postcode,coords?.city,coords?.district,coords?.state,rawAddress?.postcode,rawAddress?.postalcode,rawAddress?.city,rawAddress?.town,rawAddress?.village,rawAddress?.district,rawAddress?.state,rawAddress?.display_name];
+      const text=pcNormalizeFareLocation(locationParts.filter(Boolean).join(" "));
+      const pinSource=pcNormalizeFareDigits([coords?.postcode,rawAddress?.postcode,rawAddress?.postalcode,coords?.name,rawAddress?.display_name].filter(Boolean).join(" "));
+      const pin=String(pinSource.match(/(?:^|\D)(\d{6})(?:\D|$)/)?.[1]||"");
+      const ranked=rules.filter(r=>r&&r.enabled!==false).map(r=>{
+        const pins=pcListValue(r.pincodes).map(x=>pcNormalizeFareDigits(x).replace(/\D/g,""));
+        const pinHit=!!pin&&pins.includes(pin);
+        const phrases=[r.name,...pcListValue(r.keywords)].filter(Boolean).map(pcNormalizeFareLocation);
+        const phraseHit=phrases.filter(p=>p&&text.includes(p)).sort((a,b)=>b.length-a.length)[0];
+        return {r,score:pinHit?1000000+pin.length:(phraseHit?phraseHit.length*10:0)};
+      }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+      return ranked[0]?.r||null;
+    }
+    function pcRenderLocationFareRulesAdmin(){
+      const grid=document.getElementById("pcLocationFareRulesGrid");if(!grid)return;
+      const rules=Array.isArray(appSettings.locationFareRules)?appSettings.locationFareRules:Object.values(appSettings.locationFareRules||{});
+      if(!rules.length){grid.innerHTML='<div class="border rounded-xl p-3 text-sm text-slate-500">No location rates saved yet. Add your first location above.</div>';return;}
+      const cats=Object.keys(vehicleRates||{}).filter(k=>vehicleRates[k]?.name);
+      grid.innerHTML=rules.map((r,idx)=>{const id=String(r.id||("locfare_"+idx)).replace(/[^a-zA-Z0-9_-]/g,"_");const rates=r.categoryRates||{};return `<div class="border rounded-xl p-3 space-y-3 ${r.enabled===false?"opacity-70":""}"><div class="flex flex-wrap justify-between items-center gap-2"><div><b>${safeText(r.name||"Location")}</b><small class="block text-xs text-slate-500">PIN: ${safeText(pcListValue(r.pincodes).join(", ")||"—")} • Keywords: ${safeText(pcListValue(r.keywords).join(", ")||"—")}</small></div><label class="text-xs font-bold flex items-center gap-1"><input id="pcLoc_${id}_enabled" type="checkbox" ${r.enabled===false?"":"checked"}> Active</label><span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-1">SAVED • EDIT MANUALLY</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-2"><label class="text-xs">Location name<input id="pcLoc_${id}_name" value="${safeText(r.name||"")}" class="w-full border rounded p-2 mt-1"></label><label class="text-xs">PIN code(s)<input id="pcLoc_${id}_pins" value="${safeText((r.pincodes||[]).join(","))}" class="w-full border rounded p-2 mt-1"></label><label class="text-xs md:col-span-2">Match keywords<input id="pcLoc_${id}_keywords" value="${safeText((r.keywords||[]).join(","))}" class="w-full border rounded p-2 mt-1"></label></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${cats.map(k=>{const v=rates[k]||vehicleRates[k]||{},prefix=`pcLoc_${id}_${k}`;return `<div class="bg-slate-50 border rounded-lg p-2 space-y-1"><b class="text-xs">${safeText(vehicleRates[k].name||k)}</b><label class="text-[10px] block">Base fare — first 3 km (₹)<input id="${prefix}_base" type="number" min="0" step="0.5" value="${Number(v.base3km??vehicleRates[k].base3km??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Rate after 3 km — per km (₹)<input id="${prefix}_km" type="number" min="0" step="0.5" value="${Number(v.perKm??vehicleRates[k].perKm??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Platform fee (₹)<input id="${prefix}_fee" type="number" min="0" step="0.5" value="${Number(v.platformFee??vehicleRates[k].platformFee??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Fixed extra charge (₹)<input id="${prefix}_fixed" type="number" min="0" step="0.5" value="${Number(v.extraCharge??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Extra charge — per km (₹)<input id="${prefix}_extraKm" type="number" min="0" step="0.01" value="${Number(v.hiddenExtraPerKm??v.extraPerKm??0.5)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] flex gap-1 items-center"><input id="${prefix}_extraOn" type="checkbox" ${v.extraChargeEnabled===false?"":"checked"}> Extra charges ON</label></div>`}).join("")}</div><button onclick="pcSaveLocationFareRules()" class="bg-blue-700 text-white rounded-lg px-4 py-2 text-xs font-bold">Save This / All Location Rates</button></div>`}).join("");
+    }
+    function pcParseList(v){return String(v||"").split(/[;,]+/).map(x=>x.trim()).filter(Boolean);}
+    function pcCollectLocationFareRules(){const old=Array.isArray(appSettings.locationFareRules)?appSettings.locationFareRules:Object.values(appSettings.locationFareRules||{});const cats=Object.keys(vehicleRates||{}).filter(k=>vehicleRates[k]?.name);return old.map((r,idx)=>{const id=String(r.id||("locfare_"+idx)).replace(/[^a-zA-Z0-9_-]/g,"_");const rates={};cats.forEach(k=>{const prefix=`pcLoc_${id}_${k}`;if(!document.getElementById(prefix+"_base"))return;rates[k]={base3km:Math.max(0,Number(document.getElementById(prefix+"_base").value)||0),perKm:Math.max(0,Number(document.getElementById(prefix+"_km").value)||0),platformFee:Math.max(0,Number(document.getElementById(prefix+"_fee").value)||0),extraCharge:Math.max(0,Number(document.getElementById(prefix+"_fixed").value)||0),hiddenExtraPerKm:Math.max(0,Number(document.getElementById(prefix+"_extraKm").value)||0),extraChargeEnabled:document.getElementById(prefix+"_extraOn").checked};});return {...r,name:document.getElementById(`pcLoc_${id}_name`)?.value.trim()||r.name,pincodes:pcParseList(document.getElementById(`pcLoc_${id}_pins`)?.value),keywords:pcParseList(document.getElementById(`pcLoc_${id}_keywords`)?.value),enabled:document.getElementById(`pcLoc_${id}_enabled`)?.checked!==false,categoryRates:{...(r.categoryRates||{}),...rates}};});}
+    async function pcSaveLocationFareRules(){
+      try{
+        const rules=pcCollectLocationFareRules().map(r=>({...r,manualLock:true,updatedAt:Date.now()}));
+        // Transaction avoids a stale tab overwriting a newer server value. This runs only after an admin presses Save.
+        const result=await db.ref("settings/locationFareRules").transaction(()=>rules);
+        if(!result.committed)throw new Error("Save was not committed; reload and try again.");
+        appSettings.locationFareRules=result.snapshot.val()||rules;
+        pcRenderLocationFareRulesAdmin();showToast("Location rates permanently saved. They change only after an admin manually edits and saves.");
+      }catch(e){showToast("Location rates save failed: "+(e.message||e));}
+    }
+    async function pcAddLocationFareRule(){
+      const name=document.getElementById("pcLocFareName")?.value.trim();
+      const pins=pcParseList(document.getElementById("pcLocFarePins")?.value).map(pcNormalizeFareDigits);
+      const keywords=pcParseList(document.getElementById("pcLocFareKeywords")?.value);
+      if(!name&&!pins.length&&!keywords.length){showToast("Enter a location name, PIN code, or keyword.");return;}
+      if(pins.some(p=>!/^[0-9]{6}$/.test(p.replace(/\D/g,"")))){showToast("PIN code must be 6 digits (or comma-separated 6-digit PIN codes).");return;}
+      const cleanPins=[...new Set(pins.map(p=>p.replace(/\D/g,"")))];
+      const id="LFR_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
+      const categoryRates={};
+      Object.keys(vehicleRates||{}).forEach(k=>{const v=vehicleRates[k]||{};categoryRates[k]={base3km:Number(v.base3km||0),perKm:Number(v.perKm||0),platformFee:Number(v.platformFee||0),extraCharge:0,hiddenExtraPerKm:0.5,extraChargeEnabled:true};});
+      const rule={id,name:name||cleanPins.join(", "),pincodes:cleanPins,keywords:[...new Set([...(name?[name]:[]),...keywords])],enabled:true,manualLock:true,createdAt:Date.now(),updatedAt:Date.now(),categoryRates};
+      try{
+        const ref=db.ref("settings/locationFareRules");
+        const result=await ref.transaction(current=>{
+          const old=Array.isArray(current)?current:Object.values(current||{});
+          const usedPins=new Set(old.filter(r=>r&&r.enabled!==false).flatMap(r=>pcListValue(r.pincodes).map(x=>pcNormalizeFareDigits(x).replace(/\D/g,""))));
+          const conflicts=cleanPins.filter(pin=>usedPins.has(pin));
+          if(conflicts.length){window.pcLocationFarePinConflict=conflicts;return;}
+          window.pcLocationFarePinConflict=null;
+          return [...old,rule];
+        });
+        if(!result.committed){const conflicts=window.pcLocationFarePinConflict||[];showToast(conflicts.length?"PIN already assigned: "+conflicts.join(", ")+". Search and edit the existing rule.":"Could not save location. Please retry.");return;}
+        appSettings.locationFareRules=result.snapshot.val()||[];
+        document.getElementById("pcLocFareName").value="";document.getElementById("pcLocFarePins").value="";document.getElementById("pcLocFareKeywords").value="";
+        pcRenderLocationFareRulesAdmin();showToast("New location saved. Configure its rates and press Save to apply.");
+      }catch(e){showToast("Add location failed: "+(e.message||e));}
+    }
+    // Rules are intentionally never hard-deleted from the admin UI. Disable a rule instead; re-enable it later if needed.
+    async function pcDeleteLocationFareRule(){showToast("Permanent location records cannot be deleted. Turn Active off to stop using a rule.");}
+    function pcSearchLocationFareRule(){
+      const input=document.getElementById("pcLocFareSearchInput"),out=document.getElementById("pcLocFareSearchResult");
+      const q=pcNormalizeFareLocation(input?.value||"");
+      if(!q){if(out)out.innerHTML='<span class="text-amber-700">Enter a location name or PIN code to search.</span>';return;}
+      const rules=Array.isArray(appSettings.locationFareRules)?appSettings.locationFareRules:Object.values(appSettings.locationFareRules||{});
+      const qDigits=q.replace(/\D/g,"");
+      const matches=rules.filter(r=>{
+        if(!r||r.enabled===false)return false;
+        const pins=pcListValue(r.pincodes).map(x=>pcNormalizeFareDigits(x).replace(/\D/g,""));
+        const terms=[r.name,...pcListValue(r.keywords)].filter(Boolean).map(pcNormalizeFareLocation);
+        return (qDigits.length===6&&pins.includes(qDigits))||terms.some(t=>t&&(t===q||t.includes(q)||q.includes(t)));
+      });
+      if(!matches.length){if(out)out.innerHTML='<span class="text-rose-700 font-semibold">এই লোকেশন / PIN Code-এর কোনো Active Fare System পাওয়া যায়নি। আগে Admin Panel থেকে লোকেশন ও রেট সেট করুন।</span>';showToast("No active fare system found for this location / PIN code.");return;}
+      if(out)out.innerHTML=matches.map(r=>{
+        const cats=Object.entries(r.categoryRates||{}).map(([k,v])=>`<div class="flex justify-between gap-2 border-t border-slate-200 py-1"><span>${safeText(vehicleRates[k]?.name||k)}</span><b>₹${Number(v.base3km||0)} / 3km · ₹${Number(v.perKm||0)}/km</b></div>`).join("");
+        return `<div class="rounded-lg border border-emerald-300 bg-white p-3 mb-2"><b class="text-emerald-800">${safeText(r.name||"Saved location")}</b><div class="text-[11px] text-slate-500">PIN: ${safeText(pcListValue(r.pincodes).join(", ")||"—")} · Status: Active</div><div class="mt-2">${cats||"No category rates configured"}</div><div class="text-[10px] text-slate-500 mt-1">Last manual save: ${r.updatedAt?new Date(r.updatedAt).toLocaleString():"Not recorded"}</div></div>`;
+      }).join("");
+      showToast(matches.length+" active location fare rule(s) found.");
+    }
+
+
     // 6. HAVERSINE DISTANCE & FARE CALCULATION (3KM BASE + PER KM + PLATFORM FEE + EXTRA CHARGE)
     function calculateDistanceAndFare() {
       if (pickupCoords.lat == null || dropCoords.lat == null) {
@@ -3670,19 +3853,29 @@ table { display:block; overflow-x:auto; }
       calculatedKm = parseFloat(roadDist.toFixed(1));
 
       const rate = vehicleRates[selectedCategory] || vehicleRates.car;
-      let baseFare = Number(rate.base3km || 50);
-      let extraKmFare = calculatedKm > 3 ? (calculatedKm - 3) * Number(rate.perKm || 10) : 0;
+      const locationRule = pcFindLocationFareRule(pickupCoords, selectedCategory);
+      const locationRate = locationRule?.categoryRates?.[selectedCategory] || null;
+      const appliedRate = locationRate ? { ...rate, ...locationRate } : rate;
+      let baseFare = Number(appliedRate.base3km ?? rate.base3km ?? 50);
+      let extraKmFare = calculatedKm > 3 ? (calculatedKm - 3) * Number(appliedRate.perKm ?? rate.perKm ?? 10) : 0;
       const walletOn=appSettings.showDriverFeeWallet!==false;
-      let pFee = walletOn && appSettings.platformFeesEnabled!==false ? Number(rate.platformFee || 0) : 0;
-      let eCharge = walletOn && appSettings.extraChargesEnabled!==false && rate.extraChargeEnabled!==false ? Number(rate.extraCharge || 0) : 0;
-      const hiddenExtraPerKm = walletOn && appSettings.extraChargesEnabled!==false && rate.extraChargeEnabled!==false ? Math.max(0,Number(rate.hiddenExtraPerKm||0)) : 0;
+      let pFee = walletOn && appSettings.platformFeesEnabled!==false ? Number(appliedRate.platformFee ?? rate.platformFee ?? 0) : 0;
+      let eCharge = walletOn && appSettings.extraChargesEnabled!==false && appliedRate.extraChargeEnabled!==false ? Number(appliedRate.extraCharge ?? rate.extraCharge ?? 0) : 0;
+      const hiddenExtraPerKm = walletOn && appSettings.extraChargesEnabled!==false && appliedRate.extraChargeEnabled!==false ? Math.max(0,Number(appliedRate.hiddenExtraPerKm ?? appliedRate.extraPerKm ?? rate.hiddenExtraPerKm ?? 0)) : 0;
       const hiddenExtraTotal = hiddenExtraPerKm * Number(calculatedKm||0);
-      let total = Math.round(baseFare + extraKmFare + pFee + eCharge + hiddenExtraTotal);
+      const preTaxTotal = Math.round((baseFare + extraKmFare + pFee + eCharge + hiddenExtraTotal) * 100) / 100;
+      const gstEnabled = appSettings.gstEnabled === true;
+      const gstType = appSettings.gstType === "fixed" ? "fixed" : "percent";
+      const gstValue = gstEnabled ? Math.max(0,Number(appSettings.gstValue||0)) : 0;
+      const gstAmount = Math.round((gstType === "fixed" ? gstValue : preTaxTotal * gstValue / 100) * 100) / 100;
+      const gstPayer = appSettings.gstPayer === "driver" ? "driver" : "customer";
+      let total = Math.round((preTaxTotal + (gstPayer === "customer" ? gstAmount : 0)) * 100) / 100;
 
       document.getElementById("calcDistanceText").innerText = `${calculatedKm} km`;
-      document.getElementById("calcFeeBreakdown").innerText = `₹${pFee}`;
-      document.getElementById("calcTotalFareText").innerText = `₹${total}`;
-      return { total, pFee, eCharge: eCharge + hiddenExtraTotal, hiddenExtraPerKm, baseFare: Math.round(baseFare + extraKmFare) };
+      const matchedPin=locationRule?pcListValue(locationRule.pincodes).find(x=>pcNormalizeFareDigits(x).replace(/\D/g,"")===pcNormalizeFareDigits(pickupCoords.postcode||"").replace(/\D/g,"")):"";
+      document.getElementById("calcFeeBreakdown").innerText = `Pickup: ${pickupCoords.name||pickupCoords.city||"Selected location"}${pickupCoords.postcode?" (PIN "+pickupCoords.postcode+")":""} • ${locationRule ? "Location rate: "+locationRule.name+(matchedPin?" / PIN "+matchedPin:"") : "Standard rate — no active pickup location rule"} • Platform ₹${pFee} • ₹${Number(appliedRate.perKm ?? rate.perKm ?? 0)}/km • Extra/km ₹${hiddenExtraPerKm}`;
+      document.getElementById("calcTotalFareText").innerText = `₹${total.toFixed(2).replace(/\.00$/,"")}`;
+      return { total, preTaxTotal, gstAmount, gstType, gstValue, gstEnabled, gstPayer, pFee, eCharge: eCharge + hiddenExtraTotal, fixedExtraCharge: eCharge, hiddenExtraPerKm, hiddenExtraTotal, extraKmFare: Math.round(extraKmFare * 100) / 100, base3kmFare: baseFare, baseFare: Math.round((baseFare + extraKmFare) * 100) / 100, locationFareRuleId: locationRule?.id || null, locationFareRuleName: locationRule?.name || null, appliedPerKm: Number(appliedRate.perKm ?? rate.perKm ?? 0), appliedBase3km: Number(appliedRate.base3km ?? rate.base3km ?? 0), farePayer: "Customer", driverCommission: 0 };
     }
 
     const ORIGINAL_VEHICLE_KEYS = ["bike", "toto", "auto", "car", "lorry", "ambulance", "parcel"];
@@ -3805,7 +3998,7 @@ table { display:block; overflow-x:auto; }
         distanceKm: calculatedKm, category: driverCategory,
         categoryName: serviceType === "ride" ? vConfig.name : serviceType === "parcel" ? "Parcel • " + (driverConfig?.name || driverCategory) : serviceType === "lorry" ? "Lorry / Goods Transport" : "Ambulance",
         serviceType, requestedServiceCategory: selectedCategory, ...specialDetails,
-        fare: fareObj.total, platformFee: fareObj.pFee, extraCharge: Number(fareObj.eCharge||0), hiddenExtraPerKm: Number(fareObj.hiddenExtraPerKm||0),
+        fare: fareObj.total, gstAmount: Number(fareObj.gstAmount||0), gstEnabled: !!fareObj.gstEnabled, driverEarnings: Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)-(fareObj.gstPayer==="driver"?Number(fareObj.gstAmount||0):0)), driverPerKmEarnings: Number(calculatedKm||0)>0?Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)-(fareObj.gstPayer==="driver"?Number(fareObj.gstAmount||0):0))/Number(calculatedKm):0, platformFee: Number(fareObj.pFee||0), extraCharge: Number(fareObj.eCharge||0), fixedExtraCharge: Number(fareObj.fixedExtraCharge||0), hiddenExtraPerKm: Number(fareObj.hiddenExtraPerKm||0), hiddenExtraTotal: Number(fareObj.hiddenExtraTotal||0), extraKmFare: Number(fareObj.extraKmFare||0), base3kmFare: Number(fareObj.base3kmFare??fareObj.appliedBase3km??0), appliedPerKm: fareObj.appliedPerKm, appliedBase3km: fareObj.appliedBase3km, farePayer: "Customer", driverCommission: 0, commissionRate: 0, fareBreakdownSnapshot: { totalFare: Number(fareObj.total||0), base3kmFare: Number(fareObj.base3kmFare??fareObj.appliedBase3km??0), extraKmFare: Number(fareObj.extraKmFare||0), extraKmRate: Number(fareObj.appliedPerKm||0), platformFee: Number(fareObj.pFee||0), fixedExtraCharge: Number(fareObj.fixedExtraCharge||0), extraPerKmRate: Number(fareObj.hiddenExtraPerKm||0), extraPerKmTotal: Number(fareObj.hiddenExtraTotal||0), gstEnabled: !!fareObj.gstEnabled, gstType: fareObj.gstType||"percent", gstValue: Number(fareObj.gstValue||0), gstAmount: Number(fareObj.gstAmount||0), gstPayer: fareObj.gstPayer==="driver"?"driver":"customer", preTaxTotal: Number(fareObj.preTaxTotal??fareObj.total??0), feePayer: "Customer", farePayer: "Customer", driverCommission: 0, commissionRate: 0, driverEarnings: Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)), driverPerKmEarnings: Number(calculatedKm||0)>0?Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0))/Number(calculatedKm):0, driverPayoutFormula: "base3kmFare + extraKmFare - driverCommission (platform/extra fees and GST are customer-paid charges)", walletFeeLedgerEnabled: appSettings.showDriverFeeWallet!==false, walletFeeLedgerAmount: (appSettings.showDriverFeeWallet!==false ? Number(fareObj.pFee||0)+Number(fareObj.eCharge||0) : 0), distanceKm: Number(calculatedKm||0), vehicleCategory: driverCategory, locationName: pickupCoords.name||pickupCoords.city||"", locationPin: pickupCoords.postcode||"", savedAt: Date.now() }, locationFareRuleId: fareObj.locationFareRuleId, locationFareRuleName: fareObj.locationFareRuleName, fareLocationBasis: "pickup", fareLocationName: pickupCoords.name||pickupCoords.city||"", pickupPostcode: pickupCoords.postcode||"", pickupCity: pickupCoords.city||"", pickupDistrict: pickupCoords.district||"", fareSnapshotAt: Date.now(),
         status: "Pending", driverId: "", driverName: "", driverPhone: "", driverPlate: "", createdAt: new Date().toLocaleString()
       };
       localStorage.setItem("pc_cust_name", custName); localStorage.setItem("pc_cust_phone", custPhone);
@@ -3826,6 +4019,33 @@ table { display:block; overflow-x:auto; }
       }).catch(err => { console.error(err); showToast("Booking could not be saved. Please retry."); });
     }
 
+    function pcBuildCustomerFareReceipt(bk){
+      const snap=bk?.fareBreakdownSnapshot||{};
+      const distance=Number(snap.distanceKm??bk?.distanceKm??0);
+      const base=Number(snap.base3kmFare??bk?.base3kmFare??0);
+      const rate=Number(snap.extraKmRate??bk?.appliedPerKm??0);
+      const extraKm=Number(snap.extraKmFare??bk?.extraKmFare??Math.max(0,distance-3)*rate);
+      const platform=Number(snap.platformFee??bk?.platformFee??0);
+      const fixed=Number(snap.fixedExtraCharge??bk?.fixedExtraCharge??0);
+      const extraRate=Number(snap.extraPerKmRate??bk?.hiddenExtraPerKm??0);
+      const extraPerKm=Number(snap.extraPerKmTotal??bk?.hiddenExtraTotal??extraRate*distance);
+      const gst=Number(snap.gstAmount??bk?.gstAmount??0);
+      const total=Number(snap.totalFare??bk?.finalFare??bk?.fare??0);
+      const feeTotal=platform+fixed+extraPerKm+gst;
+      return `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
+        <p class="font-extrabold text-amber-700">CUSTOMER FARE RECEIPT • সম্পূর্ণ ভাড়ার হিসাব</p>
+        <div class="flex justify-between gap-2"><span>Base fare (first 3 km)</span><b>₹${base.toFixed(2)}</b></div>
+        <div class="flex justify-between gap-2"><span>Extra distance (${Math.max(0,distance-3).toFixed(1)} km × ₹${rate.toFixed(2)}/km)</span><b>₹${extraKm.toFixed(2)}</b></div>
+        <div class="flex justify-between gap-2"><span>Platform fee (Customer paid)</span><b>₹${platform.toFixed(2)}</b></div>
+        <div class="flex justify-between gap-2"><span>Fixed extra charge (Customer paid)</span><b>₹${fixed.toFixed(2)}</b></div>
+        <div class="flex justify-between gap-2"><span>Extra charge per km (${extraRate.toFixed(2)} × ${distance.toFixed(1)} km)</span><b>₹${extraPerKm.toFixed(2)}</b></div>
+        <div class="flex justify-between gap-2"><span>GST ${snap.gstEnabled||bk?.gstEnabled?`(${snap.gstType==="fixed"?"Fixed":"Rate"} ${Number(snap.gstValue||0).toFixed(2)}${snap.gstType==="fixed"?"":"%"})`:"(Not applied)"}</span><b>₹${gst.toFixed(2)}</b></div>
+        <div class="flex justify-between gap-2 border-t pt-2"><span>All fees & tax total</span><b>₹${feeTotal.toFixed(2)}</b></div>
+        <div class="flex justify-between gap-2 border-t pt-2 text-sm"><b>Customer total paid</b><b class="text-emerald-700">₹${total.toFixed(2)}</b></div>
+        <p class="text-[10px] text-slate-600">All listed platform/extra charges and GST are included in the customer fare. Fee payer: Customer.</p>
+      </div>`;
+    }
+
     function renderLiveCustomerRide() {
       const container = document.getElementById("liveRideContent");
       const floating = document.getElementById("activeBookingFloatingCard");
@@ -3838,7 +4058,7 @@ table { display:block; overflow-x:auto; }
       }
       if (bk.status === "Completed") {
         floating.classList.add("hidden");
-        container.innerHTML = `<div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200 space-y-3"><div class="text-center"><div class="text-emerald-600 text-3xl">✓</div><h3 class="font-extrabold text-emerald-700">Trip Completed</h3><p class="text-xs text-gray-500">Digital fare receipt</p></div><div class="flex justify-between border-b py-2 text-sm"><span>Booking ID</span><b>${bk.id}</b></div><div class="flex justify-between border-b py-2 text-sm"><span>Driver</span><b>${bk.driverName || "Driver"}</b></div><div class="flex justify-between border-b py-2 text-sm"><span>Pickup → Drop</span><b class="text-right">${bk.pickup || ""} → ${bk.drop || ""}</b></div><div class="flex justify-between py-2"><span class="font-bold">Final fare</span><strong class="text-2xl text-emerald-600">₹${Number(bk.finalFare ?? bk.fare ?? 0).toFixed(2)}</strong></div><p class="text-center text-xs text-emerald-700 font-bold">Order completed • ${bk.paymentStatus || "Completed"}</p><button onclick="openSection('customerHomeView')" class="w-full yellow-grad text-slate-900 px-4 py-3 rounded-xl text-xs font-bold">Book Another Ride</button></div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200 space-y-3"><div class="text-center"><div class="text-emerald-600 text-3xl">✓</div><h3 class="font-extrabold text-emerald-700">Trip Completed</h3><p class="text-xs text-gray-500">Digital fare receipt</p></div><div class="flex justify-between border-b py-2 text-sm"><span>Booking ID</span><b>${bk.id}</b></div><div class="flex justify-between border-b py-2 text-sm"><span>Driver</span><b>${bk.driverName || "Driver"}</b></div><div class="flex justify-between border-b py-2 text-sm"><span>Pickup → Drop</span><b class="text-right">${bk.pickup || ""} → ${bk.drop || ""}</b></div><div class="flex justify-between py-2"><span class="font-bold">Final fare</span><strong class="text-2xl text-emerald-600">₹${Number(bk.finalFare ?? bk.fare ?? 0).toFixed(2)}</strong></div>${pcBuildCustomerFareReceipt(bk)}<p class="text-center text-xs text-emerald-700 font-bold">Order completed • ${bk.paymentStatus || "Completed"}</p><button onclick="openSection('customerHomeView')" class="w-full yellow-grad text-slate-900 px-4 py-3 rounded-xl text-xs font-bold">Book Another Ride</button></div>`;
         return;
       }
       if (bk.status === "Cancelled") {
@@ -3936,7 +4156,7 @@ table { display:block; overflow-x:auto; }
     }
 
     // 8. SECRET PUBLIC CAB PANEL ACCESS (30 CLICKS ON BRAND NAME)
-    function handleSecretAdminTap() {
+    function handleSecretAdminTap() { return; /* Admin lives in the separate Admin HTML. */
       secretTapCount++;
       clearTimeout(secretTapTimer);
       secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 4000);
@@ -3996,10 +4216,19 @@ table { display:block; overflow-x:auto; }
       const phone = document.getElementById("adminLoginPhoneInput").value.trim();
       const pass = document.getElementById("adminLoginPassInput").value.trim();
       if (phone === ADMIN_PHONE && pass === ADMIN_PASS) {
-        closeAdminLoginModal();
-        document.getElementById("mainAppWrapper").classList.add("hidden");
-        document.getElementById("adminPanelWrapper").classList.remove("hidden");
-        renderAdminDashboard();
+        // Successful login must always dismiss the login overlay.
+        const loginModal = document.getElementById("adminLoginModal");
+        if (loginModal) loginModal.classList.add("hidden");
+        document.getElementById("mainAppWrapper")?.classList.add("hidden");
+        const adminPanel = document.getElementById("adminPanelWrapper");
+        if (adminPanel) adminPanel.classList.remove("hidden");
+        try {
+          if (typeof switchAdminTab === "function") switchAdminTab("dashboard");
+          else if (typeof renderAdminDashboard === "function") renderAdminDashboard();
+        } catch (err) {
+          console.error("Admin panel initial render failed:", err);
+          showToast("Login successful. Some dashboard widgets could not load; open a panel tab to retry.");
+        }
         pcSpeakAdminLogin("success");
         showToast("Welcome, Jayanta Kirtaniya!");
       } else {
@@ -4552,15 +4781,70 @@ table { display:block; overflow-x:auto; }
       const myTrips = Object.values(allBookings).filter(b => b.driverId === drv.id);
       document.getElementById("driverHistoryList").innerHTML = myTrips.length === 0
         ? `<p class="text-xs text-gray-400 text-center py-6">No completed rides yet.</p>`
-        : myTrips.map(t => `
-            <div class="bg-[#181B22] p-3 rounded-xl border border-white/10 flex items-center justify-between text-xs">
-              <div>
-                <p class="font-bold text-white">${t.pickup.split(',')[0]} → ${t.drop.split(',')[0]}</p>
-                <p class="text-[10px] text-gray-400">${t.createdAt} • ${t.status}</p>
+        : myTrips.sort((a,b)=>String(b.completedAt||b.createdAt||"").localeCompare(String(a.completedAt||a.createdAt||""))).map(t => {
+            const snap=t.fareBreakdownSnapshot||{};
+            const total=Number(snap.totalFare??t.finalFare??t.fare??0);
+            const distance=Number(snap.distanceKm??t.distanceKm??0);
+            const base=Number(snap.base3kmFare??t.base3kmFare??t.appliedBase3km??0);
+            const kmRate=Number(snap.extraKmRate??t.appliedPerKm??0);
+            const extraKm=Number(snap.extraKmFare??t.extraKmFare??(Math.max(0,distance-3)*kmRate));
+            const platform=Number(snap.platformFee??t.platformFee??0);
+            const fixedExtra=Number(snap.fixedExtraCharge??t.fixedExtraCharge??Math.max(0,Number(t.extraCharge||0)-Number(t.hiddenExtraTotal||0)));
+            const extraPerKmRate=Number(snap.extraPerKmRate??t.hiddenExtraPerKm??0);
+            const extraPerKmTotal=Number(snap.extraPerKmTotal??t.hiddenExtraTotal??(extraPerKmRate*distance));
+            const extraTotal=fixedExtra+extraPerKmTotal;
+            const driverCommission=0; // Public Cab lifetime driver commission policy: zero.
+            const payer=snap.feePayer||snap.farePayer||t.farePayer||"Customer";
+            const gstAmount=Number(snap.gstAmount??t.gstAmount??0);
+            const preTaxTotal=Number(snap.preTaxTotal??(total-gstAmount));
+            const driverEarnings=Number(snap.driverEarnings??t.driverEarnings??Math.max(0,base+extraKm-driverCommission));
+            const driverPerKm=Number(snap.driverPerKmEarnings??t.driverPerKmEarnings??(distance>0?driverEarnings/distance:0));
+            const customerExtraTotal=platform+fixedExtra+extraPerKmTotal+gstAmount;
+            const gstActive=!!(snap.gstEnabled||t.gstEnabled) && gstAmount>0;
+            const gstPayer=(snap.gstPayer||t.gstPayer)==="driver"?"driver":"customer";
+            const driverGross=Math.max(0,base+extraKm);
+            const driverNet=Math.max(0,driverGross-driverCommission-(gstActive&&gstPayer==="driver"?gstAmount:0));
+            const driverPerKmActual=distance>0?driverNet/distance:0;
+            const customerPaidExtras=platform+fixedExtra+extraPerKmTotal+(gstActive&&gstPayer==="customer"?gstAmount:0);
+            return `
+            <details class="pc-ride-ledger bg-[#181B22] rounded-xl border border-white/10 text-xs overflow-hidden">
+              <summary class="pc-ride-summary list-none cursor-pointer p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-bold text-white break-words">${safeText(String(t.pickup||"Pickup").split(',')[0])} → ${safeText(String(t.drop||"Drop").split(',')[0])}</p>
+                  <p class="text-[10px] text-gray-400">${safeText(t.completedAt||t.createdAt||"—")} • ${safeText(t.status||"—")} • ${distance.toFixed(1)} km</p>
+                  <p class="text-[10px] text-gray-400">${safeText(t.categoryName||t.category||"Vehicle")} • ${distance.toFixed(1)} km ${t.fareLocationName?"• "+safeText(t.fareLocationName):""}</p>
+                  <p class="mt-1 text-[10px] text-emerald-300">আপনার প্রাপ্য ₹${driverNet.toFixed(2)} • ₹${driverPerKmActual.toFixed(2)}/km • কমিশন ₹0</p>
+                  <p class="text-[9px] text-gray-500">বিস্তারিত দেখতে ট্যাপ করুন</p>
+                </div>
+                <strong class="text-emerald-400 text-sm whitespace-nowrap">₹${total.toFixed(2)}${t.status === "Completed" ? '<span class="block text-[9px] text-emerald-300 text-right">FARE FINAL</span>' : ''}</strong>
+              </summary>
+              <div class="pc-ride-detail border-t border-white/10 p-3 space-y-2.5">
+              <div class="rounded-lg border border-white/10 bg-black/20 p-2.5 space-y-1.5">
+                <p class="font-extrabold text-amber-300 text-[11px]">FARE BREAKDOWN • ভাড়ার হিসাব</p>
+                <div class="flex justify-between gap-2"><span class="text-gray-300">Base fare (প্রথম ৩ কিমি)</span><b class="text-white">₹${base.toFixed(2)}</b></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-300">Extra distance (${Math.max(0,distance-3).toFixed(1)} km × ₹${kmRate.toFixed(2)}/km)</span><b class="text-white">₹${extraKm.toFixed(2)}</b></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-300">Platform fee</span><b class="text-white">₹${platform.toFixed(2)}</b></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-300">Fixed extra charge</span><b class="text-white">₹${fixedExtra.toFixed(2)}</b></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-300">Extra charge per km (${extraPerKmRate.toFixed(2)} × ${distance.toFixed(1)} km)</span><b class="text-white">₹${extraPerKmTotal.toFixed(2)}</b></div>
+                ${gstActive ? `<div class="flex justify-between gap-2"><span class="text-gray-300">GST (${snap.gstType==="fixed"?"Fixed":"Rate"} ${Number(snap.gstValue||0).toFixed(2)}${snap.gstType==="fixed"?"":"%"}) • ${gstPayer==="driver"?"Driver থেকে কাটা":"Customer থেকে নেওয়া"}</span><b class="text-white">₹${gstAmount.toFixed(2)}</b></div>` : ``}
+                <div class="flex justify-between gap-2"><span class="text-gray-300">Customer-এর অতিরিক্ত চার্জ${gstActive&&gstPayer==="customer"?" + GST":""}</span><b class="text-white">₹${customerPaidExtras.toFixed(2)}</b></div>
+                <div class="text-[10px] text-gray-400">Customer-paid: Platform ₹${platform.toFixed(2)} + fixed extra ₹${fixedExtra.toFixed(2)} + per-km extra ₹${extraPerKmTotal.toFixed(2)}${gstActive&&gstPayer==="customer"?" + GST ₹"+gstAmount.toFixed(2):""}</div>
+                <div class="border-t border-white/15 pt-1.5 flex justify-between gap-2"><b class="text-white">Total customer fare</b><b class="text-emerald-300">₹${total.toFixed(2)}</b></div>
+                <div class="mt-1 rounded bg-emerald-500/10 p-2 text-[10px] text-emerald-200">Driver Commission: ₹0.00 (0%) • Lifetime commission policy: ZERO. ${gstActive&&gstPayer==="driver"?"GST driver earning থেকে কাটা হয়েছে।":"GST driver থেকে কাটা হয়নি।"}</div>
+                <div class="rounded-lg border border-emerald-400/30 bg-emerald-500/10 p-2.5 space-y-1.5">
+                  <p class="font-extrabold text-emerald-300">DRIVER EARNINGS • ড্রাইভারের প্রাপ্য</p>
+                  <div class="flex justify-between gap-2"><span class="text-gray-200">Driver gross ride earning (Base + distance fare)</span><b class="text-white">₹${(base+extraKm).toFixed(2)}</b></div>
+                  <div class="flex justify-between gap-2"><span class="text-gray-200">Less: Driver commission (Lifetime ZERO)</span><b class="text-white">−₹0.00</b></div>
+                  ${gstActive&&gstPayer==="driver"?`<div class="flex justify-between gap-2"><span class="text-gray-200">Less: GST paid by driver</span><b class="text-white">−₹${gstAmount.toFixed(2)}</b></div>`:""}
+                  <div class="flex justify-between gap-2"><span class="text-gray-200">Driver net earning</span><b class="text-emerald-300">₹${driverNet.toFixed(2)}</b></div>
+                  <div class="flex justify-between gap-2"><span class="text-gray-200">Driver earning per km (${distance.toFixed(1)} km)</span><b class="text-emerald-300">₹${driverPerKmActual.toFixed(2)}/km</b></div>
+                  <p class="text-[9px] text-emerald-100">Calculation: (Base fare + extra-distance fare − lifetime-zero commission${gstActive&&gstPayer==="driver"?" − driver GST":""}) ÷ recorded trip distance.</p>
+                </div>
+                ${snap.walletFeeLedgerEnabled ? `<p class="text-[10px] text-amber-200">Platform / extra fee wallet ledger: ₹${Number(snap.walletFeeLedgerAmount??(platform+extraTotal)).toFixed(2)} — এটি কমিশন নয়; বর্তমান Driver Wallet fee হিসাব আলাদা করে দেখানো হলো।</p>` : `<p class="text-[10px] text-gray-400">Driver Wallet fee ledger বন্ধ ছিল এই বুকিংয়ের সময়।</p>`}
               </div>
-              <strong class="text-emerald-400 text-sm">₹${Number(t.finalFare ?? t.fare ?? 0).toFixed(2)}${t.status === "Completed" ? '<span class="block text-[9px] text-emerald-300">FARE FINAL</span>' : ''}</strong>
-            </div>
-          `).join("");
+              </div>
+            </details>`;
+          }).join("");
     }
 
     async function driverAcceptBooking(bookingId) {
@@ -5126,6 +5410,7 @@ table { display:block; overflow-x:auto; }
       // Always render the editable grids after tab activation, even if another dashboard widget fails.
       if(tab==="pricing") pcRenderVehiclePricingAdmin();
       if(tab==="services") pcRenderServiceCategorySubscriptionAdmin();
+      if(tab==="locationFares") pcRenderLocationFareRulesAdmin();
     }
 
     const PC_VEHICLE_KEYS = ["bike", "toto", "auto", "car", "lorry", "ambulance", "parcel"];
@@ -5220,10 +5505,13 @@ table { display:block; overflow-x:auto; }
         #customerHomeView > .dark-navy{background:linear-gradient(135deg,${t[1]},#172554)!important;color:#fff!important}
         .text-yellow-400{color:#9a6700!important}
         .dark-navy .text-yellow-400,#customerHomeView > .dark-navy .text-yellow-400{color:#ffe17a!important}
-        .bg-yellow-400{background:${t[1]}!important;color:#fff!important}
-        .border-yellow-400{border-color:${t[1]}!important}
-        .bg-yellow-100{background:${t[2]}!important;color:#172033!important}
-        .text-yellow-600{color:#805500!important}
+        .bg-yellow-400,.bg-yellow-500,.bg-amber-400,.bg-amber-500{background:${t[1]}!important;color:#fff!important}
+        .border-yellow-400,.border-yellow-500,.border-amber-400{border-color:${t[1]}!important}
+        .bg-yellow-100,.bg-amber-100{background:${t[2]}!important;color:#172033!important}
+        .text-yellow-400,.text-yellow-500,.text-amber-400,.text-amber-500{color:${t[1]}!important}
+        .text-yellow-600,.text-amber-600{color:${t[1]}!important}
+        .ring-yellow-400,.ring-amber-400{--tw-ring-color:${t[1]}!important}
+        button.bg-yellow-400,button.bg-yellow-500,button.bg-amber-400,button.bg-amber-500{background:linear-gradient(135deg,${t[1]},${t[2]})!important;color:#fff!important}
         #customerBottomNav,#driverBottomNav{background:#101a2e!important;color:#f8fafc!important}
         #customerBottomNav .cust-nav-btn,#driverBottomNav .drv-nav-btn{color:#cbd5e1!important}
         #customerBottomNav .cust-nav-btn.text-yellow-400,#driverBottomNav .drv-nav-btn.text-yellow-400{color:#ffe17a!important}
@@ -5231,7 +5519,7 @@ table { display:block; overflow-x:auto; }
       `;
       document.body.dataset.pcTheme=String(index);
     }
-    function saveThemeSettings(){const themeIndex=Number(document.getElementById("admThemeSelect").value)||0;const autoTheme=document.getElementById("admAutoThemeToggle").checked;db.ref("settings").update({themeIndex,autoTheme,themeChangedAt:Date.now(),themeRotationHours:6}).then(()=>{appSettings.themeIndex=themeIndex;appSettings.autoTheme=autoTheme;appSettings.themeChangedAt=Date.now();applyPublicCabTheme(themeIndex);startPcThemeRotation();showToast("Theme applied and saved.")});}
+    // Global voice settings saver.
     function saveVoiceSettings(){db.ref("settings").update({voiceEnabled:document.getElementById("admVoiceEnabled").checked,loopBookingAlert:document.getElementById("admLoopAlertEnabled").checked,voiceRate:Number(document.getElementById("admVoiceRate").value)||0.8}).then(()=>showToast("Voice settings saved."));}
     function testPublicCabVoice(){speakPublicCab("Welcome to Public Cab. Your app settings are working.");}
     function speakPublicCab(message){if(appSettings.voiceEnabled===false||!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="en-IN";u.rate=Math.min(1,Math.max(0.65,Number(appSettings.voiceRate)||0.8));u.pitch=1;window.speechSynthesis.speak(u);}
@@ -5497,6 +5785,14 @@ table { display:block; overflow-x:auto; }
       document.getElementById("admSub7Day").value = appSettings.sub7Day;
       document.getElementById("admSub30Day").value = appSettings.sub30Day;
       document.getElementById("admCompanyUpiInput").value = appSettings.upiId;
+      const gstEnabledEl=document.getElementById("admGstEnabled");if(gstEnabledEl)gstEnabledEl.checked=appSettings.gstEnabled===true;
+      const gstTypeEl=document.getElementById("admGstType");if(gstTypeEl)gstTypeEl.value=appSettings.gstType||"percent";
+      const gstValueEl=document.getElementById("admGstValue");if(gstValueEl)gstValueEl.value=Number(appSettings.gstValue||0);
+      const gstPayerEl=document.getElementById("admGstPayer");if(gstPayerEl)gstPayerEl.value=appSettings.gstPayer==="driver"?"driver":"customer";
+      const gwProvider=document.getElementById("admGatewayProvider");if(gwProvider)gwProvider.value=appSettings.gatewayProvider||"";
+      const gwEndpoint=document.getElementById("admGatewayEndpoint");if(gwEndpoint)gwEndpoint.value=appSettings.gatewayEndpoint||"";
+      const gwPublic=document.getElementById("admGatewayPublicKey");if(gwPublic)gwPublic.value=appSettings.gatewayPublicKey||"";
+      const gwWebhook=document.getElementById("admGatewayWebhook");if(gwWebhook)gwWebhook.value=appSettings.gatewayWebhookEndpoint||"";
       document.getElementById("admWhatsappInput").value = appSettings.whatsappNumber;
       document.getElementById("admSupportPhoneInput").value = appSettings.supportPhone || appSettings.whatsappNumber;
       const complianceInputMap={admPrivacyPolicy:"privacyPolicy",admTermsPolicyFull:"termsAndConditions",admSafetyPolicy:"safetyPolicy",admRefundPolicy:"refundPolicy",admDataSafety:"dataSafetyDisclosure",admPermissionsPolicy:"permissionsDisclosure",admAccountDeletion:"accountDeletionPolicy",admGrievancePolicy:"grievancePolicy",admDeveloperDeclaration:"developerDeclaration",admAccessibilityPolicy:"accessibilityPolicy"};
@@ -6007,8 +6303,17 @@ Note: Pickup OTP / PIN is not included in this message.`;
       const qr = appSettings.qrCodeUrl && appSettings.qrCodeUrl.startsWith("data:")
         ? appSettings.qrCodeUrl
         : `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(`upi://pay?pa=${upi}&pn=PublicCab`)}`;
-      db.ref("settings").update({ upiId: upi, whatsappNumber: wa, supportPhone, qrCodeUrl: qr })
-        .then(() => showToast("UPI, QR and Contact Settings Saved!"))
+      const gstEnabled=document.getElementById("admGstEnabled")?.checked===true;
+      const gstType=document.getElementById("admGstType")?.value==="fixed"?"fixed":"percent";
+      const gstValue=Math.max(0,Number(document.getElementById("admGstValue")?.value||0));
+      const gstPayer=document.getElementById("admGstPayer")?.value==="driver"?"driver":"customer";
+      const gatewayProvider=document.getElementById("admGatewayProvider")?.value.trim()||"";
+      const gatewayEndpoint=document.getElementById("admGatewayEndpoint")?.value.trim()||"";
+      const gatewayPublicKey=document.getElementById("admGatewayPublicKey")?.value.trim()||"";
+      const gatewayWebhookEndpoint=document.getElementById("admGatewayWebhook")?.value.trim()||"";
+      const paymentSettings={upiId:upi,whatsappNumber:wa,supportPhone,qrCodeUrl:qr,gstEnabled,gstType,gstValue,gstPayer,gatewayProvider,gatewayEndpoint,gatewayPublicKey,gatewayWebhookEndpoint};
+      db.ref("settings").update(paymentSettings)
+        .then(() => { Object.assign(appSettings,paymentSettings); showToast("UPI, QR, GST and Gateway Settings Saved!"); if(typeof calculateDistanceAndFare==="function")calculateDistanceAndFare(); })
         .catch(err => showToast("Save failed: " + err.message));
     }
 
@@ -6151,9 +6456,21 @@ Note: Pickup OTP / PIN is not included in this message.`;
 
     // Optimized image upload to Public Cab Cloud Realtime Database; shared immediately by live settings listener.
     async function handleAdminImageUpload(event, fieldName) {
-      const file=event.target.files&&event.target.files[0];if(!file)return;
-      try{if(file.size>20*1024*1024)throw new Error("Image must be smaller than 20 MB.");const packed=await pcCompressImageUnder100KB(file,{maxSide:/LogoUrl$/.test(fieldName)?1000:1600});await db.ref(`settings/${fieldName}`).set(packed.dataUrl);appSettings[fieldName]=packed.dataUrl;applyPanelLogos();showToast("Image saved and synced ("+(packed.size/1024).toFixed(1)+" KB)." );}
-      catch(err){showToast(err.message||"Image upload failed.");event.target.value="";}
+      const input=event.target,file=input&&input.files&&input.files[0];if(!file)return;
+      window.__pcImageUploadLocks=window.__pcImageUploadLocks||{};
+      if(window.__pcImageUploadLocks[fieldName]){showToast("এই ছবিটি সেভ হচ্ছে, একটু অপেক্ষা করুন।");return;}
+      window.__pcImageUploadLocks[fieldName]=true;const wasDisabled=input.disabled;input.disabled=true;
+      try{
+        if(file.size>20*1024*1024)throw new Error("Image must be smaller than 20 MB.");
+        const packed=await pcCompressImageUnder100KB(file,{maxSide:/LogoUrl$/.test(fieldName)?1000:1600});
+        if(!packed||!packed.blob||packed.size>100*1024)throw new Error("ছবিটি ১০০ KB-এর মধ্যে কমপ্রেস হয়নি।");
+        // RTDB set() resolves only after the write succeeds. The existing settings listener
+        // broadcasts this persisted data URL to every connected app and panel.
+        await db.ref(`settings/${fieldName}`).set(packed.dataUrl);
+        appSettings[fieldName]=packed.dataUrl;applyPanelLogos();
+        showToast("Image saved to Firebase and synced ("+(packed.size/1024).toFixed(1)+" KB). Admin পরিবর্তন না করা পর্যন্ত এই ছবিই থাকবে।");
+      }catch(err){showToast(err.message||"Image upload failed.");}
+      finally{window.__pcImageUploadLocks[fieldName]=false;input.disabled=wasDisabled;input.value="";}
     }
 
     function runAdminMasterSearch() {
@@ -6748,12 +7065,13 @@ Note: Pickup OTP / PIN is not included in this message.`;
         const val = snap.val();
         if (val) {
           appSettings = { ...appSettings, ...val, brandName: "Public Cab" };
-          // Apply the newest global theme broadcast on every connected client immediately.
-          const broadcast=val.themeBroadcast;
+          // Prefer the canonical global theme record, then compatibility broadcast, then legacy fields.
+          const broadcast=val.globalTheme||val.themeBroadcast;
           if(broadcast&&Number.isFinite(Number(broadcast.themeIndex))){
             appSettings.themeIndex=Math.max(0,Math.min(49,Number(broadcast.themeIndex)));
             if(typeof broadcast.autoTheme==="boolean")appSettings.autoTheme=broadcast.autoTheme;
             if(Number(broadcast.updatedAt||broadcast.revision))appSettings.themeChangedAt=Number(broadcast.updatedAt||broadcast.revision);
+            appSettings.themeBroadcast=broadcast;
           }
         }
         appSettings.brandName = "Public Cab";
@@ -6792,6 +7110,20 @@ Note: Pickup OTP / PIN is not included in this message.`;
         applyPublicCabTheme(Number(appSettings.themeIndex)||0);
         startPcThemeRotation();
         if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
+      });
+
+      // Authoritative global theme channel: direct listener avoids stale/local-only theme state.
+      db.ref("settings/globalTheme").on("value", themeSnap => {
+        const payload=themeSnap.val();
+        if(!payload || !Number.isFinite(Number(payload.themeIndex))) return;
+        const idx=Math.max(0,Math.min(49,Number(payload.themeIndex)));
+        appSettings.themeIndex=idx;
+        if(typeof payload.autoTheme === "boolean") appSettings.autoTheme=payload.autoTheme;
+        appSettings.themeBroadcast=payload;
+        appSettings.globalTheme=payload;
+        appSettings.themeChangedAt=Number(payload.updatedAt||payload.revision||Date.now());
+        applyPublicCabTheme(idx);
+        startPcThemeRotation();
       });
 
       // Vehicle Rates Sync
@@ -6974,12 +7306,7 @@ function submitServiceSubscription(){
  document.getElementById("serviceSubModal")?.classList.add("hidden");const wa=String(appSettings.whatsappNumber||"").replace(/\D/g,"");
  if(wa)window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`Service Provider Subscription\nBusiness: ${srv.shopName||srv.name||""}\nCategory: ${srv.category||""}\nPlan: ${days} days\nAmount: ₹${selectedSubPlanObj.price}\nUTR: ${utr}\nScreenshot: ${screenshotUrl||"Not attached"}`)}`,"_blank");
  showToast("Subscription request and screenshot submitted.");}catch(e){showToast("Subscription submission failed: "+e.message);}})();
-}
-function saveThemeSettings(){
- const themeIndex=Math.max(0,Math.min(49,Number(document.getElementById("admThemeSelect").value)||0)),autoTheme=document.getElementById("admAutoThemeToggle").checked;
- db.ref("settings").update({themeIndex,autoTheme,themeChangedAt:Date.now(),themeRotationHours:6}).then(()=>{appSettings.themeIndex=themeIndex;appSettings.autoTheme=autoTheme;appSettings.themeChangedAt=Date.now();applyPublicCabTheme(themeIndex);startPcThemeRotation();showToast("Theme saved. Automatic colour change runs every 6 hours.");}).catch(e=>showToast("Theme save failed: "+e.message));
-}
-function pcRenderThemePicker(){
+}function pcRenderThemePicker(){
  const sel=document.getElementById("admThemeSelect"),sw=document.getElementById("admThemeSwatches");
  if(!sel||!sw||typeof PC_THEMES==="undefined")return;
  const themes=PC_THEMES.slice(0,50);
@@ -6997,10 +7324,14 @@ async function saveThemeSettings(){
  const sel=document.getElementById("admThemeSelect"),autoEl=document.getElementById("admAutoThemeToggle");
  if(!sel||!sel.options.length){showToast("Theme list is not ready. Reopen the Ads & Themes section.");return;}
  const themeIndex=Math.max(0,Math.min(49,Number(sel.value)||0)),autoTheme=!!autoEl?.checked,now=Date.now();
- // Broadcast one authoritative theme configuration through Firebase for every app/device.
- const globalTheme={themeIndex,autoTheme,themeChangedAt:now,themeRotationHours:6,themeBroadcast:{themeIndex,autoTheme,updatedAt:now,revision:now}};
- try{await db.ref("settings").update(globalTheme);appSettings={...appSettings,...globalTheme};applyPublicCabTheme(themeIndex);startPcThemeRotation();pcRenderThemePicker();showToast("Global theme saved and broadcast to all connected Public Cab devices.");}
- catch(e){showToast("Theme save failed: "+(e.message||e));}
+ const broadcast={themeIndex,autoTheme,updatedAt:now,revision:now,source:"Public Cab Admin"};
+ try{
+   // One Realtime Database settings update writes both the canonical channel and compatibility mirrors.
+   await db.ref("settings").update({themeIndex,autoTheme,themeChangedAt:now,themeRotationHours:6,globalTheme:broadcast,themeBroadcast:broadcast});
+   appSettings={...appSettings,...{themeIndex,autoTheme,themeChangedAt:now,globalTheme:broadcast,themeBroadcast:broadcast}};
+   applyPublicCabTheme(themeIndex);startPcThemeRotation();pcRenderThemePicker();
+   showToast("Global theme saved and broadcast to connected clients.");
+ }catch(e){showToast("Global theme save failed: "+(e.message||e));}
 }
 async function saveFleetControls(){
  const controls={...(appSettings.vehicleControls||{})},groups={...(appSettings.waGroups||{})};
@@ -7252,6 +7583,27 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   document.querySelectorAll('img[src="pc-shared-logo"]').forEach(function (img) {
     img.src = sharedLogo;
   });
+})();
+</script>
+
+
+<script id="publiccab-pwa-install-support">
+(()=>{
+  if(window.__publicCabPwaReady)return;window.__publicCabPwaReady=true;
+  let deferred=null;
+  const btn=document.getElementById('pcBootDownload');
+  const showFallback=()=>{
+    const msg='Install Public Cab on your phone:\n\nAndroid Chrome: tap the browser menu (⋮) → “Install app” or “Add to Home screen”.\n\niPhone Safari: tap Share → “Add to Home Screen”.\n\nAfter installation, Public Cab opens like an app without the browser address bar.';
+    try{alert(msg);}catch(e){}
+  };
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(btn){btn.innerHTML='<i class="fas fa-download"></i> Install Public Cab';btn.setAttribute('aria-label','Install Public Cab');}});
+  if(btn){btn.addEventListener('click',async e=>{
+    if(deferred){e.preventDefault();try{deferred.prompt();const choice=await deferred.userChoice;if(choice&&choice.outcome==='accepted')btn.innerHTML='<i class="fas fa-check"></i> Installing Public Cab';deferred=null;}catch(err){showFallback();}}
+    else {e.preventDefault();showFallback();}
+  },true);}
+  window.addEventListener('appinstalled',()=>{if(btn){btn.innerHTML='<i class="fas fa-check"></i> Public Cab Installed';btn.removeAttribute('href');}});
+  // Exactly-two-HTML deployment: Service Workers require a separate same-origin JavaScript file.
+  // No external worker registration is attempted, avoiding a missing-file console/network error.
 })();
 </script>
 
