@@ -1025,12 +1025,11 @@ table { display:block; overflow-x:auto; }
   }
   // Inline PWA manifest: keeps deployment to exactly the two HTML files; icon reuses embedded company logo.
   (function pcInlineManifestInit(){
-    const manifestLink=document.getElementById('pcInlineManifest');
-    const appleIcon=document.getElementById('pcInlineAppleIcon');
-    const logo=window.PC_SHARED_LOGO_DATA||'';
-    if(appleIcon&&logo)appleIcon.href=logo;
-    if(!manifestLink||!logo)return;
-    const manifest={name:'Public Cab',short_name:'Public Cab',start_url:new URL('index.html',location.href).href,scope:new URL('./',location.href).href,display:'standalone',orientation:'portrait',background_color:'#101a2e',theme_color:'#9b1450',icons:[{src:logo,sizes:'512x512',type:'image/jpeg',purpose:'any maskable'}]};
+    const manifestLink=document.getElementById('pcInlineManifest'),appleIcon=document.getElementById('pcInlineAppleIcon'),logo=window.PC_SHARED_LOGO_DATA||'';
+    if(appleIcon&&logo)appleIcon.href=logo;if(!manifestLink||!logo)return;
+    const mime=(logo.match(/^data:([^;,]+)/)||[])[1]||'image/jpeg';
+    const appPath=new URL(location.pathname,location.origin).href;
+    const manifest={id:appPath,name:'Public Cab',short_name:'Public Cab',description:'Public Cab — Ride, Parcel, Shop and Care',start_url:appPath,scope:new URL('./',location.href).href,display:'standalone',display_override:['standalone','minimal-ui'],orientation:'portrait',background_color:'#101a2e',theme_color:'#9b1450',icons:[{src:logo,sizes:'192x192 512x512',type:mime,purpose:'any maskable'}]};
     try{const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});manifestLink.href=URL.createObjectURL(blob);}catch(e){console.warn('Inline manifest setup failed',e);}
   })();
 </script>
@@ -1649,20 +1648,11 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         <div><label class="text-[10px] font-semibold text-gray-600">Destination Hospital *</label><input id="ambulanceHospital" type="text" placeholder="Hospital name and address" class="w-full bg-white border rounded-lg px-2 py-2 text-xs"></div>
       </div>
 
-      <!-- Distance & Fare Live Pill -->
-          <div id="fareSummaryBar" class="bg-slate-900 text-white rounded-xl p-2.5 flex items-center justify-between text-xs">
-            <div>
-              <span class="text-gray-400 text-[10px] block">Estimated Distance</span>
-              <span id="calcDistanceText" class="font-bold text-yellow-400">Select pickup & drop</span>
-            </div>
-            <div class="text-center">
-              <span class="text-gray-400 text-[10px] block">Platform Fee</span>
-              <span id="calcFeeBreakdown" class="font-semibold text-[11px] text-gray-200">₹2</span>
-            </div>
-            <div class="text-right">
-              <span class="text-gray-400 text-[10px] block">Total Fare</span>
-              <span id="calcTotalFareText" class="font-extrabold text-base text-green-400">—</span>
-            </div>
+      <!-- Compact customer-visible fare summary: only platform fee and payable fare -->
+          <div id="fareSummaryBar" class="pc-compact-fare-summary">
+            <span id="calcDistanceText" class="hidden" aria-hidden="true">Select pickup & drop</span>
+            <div class="pc-fare-item"><span class="pc-fare-label">Platform Fee</span><span id="calcFeeBreakdown" class="pc-fare-value">₹0</span></div>
+            <div class="pc-fare-item pc-fare-total"><span class="pc-fare-label">Fare</span><span id="calcTotalFareText" class="pc-fare-value">—</span></div>
           </div>
         </div>
       </div>
@@ -3342,42 +3332,34 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     // Geolocation requires HTTPS (or localhost) and the user must allow permission.
     function getReliableCurrentPosition() {
       return new Promise((resolve, reject) => {
-        if (!window.isSecureContext && location.hostname !== "localhost") {
-          reject({code: 0, message: "HTTPS is required for browser GPS"});
-          return;
-        }
-        if (!navigator.geolocation) {
-          reject({code: 0, message: "Geolocation is not supported"});
-          return;
-        }
-        let settled = false, lastError = null, attempt = 0;
-        const finish = pos => {
-          if (settled || !pos || !Number.isFinite(pos.coords?.latitude) || !Number.isFinite(pos.coords?.longitude)) return;
-          settled = true; resolve(pos);
+        if (!window.isSecureContext && location.hostname !== "localhost") { reject({code:0,message:"HTTPS is required for browser GPS"}); return; }
+        if (!navigator.geolocation) { reject({code:0,message:"Geolocation is not supported"}); return; }
+        // Retry with network-assisted, precise GPS, then cached location settings for device compatibility.
+        const configs=[
+          {enableHighAccuracy:false,maximumAge:60000,timeout:12000},
+          {enableHighAccuracy:true,maximumAge:0,timeout:20000},
+          {enableHighAccuracy:false,maximumAge:300000,timeout:12000}
+        ];
+        let index=0,finished=false,lastError={code:3};
+        const finish=(fn,value)=>{if(finished)return;finished=true;fn(value);};
+        const attempt=()=>{
+          if(finished)return;
+          if(index>=configs.length){finish(reject,lastError);return;}
+          const options=configs[index++];let attemptDone=false;
+          const timer=setTimeout(()=>{if(attemptDone||finished)return;attemptDone=true;lastError={code:3,message:"GPS request timed out"};attempt();},options.timeout+2500);
+          const success=pos=>{
+            if(attemptDone||finished)return;attemptDone=true;clearTimeout(timer);
+            if(pos&&Number.isFinite(pos.coords?.latitude)&&Number.isFinite(pos.coords?.longitude))finish(resolve,pos);
+            else{lastError={code:2,message:"Invalid location result"};attempt();}
+          };
+          const failure=err=>{
+            if(attemptDone||finished)return;attemptDone=true;clearTimeout(timer);lastError=err||{code:2};
+            if(lastError.code===1)finish(reject,lastError);else attempt();
+          };
+          try{navigator.geolocation.getCurrentPosition(success,failure,options);}
+          catch(err){clearTimeout(timer);attemptDone=true;lastError={code:2,message:err?.message||"GPS request failed"};attempt();}
         };
-        const fail = err => {
-          lastError = err || {code:2};
-          // Permission denial is controlled by the user/OS. Repeating cannot bypass it.
-          if (lastError.code === 1) { if (!settled) { settled = true; reject(lastError); } return; }
-          if (attempt < 4 && !settled) {
-            const delay = [700, 1400, 2400, 3500][attempt++];
-            setTimeout(requestNext, delay);
-          } else if (!settled) { settled = true; reject(lastError); }
-        };
-        const requestNext = () => {
-          if (settled) return;
-          const configs = [
-            {enableHighAccuracy:false, maximumAge:120000, timeout:7000},
-            {enableHighAccuracy:true, maximumAge:30000, timeout:12000},
-            {enableHighAccuracy:true, maximumAge:0, timeout:18000},
-            {enableHighAccuracy:false, maximumAge:300000, timeout:10000}
-          ];
-          navigator.geolocation.getCurrentPosition(finish, fail, configs[Math.min(attempt, configs.length-1)]);
-        };
-        requestNext();
-        setTimeout(() => {
-          if (!settled) { settled = true; reject(lastError || {code:3}); }
-        }, 52000);
+        attempt();
       });
     }
     function gpsErrorMessage(error) {
@@ -3491,7 +3473,13 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         if (showFeedback) showToast(gpsErrorMessage(err));
       });
       if (target === "pickup" && customerGpsWatchId === null && !showFeedback) {
-        customerGpsWatchId = navigator.geolocation.watchPosition(pos => applyCustomerGPS(pos, "pickup", false), () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+        try {
+          customerGpsWatchId = navigator.geolocation.watchPosition(
+            pos => applyCustomerGPS(pos, "pickup", false),
+            err => { if (err && err.code === 1) { const b=document.getElementById("gpsStatusBadge"); if(b)b.innerHTML='<i class="fas fa-location-dot text-amber-500 mr-1"></i> Location permission needed'; } },
+            { enableHighAccuracy: true, maximumAge: 15000, timeout: 45000 }
+          );
+        } catch (watchError) { console.warn("GPS watch could not start:", watchError); }
       }
     }
 
@@ -3940,8 +3928,8 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
 
       document.getElementById("calcDistanceText").innerText = `${calculatedKm} km`;
       const matchedPin=locationRule?pcListValue(locationRule.pincodes).find(x=>pcNormalizeFareDigits(x).replace(/\D/g,"")===pcNormalizeFareDigits(pickupCoords.postcode||"").replace(/\D/g,"")):"";
-      document.getElementById("calcFeeBreakdown").innerText = `Pickup: ${pickupCoords.name||pickupCoords.city||"Selected location"}${pickupCoords.postcode?" (PIN "+pickupCoords.postcode+")":""} • ${locationRule ? "Location rate: "+locationRule.name+(matchedPin?" / PIN "+matchedPin:"") : "Standard rate — no active pickup location rule"} • Platform ₹${pFee} • ₹${Number(appliedRate.perKm ?? rate.perKm ?? 0)}/km • Extra/km ₹${hiddenExtraPerKm}`;
-      document.getElementById("calcTotalFareText").innerText = `₹${total.toFixed(2).replace(/\.00$/,"")}`;
+      document.getElementById("calcFeeBreakdown").innerText = `₹${Number(pFee).toFixed(2).replace(/\.00$/,"")}`;
+      document.getElementById("calcTotalFareText").innerText = `₹${Math.max(0,total-pFee).toFixed(2).replace(/\.00$/,"")}`;
       return { total, preTaxTotal, gstAmount, gstType, gstValue, gstEnabled, gstPayer, pFee, eCharge: eCharge + hiddenExtraTotal, fixedExtraCharge: eCharge, hiddenExtraPerKm, hiddenExtraTotal, extraKmFare: Math.round(extraKmFare * 100) / 100, base3kmFare: baseFare, baseFare: Math.round((baseFare + extraKmFare) * 100) / 100, locationFareRuleId: locationRule?.id || null, locationFareRuleName: locationRule?.name || null, appliedPerKm: Number(appliedRate.perKm ?? rate.perKm ?? 0), appliedBase3km: Number(appliedRate.base3km ?? rate.base3km ?? 0), farePayer: "Customer", driverCommission: 0 };
     }
 
@@ -7834,6 +7822,17 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   setInterval(()=>{try{installPhotoBindings();renderAdminPartnerRows();const p=(allPartners||{})[currentPartnerId];if(p&&approved(p)){installPartnerTools();renderManagerLive();}}catch(e){}},2500);
 })();
 </script>
+
+
+<style id="pcx-compact-fare-and-install-fixes">
+#fareSummaryBar.pc-compact-fare-summary{display:grid!important;grid-template-columns:1fr 1fr!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;padding:10px 12px!important;margin:0!important;border:1px solid #dbe3ee!important;border-radius:12px!important;background:#f8fafc!important;color:#172033!important;box-shadow:none!important;font-size:13px!important;line-height:1.25!important}
+#fareSummaryBar .pc-fare-item{display:flex;flex-direction:column;gap:3px;min-width:0}
+#fareSummaryBar .pc-fare-label{font-size:11px;font-weight:700;color:#64748b;letter-spacing:.02em}
+#fareSummaryBar .pc-fare-value{font-size:16px;font-weight:800;color:#334155;overflow-wrap:anywhere}
+#fareSummaryBar .pc-fare-total{text-align:right;align-items:flex-end}
+#fareSummaryBar .pc-fare-total .pc-fare-value{font-size:19px;color:#059669}
+@media(max-width:380px){#fareSummaryBar.pc-compact-fare-summary{padding:8px 9px!important;gap:6px!important}#fareSummaryBar .pc-fare-value{font-size:14px}#fareSummaryBar .pc-fare-total .pc-fare-value{font-size:17px}}
+</style>
 
 </body>
 </html>
