@@ -2198,6 +2198,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
               <a id="drvActiveCustCall" href="tel:" class="bg-emerald-600 text-white px-2.5 py-1 rounded-full text-[10px] font-bold"><i class="fas fa-phone mr-1"></i> Call</a>
             </div>
             <p class="text-gray-700"><i class="fas fa-circle-dot text-green-600 mr-1"></i> <span id="drvActivePickup">Pickup</span></p>
+            <div id="drvPickupLiveEta" class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-900">Customer থেকে pickup-এর দূরত্ব ও পৌঁছানোর সময় GPS পাওয়ার পর দেখাবে</div>
             <a id="drvPickupNavigateBtn" target="_blank" rel="noopener" class="block text-center bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md min-h-12">🧭 Navigate to Pickup</a>
             <button id="drvPickupArrivedBtn" onclick="driverMarkPickupReached()" class="w-full bg-slate-900 text-white font-bold py-2 rounded-lg text-xs">I Have Reached Pickup</button>
             <div id="driverOtpStage" class="hidden space-y-2 bg-white/80 p-3 rounded-xl">
@@ -4161,9 +4162,10 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
           `}
 
           <div class="grid grid-cols-2 gap-2 bg-gray-50 p-3 rounded-xl text-xs">
-            <div><span class="text-gray-400 block text-[10px]">Distance</span><strong>${bk.distanceKm} km</strong></div>
-            <div class="text-right"><span class="text-gray-400 block text-[10px]">Total Fare</span><strong class="text-base text-emerald-600">₹${bk.fare}</strong></div>
+            <div><span class="text-gray-400 block text-[10px]">Trip Distance</span><strong>${Number(bk.distanceKm||0).toFixed(1)} km</strong></div>
+            <div class="text-right"><span class="text-gray-400 block text-[10px]">Total Fare</span><strong class="text-base text-emerald-600">₹${Number(bk.finalFare??bk.fare??0).toFixed(2)}</strong></div>
           </div>
+          ${isAccepted ? (()=>{const eta=pcDriverEtaForBooking(bk);return `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center"><div class="text-xs font-bold text-emerald-800">${bk.status==="In Progress"?"Trip started":"Driver arrival estimate"}</div><div class="text-lg font-extrabold text-slate-900">${bk.status==="In Progress"?`${Number(bk.distanceKm||0).toFixed(1)} km trip`:(eta?`${eta.km.toFixed(1)} km • প্রায় ${eta.minutes} মিনিট`:"ড্রাইভারের GPS লোকেশন আসার অপেক্ষায়")}</div><div class="text-[10px] text-emerald-700">${bk.status==="In Progress"?"ড্রাইভার গন্তব্যের দিকে যাচ্ছেন":"Live GPS অনুযায়ী আনুমানিক সময় • ট্রাফিক অনুযায়ী বদলাতে পারে"}</div></div>`;})() : ""}
 
           <div class="text-xs space-y-1.5 border-t pt-2.5">
             <p><i class="fas fa-circle-dot text-green-600 mr-1.5"></i> <strong>Pickup:</strong> ${bk.pickup}</p>
@@ -4525,6 +4527,27 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
 
     function pcFormatDateTime(value){const d=value instanceof Date?value:new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});}
 
+    // Live pickup distance and approximate ETA. Straight-line GPS distance is
+    // converted to a conservative road estimate; ETA is indicative, not a promise.
+    function pcValidLatLng(lat,lng){
+      const a=Number(lat),b=Number(lng);
+      return lat!==null&&lng!==null&&lat!==""&&lng!==""&&Number.isFinite(a)&&Number.isFinite(b)&&a>=-90&&a<=90&&b>=-180&&b<=180;
+    }
+    function pcLiveEta(fromLat,fromLng,toLat,toLng){
+      const vals=[fromLat,fromLng,toLat,toLng].map(Number);
+      if(!pcValidLatLng(fromLat,fromLng)||!pcValidLatLng(toLat,toLng))return null;
+      const km=locationDistanceKm(vals[0],vals[1],vals[2],vals[3]);
+      if(!Number.isFinite(km))return null;
+      const roadKm=km*1.25;
+      const minutes=Math.max(1,Math.ceil((roadKm/25)*60));
+      return {km:roadKm,minutes};
+    }
+    function pcDriverEtaForBooking(b){
+      const loc=b?.driverId?allDrivers?.[b.driverId]?.liveLocation:null;
+      if(!loc||!pcValidLatLng(loc.lat,loc.lng)||!pcValidLatLng(b?.pickupLat,b?.pickupLng))return null;
+      return pcLiveEta(loc.lat,loc.lng,b.pickupLat,b.pickupLng);
+    }
+
     function pcDriverCategoryKey(category){
       const raw=String(category||"").trim();
       if(vehicleRates?.[raw]) return raw;
@@ -4534,7 +4557,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
       return found||norm;
     }
 
-    function setDriverOnlineStatus(online) {
+    async function setDriverOnlineStatus(online) {
       if (!currentDriverId || !allDrivers[currentDriverId]) return;
       const drv = allDrivers[currentDriverId];
       const walletOn=appSettings.showDriverFeeWallet!==false;
@@ -4560,10 +4583,25 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         return;
       }
 
+      if (online) {
+        try {
+          // Do not advertise a driver as available until the device has supplied
+          // a usable GPS/network location; this prevents incoming cards with 0/0.
+          const firstFix = await getReliableCurrentPosition();
+          const lat=Number(firstFix.coords.latitude), lng=Number(firstFix.coords.longitude);
+          if(!pcValidLatLng(lat,lng)) throw new Error("Invalid GPS coordinates");
+          await db.ref(`drivers/${currentDriverId}/liveLocation`).set({
+            lat,lng,accuracy:Number(firstFix.coords.accuracy)||null,updatedAt:Date.now()
+          });
+        } catch (err) {
+          showToast(gpsErrorMessage(err) + " — GPS পাওয়া না গেলে Online করা যাবে না। Phone Location ও Browser Permission চালু করুন।");
+          return;
+        }
+      }
       db.ref(`drivers/${currentDriverId}/isOnline`).set(online).then(() => {
         if (online) startDriverLocationTracking(); else stopDriverLocationTracking();
-        showToast(online ? "You are now ONLINE" : "You are now OFFLINE");
-      });
+        showToast(online ? "GPS পাওয়া গেছে — আপনি এখন ONLINE" : "You are now OFFLINE");
+      }).catch(err=>{console.warn("Driver online status update failed",err);showToast("Online status update হয়নি। আবার চেষ্টা করুন।");});
     }
 
     function startDriverLocationTracking() {
@@ -4598,7 +4636,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
               beginWatch();
             },5000);
           }
-        }, {enableHighAccuracy:true,maximumAge:10000,timeout:25000});
+        }, {enableHighAccuracy:false,maximumAge:5000,timeout:30000});
       };
       beginWatch();
     }
@@ -4769,8 +4807,19 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         if (customerCallLink) { customerCallLink.classList.add("hidden"); customerCallLink.removeAttribute("href"); }
         document.getElementById("drvActivePickup").textContent = activeRide.pickup || "Pickup";
         document.getElementById("drvActiveDrop").textContent = activeRide.drop || "Drop";
-        const pickupUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(activeRide.pickupLat + "," + activeRide.pickupLng)}&travelmode=driving`;
-        const dropUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(activeRide.dropLat + "," + activeRide.dropLng)}&travelmode=driving`;
+        const drvEtaBox=document.getElementById("drvPickupLiveEta");
+        if(drvEtaBox){
+          const live=drv.liveLocation||{};
+          const eta=pcLiveEta(live.lat,live.lng,activeRide.pickupLat,activeRide.pickupLng);
+          drvEtaBox.textContent=activeRide.status==="In Progress"
+            ? `Trip distance: ${Number(activeRide.distanceKm||0).toFixed(1)} km • Drop-এর দিকে চলুন`
+            : eta ? `Customer pickup ${eta.km.toFixed(1)} km দূরে • আনুমানিক ${eta.minutes} মিনিট লাগবে`
+                  : "আপনার GPS পাওয়া যাচ্ছে না — Phone Location চালু করুন; GPS এলে দূরত্ব ও সময় দেখাবে";
+        }
+        const pickupTarget=pcValidLatLng(activeRide.pickupLat,activeRide.pickupLng)?`${activeRide.pickupLat},${activeRide.pickupLng}`:(activeRide.pickup||"");
+        const dropTarget=pcValidLatLng(activeRide.dropLat,activeRide.dropLng)?`${activeRide.dropLat},${activeRide.dropLng}`:(activeRide.drop||"");
+        const pickupUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupTarget)}&travelmode=driving`;
+        const dropUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dropTarget)}&travelmode=driving`;
         document.getElementById("drvPickupNavigateBtn").href = pickupUrl;
         document.getElementById("drvDropNavigateBtn").href = dropUrl;
         const inProgress = activeRide.status === "In Progress";
@@ -4803,8 +4852,9 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
             const hasDriverGps = Number.isFinite(Number(live.lat)) && Number.isFinite(Number(live.lng)) && live.lat !== null && live.lng !== null;
             const hasPickupGps = Number.isFinite(Number(b.pickupLat)) && Number.isFinite(Number(b.pickupLng)) && b.pickupLat !== null && b.pickupLng !== null;
             const pickupApproachKm = hasDriverGps && hasPickupGps ? locationDistanceKm(Number(live.lat), Number(live.lng), Number(b.pickupLat), Number(b.pickupLng)) : null;
-            const pickupDistanceLabel = pickupApproachKm === null ? "GPS unavailable — distance will appear when your location is available" : `Approx. ${pickupApproachKm.toFixed(1)} km from your current location`;
-            const tripDistanceLabel = Number.isFinite(Number(b.distanceKm)) ? `${Number(b.distanceKm).toFixed(1)} km (Pickup → Drop)` : "Not available";
+            const pickupEta = pickupApproachKm === null ? null : pcLiveEta(live.lat,live.lng,b.pickupLat,b.pickupLng);
+            const pickupDistanceLabel = pickupEta ? `আপনার বর্তমান অবস্থান থেকে • আনুমানিক ${pickupEta.minutes} মিনিট` : "GPS পাওয়া গেলে দূরত্ব ও সময় দেখাবে";
+            const tripDistanceLabel = Number.isFinite(Number(b.distanceKm)) && Number(b.distanceKm)>0 ? `${Number(b.distanceKm).toFixed(1)} km (Pickup → Drop)` : "Distance unavailable";
             return `
             <div class="bg-[#181B22] border border-yellow-400/50 rounded-2xl p-3.5 space-y-2.5 shadow-lg">
               <div class="flex items-center justify-between">
@@ -4824,8 +4874,8 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
                 </div>
               </div>
               <div class="text-xs space-y-2">
-                <p class="text-gray-200 break-words"><i class="fas fa-circle-dot text-green-400 mr-1"></i> <b>Pickup:</b> ${safeText(b.pickup || "—")} <a target="_blank" rel="noopener" class="underline text-blue-400" href="https://maps.google.com/?q=${encodeURIComponent((b.pickupLat ?? "") + "," + (b.pickupLng ?? ""))}">Map</a></p>
-                <p class="text-gray-200 break-words"><i class="fas fa-location-dot text-red-400 mr-1"></i> <b>Drop:</b> ${safeText(b.drop || "—")} <a target="_blank" rel="noopener" class="underline text-blue-400" href="https://maps.google.com/?q=${encodeURIComponent((b.dropLat ?? "") + "," + (b.dropLng ?? ""))}">Map</a></p>
+                <p class="text-gray-200 break-words"><i class="fas fa-circle-dot text-green-400 mr-1"></i> <b>Pickup:</b> ${safeText(b.pickup || "—")} <a target="_blank" rel="noopener" class="underline text-blue-400" href="https://maps.google.com/?q=${encodeURIComponent(pcValidLatLng(b.pickupLat,b.pickupLng)?`${b.pickupLat},${b.pickupLng}`:(b.pickup||""))}">Map</a></p>
+                <p class="text-gray-200 break-words"><i class="fas fa-location-dot text-red-400 mr-1"></i> <b>Drop:</b> ${safeText(b.drop || "—")} <a target="_blank" rel="noopener" class="underline text-blue-400" href="https://maps.google.com/?q=${encodeURIComponent(pcValidLatLng(b.dropLat,b.dropLng)?`${b.dropLat},${b.dropLng}`:(b.drop||""))}">Map</a></p>
                 ${b.serviceType === "parcel" ? `<p class="text-amber-300">Parcel: ${safeText(b.parcelWeightKg)} kg • ${safeText(b.categoryName)}</p><p>Sender: ${safeText(b.senderPhone || "-")} • Receiver: ${safeText(b.receiverPhone || "-")}</p>` : ""}
                 ${b.serviceType === "ambulance" ? `<p class="text-rose-300">Ambulance: ${safeText(b.ambulanceVehicleType || "-")}</p><p>Patient: ${safeText(b.patientProblem || "-")}</p><p>Phone: ${safeText(b.patientPhone || "-")} • Hospital: ${safeText(b.destinationHospital || "-")}</p>` : ""}
               </div>
@@ -7252,6 +7302,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
       // Drivers Sync
       db.ref("drivers").on("value", snap => {
         allDrivers = snap.val() || {};
+        renderLiveCustomerRide();
         if (currentDriverId) { renderDriverDashboard(); pcRefreshDriverGroupLink(); if(allDrivers[currentDriverId]?.isOnline && allDrivers[currentDriverId]?.status === "Verified") startDriverLocationTracking(); }
         if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
       });
