@@ -1336,6 +1336,37 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
 @media(max-width:767px){.app-container{width:100%;max-width:100vw;overflow-x:hidden}.grid{grid-template-columns:minmax(0,1fr)} }
 </style>
 <style id="pcx-staff-finance-privacy">#pcxStaffWallet #pcxBankName,#pcxStaffWallet #pcxBankAcc,#pcxStaffWallet #pcxBankIfsc,#pcxStaffWallet #pcxBankUpi,#pcxStaffWallet button[onclick="pcxSaveBank()"],#pcxStaffWallet button[onclick="pcxRequestWithdrawal()"]{display:none!important}</style>
+
+<style id="pc-live-booking-3d-refresh">
+#liveRideView{background:radial-gradient(ellipse at 50% 18%,#24105a 0%,#10072b 52%,#090d1b 100%);min-height:100vh;color:#f8fbff}
+#liveRideView>div:first-child{background:linear-gradient(110deg,#21094d,#3a0870 55%,#150a35)!important;border-bottom:1px solid rgba(80,225,255,.32);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#liveRideView>div:first-child h2{color:#7eeaff;font-size:1.25rem;letter-spacing:.01em}
+#liveRideContent{perspective:1200px;padding-top:18px!important}
+.pc-live-booking-v2{position:relative;overflow:hidden;padding:17px!important;border-radius:28px!important;color:#f8fbff!important;background:linear-gradient(145deg,rgba(20,24,66,.97),rgba(42,13,79,.97) 55%,rgba(10,30,62,.98))!important;border:1px solid rgba(106,232,255,.42)!important;box-shadow:0 18px 38px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -8px 22px rgba(0,0,0,.22)!important;transform-style:preserve-3d;animation:pcLiveFloat 5.5s ease-in-out infinite}
+.pc-live-booking-v2:before{content:"";position:absolute;inset:-45%;pointer-events:none;background:radial-gradient(circle at 25% 28%,rgba(41,225,255,.16),transparent 28%),radial-gradient(circle at 80% 68%,rgba(186,70,255,.2),transparent 30%);animation:pcLiveGlow 8s ease-in-out infinite alternate}
+.pc-live-booking-v2>*{position:relative;z-index:1}
+.pc-live-booking-head{gap:10px;flex-wrap:wrap;padding:5px 2px 13px;border-bottom:1px solid rgba(130,220,255,.18)}
+.pc-live-booking-head>span:first-child{background:linear-gradient(100deg,#0bbf93,#4de7c1)!important;color:#062a31!important;box-shadow:0 0 18px rgba(33,239,190,.35);font-weight:900}
+.pc-live-booking-head>span:last-child{color:#c8d8f5!important;overflow-wrap:anywhere}
+.pc-live-otp,.pc-live-driver,.pc-live-eta,.pc-live-complaint{border-radius:20px!important;border:1px solid rgba(93,226,255,.38)!important;background:linear-gradient(135deg,rgba(17,79,111,.72),rgba(34,25,86,.88))!important;color:#f7fbff!important;box-shadow:0 8px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+.pc-live-otp{background:linear-gradient(135deg,rgba(4,132,111,.82),rgba(18,57,91,.92))!important}
+.pc-live-otp *,.pc-live-eta *{color:#e9fbff!important}
+.pc-live-driver{background:linear-gradient(115deg,#101a3b,#23105a)!important}
+.pc-live-driver h4{color:#e3a5ff!important}
+.pc-live-driver p{color:#d6e5ff!important}
+.pc-live-booking-v2 .grid>div,.pc-live-booking-v2 .bg-gray-50{background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(55,65,110,.3))!important;border:1px solid rgba(159,210,255,.24)!important;border-radius:18px!important;color:#f6fbff!important}
+.pc-live-booking-v2 .text-gray-400,.pc-live-booking-v2 .text-gray-500{color:#bdc9e2!important}
+.pc-live-booking-v2 .text-emerald-600{color:#54efbb!important}
+.pc-live-address{border-color:rgba(130,220,255,.22)!important;color:#eaf4ff!important;line-height:1.65}
+.pc-live-address strong{color:#fff}
+.pc-live-complaint textarea{background:rgba(255,255,255,.96)!important;color:#101828!important;border:1px solid rgba(91,220,255,.55)!important}
+.pc-live-complaint button{background:linear-gradient(100deg,#ff2858,#ff743d)!important;color:#fff!important;box-shadow:0 0 16px rgba(255,55,96,.25)}
+#liveRideContent button[onclick*="customerCancelBooking"]{background:linear-gradient(100deg,#f52245,#ff6b38)!important;border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 20px rgba(255,45,75,.25)}
+@keyframes pcLiveFloat{0%,100%{transform:translateY(0) rotateX(0deg)}50%{transform:translateY(-3px) rotateX(.35deg)}}
+@keyframes pcLiveGlow{from{transform:translate3d(-2%,0,0) rotate(0deg);opacity:.7}to{transform:translate3d(2%,1%,0) rotate(8deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pc-live-booking-v2,.pc-live-booking-v2:before{animation:none!important}}
+</style>
+
 </head>
 <body>
   <div id="pcAccountRestriction" class="hidden fixed inset-0 z-[99998] bg-slate-950/95 text-white flex items-center justify-center p-5">
@@ -3263,7 +3294,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     let customerMap = null, pickupMarker = null, dropMarker = null, routeLine = null;
 
     function initCustomerMap() {
-      customerMap = L.map('customerMap', { zoomControl: false, maxZoom: 19 }).setView([22.5726, 88.3639], 12);
+      customerMap = L.map('customerMap', { zoomControl: false, maxZoom: 19 }).setView([23.05, 87.95], 8);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
       }).addTo(customerMap);
@@ -3296,7 +3327,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
       document.getElementById("mapPickerTitle").textContent = type === "pickup" ? "Pickup location বাছুন" : "Drop location বাছুন";
       setTimeout(() => {
         if (!mapPickerMap) {
-          mapPickerMap = L.map("mapPickerMap", { maxZoom: 19 }).setView([22.5726, 88.3639], 12);
+          mapPickerMap = L.map("mapPickerMap", { maxZoom: 19 }).setView([23.05, 87.95], 8);
           L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapPickerMap);
           mapPickerMap.on("click", async e => {
             pendingMapPick = { lat: e.latlng.lat, lng: e.latlng.lng, name: await reverseGeocode(e.latlng.lat, e.latlng.lng) };
@@ -3713,13 +3744,23 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
           else { const fallback=pcFallbackLocations(q).map(x=>({...x,region:'Popular West Bengal places'})); pcCacheLocationQuery(q,fallback); renderSuggestionItems(type,fallback,box); }
         };
 
+        // Render local + previously cached West Bengal matches immediately (works offline).
+        display();
+        const pcFetchFast = async (url, timeoutMs=1600) => {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try { const response = await fetch(url, {signal:controller.signal, cache:"no-store"}); return response.ok ? await response.json() : null; }
+          catch (_) { return null; }
+          finally { clearTimeout(timer); }
+        };
         try {
-          // Fast provider first: show results immediately; do not wait for every query variant.
-          const first = await fetch(photonUrl(variants[0])).then(r=>r.ok?r.json():null).catch(()=>null);
+          // Network lookup only enriches the already visible offline/cache results.
+
+          const first = await pcFetchFast(photonUrl(variants[0]), 1600);
           if (seq !== locationSearchSequence[type]) return;
           addPhoton(first); display();
           // Remaining spelling/transliteration variants run in parallel and append as they arrive.
-          const rest = await Promise.all(variants.slice(1).map(v=>fetch(photonUrl(v)).then(r=>r.ok?r.json():null).catch(()=>null)));
+          const rest = await Promise.all(variants.slice(1,2).map(v=>pcFetchFast(photonUrl(v), 1600)));
           if (seq !== locationSearchSequence[type]) return;
           rest.forEach(addPhoton); display();
 
@@ -3730,7 +3771,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
             lastNominatimSearchAt = Date.now();
             const nomQuery = wantsStation && placeQuery ? `${placeQuery} railway station` : (roman || q);
             const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=50&addressdetails=1&accept-language=en,bn,hi&q=${encodeURIComponent(nomQuery)}`;
-            const payload = await fetch(url).then(r=>r.ok?r.json():[]).catch(()=>[]);
+            const payload = await pcFetchFast(url, 1600) || []; 
             if (seq !== locationSearchSequence[type]) return;
             addNominatim(payload); display();
           }, wait);
@@ -3768,6 +3809,16 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     }
 
     function selectLocationItem(type, lat, lng, name, meta = {}) {
+      const sameTarget = type === 'pickup' ? pickupCoords : dropCoords;
+      if (sameTarget && Number.isFinite(Number(sameTarget.lat)) && Number.isFinite(Number(sameTarget.lng)) &&
+          Math.abs(Number(sameTarget.lat)-Number(lat)) < 0.000001 &&
+          Math.abs(Number(sameTarget.lng)-Number(lng)) < 0.000001) {
+        const input = document.getElementById(type === 'pickup' ? 'pickupInput' : 'dropInput');
+        if (input && name) input.value = String(name);
+        const suggestions = document.getElementById(type === 'pickup' ? 'pickupSuggestions' : 'dropSuggestions');
+        if (suggestions) suggestions.classList.add('hidden');
+        return;
+      }
       const addr = meta.address || meta.properties || {};
       const coords = { lat: Number(lat), lng: Number(lng), name: String(name || ''), postcode: String(meta.postcode || addr.postcode || addr.postalcode || addr.zip || '').match(/\b\d{6}\b/)?.[0] || '', city: String(meta.city || addr.city || addr.town || addr.village || addr.county || ''), district: String(meta.district || addr.district || addr.state_district || ''), state: String(meta.state || addr.state || ''), address: addr };
       try { const saved=JSON.parse(localStorage.getItem(PC_SELECTED_LOCATION_KEY)||"[]"); saved.unshift({...coords,selectedAt:Date.now()}); localStorage.setItem(PC_SELECTED_LOCATION_KEY,JSON.stringify(saved.slice(0,100))); pcCacheLocationQuery(coords.name,[coords]); } catch(_){}
@@ -4053,6 +4104,10 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
       }
       const fareObj = calculateDistanceAndFare();
       if (!(Number(calculatedKm) > 0) || !Number.isFinite(Number(calculatedKm)) || !(Number(fareObj?.total) > 0) || !Number.isFinite(Number(fareObj?.total))) { showToast("সঠিক Pickup ও Drop দিয়ে বৈধ Distance এবং Fare Calculate করুন"); return; }
+      if (window.__pcBookingSubmitting) { showToast("Booking request is already being sent. Please wait."); return; }
+      window.__pcBookingSubmitting = true;
+      const bookingButton = document.querySelector('#customerHomeView button[onclick="createCustomerBooking()"]');
+      if (bookingButton) { bookingButton.disabled = true; bookingButton.dataset.pcOriginalText = bookingButton.innerHTML; bookingButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending Booking...'; }
       const bookingId = "BK" + Date.now(), driverConfig = vehicleRates[driverCategory];
       const bookingData = {
         id: bookingId, customerName: custName, customerPhone: custPhone, pickup, drop,
@@ -4080,7 +4135,12 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
           serviceType === "ambulance" ? `%0APatient Problem: ${encodeURIComponent(specialDetails.patientProblem)}%0AAmbulance: ${encodeURIComponent(specialDetails.ambulanceVehicleType)}%0APatient Phone: ${specialDetails.patientPhone}%0AHospital: ${encodeURIComponent(specialDetails.destinationHospital)}` : "";
         const waMsg = `New ${serviceType.toUpperCase()} Booking (${bookingId})%0AName: ${custName}%0APhone: ${custPhone}%0ACategory: ${bookingData.categoryName}%0APickup: ${pickup}%0ADrop: ${drop}%0ADistance: ${calculatedKm} km%0ATotal Fare: ₹${fareObj.total}${extra}`;
         showPcBookingWhatsApp(bookingId, custName, custPhone, pickup, drop, bookingData.categoryName, fareObj.total);
-      }).catch(err => { console.error(err); showToast("Booking could not be saved. Please retry."); });
+      }).catch(err => { console.error(err); showToast("Booking could not be saved. Please retry."); })
+        .finally(() => {
+          window.__pcBookingSubmitting = false;
+          const btn = document.querySelector('#customerHomeView button[onclick="createCustomerBooking()"]');
+          if (btn) { btn.disabled = false; if (btn.dataset.pcOriginalText) btn.innerHTML = btn.dataset.pcOriginalText; }
+        });
     }
 
     function pcBuildCustomerFareReceipt(bk){
@@ -4132,8 +4192,8 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
 
       const isAccepted = ["Accepted", "In Progress"].includes(bk.status);
       container.innerHTML = `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
-          <div class="flex items-center justify-between">
+        <div class="pc-live-booking-v2 space-y-3">
+          <div class="pc-live-booking-head flex items-center justify-between">
             <span class="px-3 py-1 rounded-full text-xs font-bold ${isAccepted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
               ${bk.status === 'In Progress' ? 'Trip In Progress' : isAccepted ? 'Driver On The Way' : 'Searching Nearest Driver...'}
             </span>
@@ -4141,8 +4201,8 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
           </div>
 
           ${isAccepted ? `
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center"><div class="text-xs font-semibold text-emerald-700">${bk.status === "In Progress" ? "Trip started — driver is going to drop" : "Pickup OTP — share with driver at pickup to start the trip"}</div>${bk.status === "Accepted" ? `<div class="text-2xl font-extrabold tracking-widest text-slate-900 mt-1">${bk.otp || "----"}</div>` : `<div class="text-sm font-bold text-emerald-700 mt-1">Current fare: ₹${Number(bk.fare || 0).toFixed(2)}</div>`}</div>
-            <div class="bg-slate-900 text-white p-3.5 rounded-xl flex items-center justify-between">
+            <div class="pc-live-otp rounded-xl p-3 text-center"><div class="text-xs font-semibold text-emerald-700">${bk.status === "In Progress" ? "Trip started — driver is going to drop" : "Pickup OTP — share with driver at pickup to start the trip"}</div>${bk.status === "Accepted" ? `<div class="text-2xl font-extrabold tracking-widest text-slate-900 mt-1">${bk.otp || "----"}</div>` : `<div class="text-sm font-bold text-emerald-700 mt-1">Current fare: ₹${Number(bk.fare || 0).toFixed(2)}</div>`}</div>
+            <div class="pc-live-driver rounded-xl p-3.5 flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <button type="button" onclick="openDriverPhotoZoom('${bk.id}')" class="shrink-0 rounded-full focus:outline-none" aria-label="ড্রাইভারের ছবি বড় করে দেখুন"><img src="${bk.driverPhotoUrl || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" class="w-16 h-16 object-cover rounded-full border-2 border-yellow-400" alt="${bk.driverName || 'Driver'} profile photo" /></button>
                 <div>
@@ -4155,21 +4215,27 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
               </a>
             </div>
           ` : `
-            <div class="bg-yellow-50 border border-yellow-200 p-3 rounded-xl text-center">
+            <div class="pc-live-searching p-3 rounded-xl text-center">
               <i class="fas fa-radar fa-spin text-yellow-600 text-xl mb-1"></i>
-              <p class="text-xs font-semibold text-slate-800">Alerting all online ${bk.categoryName} drivers...</p>
+              <p class="text-xs font-semibold text-white">Alerting all online ${bk.categoryName} drivers...</p><p class="text-[10px] text-cyan-100 mt-1">Driver arrival time will appear as soon as a driver accepts and shares a live GPS location.</p>
             </div>
           `}
 
-          <div class="grid grid-cols-2 gap-2 bg-gray-50 p-3 rounded-xl text-xs">
+          <div class="pc-live-metrics grid grid-cols-2 gap-2 p-3 rounded-xl text-xs">
             <div><span class="text-gray-400 block text-[10px]">Trip Distance</span><strong>${Number(bk.distanceKm||0).toFixed(1)} km</strong></div>
             <div class="text-right"><span class="text-gray-400 block text-[10px]">Total Fare</span><strong class="text-base text-emerald-600">₹${Number(bk.finalFare??bk.fare??0).toFixed(2)}</strong></div>
           </div>
-          ${isAccepted ? (()=>{const eta=pcDriverEtaForBooking(bk);return `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center"><div class="text-xs font-bold text-emerald-800">${bk.status==="In Progress"?"Trip started":"Driver arrival estimate"}</div><div class="text-lg font-extrabold text-slate-900">${bk.status==="In Progress"?`${Number(bk.distanceKm||0).toFixed(1)} km trip`:(eta?`${eta.km.toFixed(1)} km • প্রায় ${eta.minutes} মিনিট`:"ড্রাইভারের GPS লোকেশন আসার অপেক্ষায়")}</div><div class="text-[10px] text-emerald-700">${bk.status==="In Progress"?"ড্রাইভার গন্তব্যের দিকে যাচ্ছেন":"Live GPS অনুযায়ী আনুমানিক সময় • ট্রাফিক অনুযায়ী বদলাতে পারে"}</div></div>`;})() : ""}
+          ${isAccepted ? (()=>{const eta=pcDriverEtaForBooking(bk);return `<div class="pc-live-eta rounded-xl p-3 text-center"><div class="text-xs font-bold text-emerald-800">${bk.status==="In Progress"?"Trip started":"Driver arrival estimate"}</div><div class="text-lg font-extrabold text-slate-900">${bk.status==="In Progress"?`${Number(bk.distanceKm||0).toFixed(1)} km trip`:(eta?`${eta.km.toFixed(1)} km • প্রায় ${eta.minutes} মিনিট`:"GPS unavailable — driver arrival time will update when location is shared")}</div><div class="text-[10px] text-emerald-700">${bk.status==="In Progress"?"ড্রাইভার গন্তব্যের দিকে যাচ্ছেন":"Live GPS অনুযায়ী আনুমানিক সময় • ট্রাফিক অনুযায়ী বদলাতে পারে"}</div></div>`;})() : ""}
 
-          <div class="text-xs space-y-1.5 border-t pt-2.5">
+          <div class="pc-live-address text-xs space-y-2 border-t pt-3">
             <p><i class="fas fa-circle-dot text-green-600 mr-1.5"></i> <strong>Pickup:</strong> ${bk.pickup}</p>
             <p><i class="fas fa-location-dot text-red-600 mr-1.5"></i> <strong>Drop:</strong> ${bk.drop}</p>
+          </div>
+
+          <div class="pc-live-complaint rounded-xl p-3 space-y-2">
+            <div class="font-extrabold text-sm">Quick Complaint / Help</div>
+            <textarea id="pcLiveComplaint_${bk.id}" rows="2" maxlength="600" placeholder="Write your complaint about this booking..." class="w-full rounded-lg p-2 text-sm"></textarea>
+            <button type="button" onclick="pcSubmitLiveBookingComplaint('${bk.id}')" class="w-full rounded-lg py-2.5 text-sm font-extrabold">Submit Complaint</button>
           </div>
 
           <!-- RULE: Customer can cancel ONLY before driver accepts -->
@@ -4184,6 +4250,19 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
           `}
         </div>
       `;
+    }
+
+    async function pcSubmitLiveBookingComplaint(bookingId) {
+      const b=allBookings?.[bookingId];
+      const box=document.getElementById(`pcLiveComplaint_${bookingId}`);
+      const message=String(box?.value||"").trim();
+      if(!b){showToast("Booking not found. Refresh and try again.");return;}
+      if(!message){showToast("Please write your complaint first.");box?.focus();return;}
+      const phone=String(localStorage.getItem("pc_cust_phone")||b.customerPhone||b.phone||"").replace(/\D/g,"");
+      const ticketId="TKT_"+Date.now();
+      const ticket={id:ticketId,bookingId:String(b.id||bookingId),subject:"Live booking complaint",message,role:"Customer",userId:phone,customerPhone:phone,customerName:b.customerName||"Customer",driverId:b.driverId||"",driverName:b.driverName||"",status:"Pending",createdAt:new Date().toISOString(),source:"liveBookingStatus"};
+      try{await db.ref("supportTickets/"+ticketId).set(ticket);if(box)box.value="";showToast("Complaint submitted to Public Cab Support.");}
+      catch(e){console.error("Live booking complaint failed",e);showToast("Complaint could not be submitted. Please retry.");}
     }
 
     function openDriverPhotoZoom(bookingId) {
@@ -4531,7 +4610,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     // converted to a conservative road estimate; ETA is indicative, not a promise.
     function pcValidLatLng(lat,lng){
       const a=Number(lat),b=Number(lng);
-      return lat!==null&&lng!==null&&lat!==""&&lng!==""&&Number.isFinite(a)&&Number.isFinite(b)&&a>=-90&&a<=90&&b>=-180&&b<=180;
+      return lat!==null&&lng!==null&&lat!==""&&lng!==""&&Number.isFinite(a)&&Number.isFinite(b)&&a>=-90&&a<=90&&b>=-180&&b<=180&&!(a===0&&b===0);
     }
     function pcLiveEta(fromLat,fromLng,toLat,toLng){
       const vals=[fromLat,fromLng,toLat,toLng].map(Number);
@@ -4583,24 +4662,11 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         return;
       }
 
-      if (online) {
-        try {
-          // Do not advertise a driver as available until the device has supplied
-          // a usable GPS/network location; this prevents incoming cards with 0/0.
-          const firstFix = await getReliableCurrentPosition();
-          const lat=Number(firstFix.coords.latitude), lng=Number(firstFix.coords.longitude);
-          if(!pcValidLatLng(lat,lng)) throw new Error("Invalid GPS coordinates");
-          await db.ref(`drivers/${currentDriverId}/liveLocation`).set({
-            lat,lng,accuracy:Number(firstFix.coords.accuracy)||null,updatedAt:Date.now()
-          });
-        } catch (err) {
-          showToast(gpsErrorMessage(err) + " — GPS পাওয়া না গেলে Online করা যাবে না। Phone Location ও Browser Permission চালু করুন।");
-          return;
-        }
-      }
+      // GPS never blocks the Online switch. Location tracking starts after the
+      // Firebase Online flag is saved and retries independently in the background.
       db.ref(`drivers/${currentDriverId}/isOnline`).set(online).then(() => {
         if (online) startDriverLocationTracking(); else stopDriverLocationTracking();
-        showToast(online ? "GPS পাওয়া গেছে — আপনি এখন ONLINE" : "You are now OFFLINE");
+        showToast(online ? "You are now ONLINE. GPS distance will appear when location is available." : "You are now OFFLINE");
       }).catch(err=>{console.warn("Driver online status update failed",err);showToast("Online status update হয়নি। আবার চেষ্টা করুন।");});
     }
 
@@ -4682,7 +4748,9 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     function startBookingAlertSound(bookingId){
       if(driverAlertInterval && driverAlertBookingId===bookingId)return;
       stopBookingAlertSound();driverAlertBookingId=bookingId;
-      playBookingAlertSound();driverAlertInterval=setInterval(()=>{
+      playBookingAlertSound();
+      try{if(typeof speakPublicCab==="function")speakPublicCab("New booking received. Please check the pickup and drop locations.");}catch(e){console.warn("New booking voice alert unavailable",e);}
+      driverAlertInterval=setInterval(()=>{
         const b=allBookings[driverAlertBookingId];
         if(!b||b.status!=="Pending"||!currentDriverId||!allDrivers[currentDriverId]?.isOnline||b.category!==allDrivers[currentDriverId]?.category){stopBookingAlertSound();return;}
         playBookingAlertSound();
@@ -4805,8 +4873,8 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         document.getElementById("drvActiveCustName").innerText = activeRide.customerName || "Customer";
         const customerCallLink = document.getElementById("drvActiveCustCall");
         if (customerCallLink) { customerCallLink.classList.add("hidden"); customerCallLink.removeAttribute("href"); }
-        document.getElementById("drvActivePickup").textContent = activeRide.pickup || "Pickup";
-        document.getElementById("drvActiveDrop").textContent = activeRide.drop || "Drop";
+        document.getElementById("drvActivePickup").textContent = activeRide.pickup || activeRide.pickupAddress || activeRide.pickupLocation || activeRide.pickupName || "Pickup address unavailable";
+        document.getElementById("drvActiveDrop").textContent = activeRide.drop || activeRide.dropAddress || activeRide.destinationAddress || activeRide.dropLocation || activeRide.dropName || "Drop address unavailable";
         const drvEtaBox=document.getElementById("drvPickupLiveEta");
         if(drvEtaBox){
           const live=drv.liveLocation||{};
@@ -4816,8 +4884,8 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
             : eta ? `Customer pickup ${eta.km.toFixed(1)} km দূরে • আনুমানিক ${eta.minutes} মিনিট লাগবে`
                   : "আপনার GPS পাওয়া যাচ্ছে না — Phone Location চালু করুন; GPS এলে দূরত্ব ও সময় দেখাবে";
         }
-        const pickupTarget=pcValidLatLng(activeRide.pickupLat,activeRide.pickupLng)?`${activeRide.pickupLat},${activeRide.pickupLng}`:(activeRide.pickup||"");
-        const dropTarget=pcValidLatLng(activeRide.dropLat,activeRide.dropLng)?`${activeRide.dropLat},${activeRide.dropLng}`:(activeRide.drop||"");
+        const pickupTarget=pcValidLatLng(activeRide.pickupLat,activeRide.pickupLng)?`${activeRide.pickupLat},${activeRide.pickupLng}`:(activeRide.pickup||activeRide.pickupAddress||activeRide.pickupLocation||activeRide.pickupName||"");
+        const dropTarget=pcValidLatLng(activeRide.dropLat,activeRide.dropLng)?`${activeRide.dropLat},${activeRide.dropLng}`:(activeRide.drop||activeRide.dropAddress||activeRide.destinationAddress||activeRide.dropLocation||activeRide.dropName||"");
         const pickupUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pickupTarget)}&travelmode=driving`;
         const dropUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dropTarget)}&travelmode=driving`;
         document.getElementById("drvPickupNavigateBtn").href = pickupUrl;
@@ -4849,8 +4917,10 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         } else {
           reqList.innerHTML = matching.map(b => {
             const live = drv.liveLocation || {};
-            const hasDriverGps = Number.isFinite(Number(live.lat)) && Number.isFinite(Number(live.lng)) && live.lat !== null && live.lng !== null;
-            const hasPickupGps = Number.isFinite(Number(b.pickupLat)) && Number.isFinite(Number(b.pickupLng)) && b.pickupLat !== null && b.pickupLng !== null;
+            const pickupAddress = b.pickup || b.pickupAddress || b.pickupLocation || b.pickupName || b.pickupFormattedAddress || "Pickup address unavailable";
+            const dropAddress = b.drop || b.dropAddress || b.destinationAddress || b.dropLocation || b.dropName || b.dropFormattedAddress || "Drop address unavailable";
+            const hasDriverGps = pcValidLatLng(live.lat,live.lng);
+            const hasPickupGps = pcValidLatLng(b.pickupLat,b.pickupLng);
             const pickupApproachKm = hasDriverGps && hasPickupGps ? locationDistanceKm(Number(live.lat), Number(live.lng), Number(b.pickupLat), Number(b.pickupLng)) : null;
             const pickupEta = pickupApproachKm === null ? null : pcLiveEta(live.lat,live.lng,b.pickupLat,b.pickupLng);
             const pickupDistanceLabel = pickupEta ? `আপনার বর্তমান অবস্থান থেকে • আনুমানিক ${pickupEta.minutes} মিনিট` : "GPS পাওয়া গেলে দূরত্ব ও সময় দেখাবে";
@@ -4874,8 +4944,8 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
                 </div>
               </div>
               <div class="text-xs space-y-2">
-                <p class="text-gray-200 break-words"><i class="fas fa-circle-dot text-green-400 mr-1"></i> <b>Pickup:</b> ${safeText(b.pickup || "—")} <a target="_blank" rel="noopener" class="underline text-blue-400" href="https://maps.google.com/?q=${encodeURIComponent(pcValidLatLng(b.pickupLat,b.pickupLng)?`${b.pickupLat},${b.pickupLng}`:(b.pickup||""))}">Map</a></p>
-                <p class="text-gray-200 break-words"><i class="fas fa-location-dot text-red-400 mr-1"></i> <b>Drop:</b> ${safeText(b.drop || "—")} <a target="_blank" rel="noopener" class="underline text-blue-400" href="https://maps.google.com/?q=${encodeURIComponent(pcValidLatLng(b.dropLat,b.dropLng)?`${b.dropLat},${b.dropLng}`:(b.drop||""))}">Map</a></p>
+                <p class="text-gray-200 break-words"><i class="fas fa-circle-dot text-green-400 mr-1"></i> <b>Pickup:</b> ${safeText(pickupAddress)} <a target="_blank" rel="noopener" class="underline text-blue-400" href="https://maps.google.com/?q=${encodeURIComponent(pcValidLatLng(b.pickupLat,b.pickupLng)?`${b.pickupLat},${b.pickupLng}`:pickupAddress)}">Map</a></p>
+                <p class="text-gray-200 break-words"><i class="fas fa-location-dot text-red-400 mr-1"></i> <b>Drop:</b> ${safeText(dropAddress)} <a target="_blank" rel="noopener" class="underline text-blue-400" href="https://maps.google.com/?q=${encodeURIComponent(pcValidLatLng(b.dropLat,b.dropLng)?`${b.dropLat},${b.dropLng}`:dropAddress)}">Map</a></p>
                 ${b.serviceType === "parcel" ? `<p class="text-amber-300">Parcel: ${safeText(b.parcelWeightKg)} kg • ${safeText(b.categoryName)}</p><p>Sender: ${safeText(b.senderPhone || "-")} • Receiver: ${safeText(b.receiverPhone || "-")}</p>` : ""}
                 ${b.serviceType === "ambulance" ? `<p class="text-rose-300">Ambulance: ${safeText(b.ambulanceVehicleType || "-")}</p><p>Patient: ${safeText(b.patientProblem || "-")}</p><p>Phone: ${safeText(b.patientPhone || "-")} • Hospital: ${safeText(b.destinationHospital || "-")}</p>` : ""}
               </div>
@@ -7883,6 +7953,34 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #fareSummaryBar .pc-fare-total{text-align:right;align-items:flex-end}
 #fareSummaryBar .pc-fare-total .pc-fare-value{font-size:19px;color:#059669}
 @media(max-width:380px){#fareSummaryBar.pc-compact-fare-summary{padding:8px 9px!important;gap:6px!important}#fareSummaryBar .pc-fare-value{font-size:14px}#fareSummaryBar .pc-fare-total .pc-fare-value{font-size:17px}}
+</style>
+
+
+<style id="pc-live-booking-neon-design-v1">
+#liveRideContent{background:radial-gradient(ellipse at 50% 10%,#14285b 0%,#0b1538 40%,#16052f 100%)!important;color:#f8fafc!important;padding:12px!important}
+#liveRideContent .pc-live-booking-v2{position:relative;overflow:hidden;border:1px solid rgba(103,232,249,.32);border-radius:24px;padding:16px;background:linear-gradient(145deg,rgba(20,39,85,.94),rgba(32,10,64,.96));box-shadow:0 12px 36px rgba(0,0,0,.32),0 0 24px rgba(34,211,238,.12);color:#f8fafc}
+#liveRideContent .pc-live-booking-head{gap:8px;color:#fff}
+#liveRideContent .pc-live-booking-head>span:first-child{background:linear-gradient(90deg,#9df5d5,#c7ffe8)!important;color:#075d49!important;font-size:12px!important;padding:8px 13px!important;border-radius:999px!important}
+#liveRideContent .pc-live-booking-head>span:last-child{color:#dbeafe!important;overflow-wrap:anywhere;text-align:right}
+#liveRideContent .pc-live-otp{background:linear-gradient(120deg,rgba(13,148,136,.22),rgba(16,185,129,.12));border:1px solid rgba(94,234,212,.45);color:#d1fae5}
+#liveRideContent .pc-live-driver{background:linear-gradient(120deg,#101a3c,#25104d)!important;border:1px solid rgba(167,139,250,.35);color:#fff}
+#liveRideContent .pc-live-searching{background:rgba(20,12,55,.78)!important;border:1px solid rgba(103,232,249,.26);color:#ecfeff}
+#liveRideContent .pc-live-metrics{background:rgba(255,255,255,.08)!important;border:1px solid rgba(148,163,184,.24);color:#fff}
+#liveRideContent .pc-live-metrics .text-gray-400{color:#cbd5e1!important}
+#liveRideContent .pc-live-metrics strong{color:#f8fafc!important;font-size:18px}
+#liveRideContent .pc-live-metrics .text-emerald-600{color:#4adeb5!important}
+#liveRideContent .pc-live-eta{background:rgba(8,145,178,.14);border:1px solid rgba(103,232,249,.38);color:#e0faff}
+#liveRideContent .pc-live-eta .text-emerald-700,#liveRideContent .pc-live-eta .text-emerald-800{color:#a5f3fc!important}
+#liveRideContent .pc-live-address{border-color:rgba(148,163,184,.28)!important;color:#f1f5f9!important;line-height:1.55}
+#liveRideContent .pc-live-address strong{color:#fff!important}
+#liveRideContent .pc-live-complaint{background:rgba(255,255,255,.055);border:1px solid rgba(167,139,250,.3);color:#f8fafc}
+#liveRideContent .pc-live-complaint textarea{background:rgba(4,10,30,.8);border:1px solid rgba(103,232,249,.32);color:#fff;min-height:68px}
+#liveRideContent .pc-live-complaint textarea::placeholder{color:#a5b4fc}
+#liveRideContent .pc-live-complaint button{background:linear-gradient(100deg,#ef4444,#f97316);color:white;box-shadow:0 5px 18px rgba(239,68,68,.22)}
+#liveRideContent button[onclick^="customerCancelBooking"]{background:linear-gradient(100deg,#ef2020,#fb5a2b)!important;border:1px solid rgba(255,255,255,.22);box-shadow:0 5px 20px rgba(239,68,68,.25)}
+#liveRideContent .pc-live-booking-v2 .bg-blue-50{background:rgba(37,99,235,.16)!important;color:#bfdbfe!important;border:1px solid rgba(96,165,250,.28)}
+#liveRideContent .pc-live-booking-v2 .text-gray-300{color:#cbd5e1!important}
+@media(max-width:380px){#liveRideContent .pc-live-booking-v2{padding:12px}#liveRideContent .pc-live-booking-head>span:last-child{font-size:10px}}
 </style>
 
 </body>
