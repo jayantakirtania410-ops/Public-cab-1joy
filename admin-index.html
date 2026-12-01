@@ -1409,6 +1409,37 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
 </style>
 
 <style id="pcx-staff-finance-privacy">#pcxStaffWallet #pcxBankName,#pcxStaffWallet #pcxBankAcc,#pcxStaffWallet #pcxBankIfsc,#pcxStaffWallet #pcxBankUpi,#pcxStaffWallet button[onclick="pcxSaveBank()"],#pcxStaffWallet button[onclick="pcxRequestWithdrawal()"]{display:none!important}</style>
+
+<style id="pc-live-booking-3d-refresh">
+#liveRideView{background:radial-gradient(ellipse at 50% 18%,#24105a 0%,#10072b 52%,#090d1b 100%);min-height:100vh;color:#f8fbff}
+#liveRideView>div:first-child{background:linear-gradient(110deg,#21094d,#3a0870 55%,#150a35)!important;border-bottom:1px solid rgba(80,225,255,.32);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#liveRideView>div:first-child h2{color:#7eeaff;font-size:1.25rem;letter-spacing:.01em}
+#liveRideContent{perspective:1200px;padding-top:18px!important}
+.pc-live-booking-v2{position:relative;overflow:hidden;padding:17px!important;border-radius:28px!important;color:#f8fbff!important;background:linear-gradient(145deg,rgba(20,24,66,.97),rgba(42,13,79,.97) 55%,rgba(10,30,62,.98))!important;border:1px solid rgba(106,232,255,.42)!important;box-shadow:0 18px 38px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -8px 22px rgba(0,0,0,.22)!important;transform-style:preserve-3d;animation:pcLiveFloat 5.5s ease-in-out infinite}
+.pc-live-booking-v2:before{content:"";position:absolute;inset:-45%;pointer-events:none;background:radial-gradient(circle at 25% 28%,rgba(41,225,255,.16),transparent 28%),radial-gradient(circle at 80% 68%,rgba(186,70,255,.2),transparent 30%);animation:pcLiveGlow 8s ease-in-out infinite alternate}
+.pc-live-booking-v2>*{position:relative;z-index:1}
+.pc-live-booking-head{gap:10px;flex-wrap:wrap;padding:5px 2px 13px;border-bottom:1px solid rgba(130,220,255,.18)}
+.pc-live-booking-head>span:first-child{background:linear-gradient(100deg,#0bbf93,#4de7c1)!important;color:#062a31!important;box-shadow:0 0 18px rgba(33,239,190,.35);font-weight:900}
+.pc-live-booking-head>span:last-child{color:#c8d8f5!important;overflow-wrap:anywhere}
+.pc-live-otp,.pc-live-driver,.pc-live-eta,.pc-live-complaint{border-radius:20px!important;border:1px solid rgba(93,226,255,.38)!important;background:linear-gradient(135deg,rgba(17,79,111,.72),rgba(34,25,86,.88))!important;color:#f7fbff!important;box-shadow:0 8px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+.pc-live-otp{background:linear-gradient(135deg,rgba(4,132,111,.82),rgba(18,57,91,.92))!important}
+.pc-live-otp *,.pc-live-eta *{color:#e9fbff!important}
+.pc-live-driver{background:linear-gradient(115deg,#101a3b,#23105a)!important}
+.pc-live-driver h4{color:#e3a5ff!important}
+.pc-live-driver p{color:#d6e5ff!important}
+.pc-live-booking-v2 .grid>div,.pc-live-booking-v2 .bg-gray-50{background:linear-gradient(140deg,rgba(255,255,255,.12),rgba(55,65,110,.3))!important;border:1px solid rgba(159,210,255,.24)!important;border-radius:18px!important;color:#f6fbff!important}
+.pc-live-booking-v2 .text-gray-400,.pc-live-booking-v2 .text-gray-500{color:#bdc9e2!important}
+.pc-live-booking-v2 .text-emerald-600{color:#54efbb!important}
+.pc-live-address{border-color:rgba(130,220,255,.22)!important;color:#eaf4ff!important;line-height:1.65}
+.pc-live-address strong{color:#fff}
+.pc-live-complaint textarea{background:rgba(255,255,255,.96)!important;color:#101828!important;border:1px solid rgba(91,220,255,.55)!important}
+.pc-live-complaint button{background:linear-gradient(100deg,#ff2858,#ff743d)!important;color:#fff!important;box-shadow:0 0 16px rgba(255,55,96,.25)}
+#liveRideContent button[onclick*="customerCancelBooking"]{background:linear-gradient(100deg,#f52245,#ff6b38)!important;border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 20px rgba(255,45,75,.25)}
+@keyframes pcLiveFloat{0%,100%{transform:translateY(0) rotateX(0deg)}50%{transform:translateY(-3px) rotateX(.35deg)}}
+@keyframes pcLiveGlow{from{transform:translate3d(-2%,0,0) rotate(0deg);opacity:.7}to{transform:translate3d(2%,1%,0) rotate(8deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pc-live-booking-v2,.pc-live-booking-v2:before{animation:none!important}}
+</style>
+
 </head>
 <body>
   <div id="pcAccountRestriction" class="hidden fixed inset-0 z-[99998] bg-slate-950/95 text-white flex items-center justify-center p-5">
@@ -3345,7 +3376,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
     let customerMap = null, pickupMarker = null, dropMarker = null, routeLine = null;
 
     function initCustomerMap() {
-      customerMap = L.map('customerMap', { zoomControl: false, maxZoom: 19 }).setView([22.5726, 88.3639], 12);
+      customerMap = L.map('customerMap', { zoomControl: false, maxZoom: 19 }).setView([23.05, 87.95], 8);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
       }).addTo(customerMap);
@@ -3378,7 +3409,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       document.getElementById("mapPickerTitle").textContent = type === "pickup" ? "Pickup location বাছুন" : "Drop location বাছুন";
       setTimeout(() => {
         if (!mapPickerMap) {
-          mapPickerMap = L.map("mapPickerMap", { maxZoom: 19 }).setView([22.5726, 88.3639], 12);
+          mapPickerMap = L.map("mapPickerMap", { maxZoom: 19 }).setView([23.05, 87.95], 8);
           L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapPickerMap);
           mapPickerMap.on("click", async e => {
             pendingMapPick = { lat: e.latlng.lat, lng: e.latlng.lng, name: await reverseGeocode(e.latlng.lat, e.latlng.lng) };
@@ -3795,13 +3826,23 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
           else { const fallback=pcFallbackLocations(q).map(x=>({...x,region:'Popular West Bengal places'})); pcCacheLocationQuery(q,fallback); renderSuggestionItems(type,fallback,box); }
         };
 
+        // Render local + previously cached West Bengal matches immediately (works offline).
+        display();
+        const pcFetchFast = async (url, timeoutMs=1600) => {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try { const response = await fetch(url, {signal:controller.signal, cache:"no-store"}); return response.ok ? await response.json() : null; }
+          catch (_) { return null; }
+          finally { clearTimeout(timer); }
+        };
         try {
-          // Fast provider first: show results immediately; do not wait for every query variant.
-          const first = await fetch(photonUrl(variants[0])).then(r=>r.ok?r.json():null).catch(()=>null);
+          // Network lookup only enriches the already visible offline/cache results.
+
+          const first = await pcFetchFast(photonUrl(variants[0]), 1600);
           if (seq !== locationSearchSequence[type]) return;
           addPhoton(first); display();
           // Remaining spelling/transliteration variants run in parallel and append as they arrive.
-          const rest = await Promise.all(variants.slice(1).map(v=>fetch(photonUrl(v)).then(r=>r.ok?r.json():null).catch(()=>null)));
+          const rest = await Promise.all(variants.slice(1,2).map(v=>pcFetchFast(photonUrl(v), 1600)));
           if (seq !== locationSearchSequence[type]) return;
           rest.forEach(addPhoton); display();
 
@@ -3812,7 +3853,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
             lastNominatimSearchAt = Date.now();
             const nomQuery = wantsStation && placeQuery ? `${placeQuery} railway station` : (roman || q);
             const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=50&addressdetails=1&accept-language=en,bn,hi&q=${encodeURIComponent(nomQuery)}`;
-            const payload = await fetch(url).then(r=>r.ok?r.json():[]).catch(()=>[]);
+            const payload = await pcFetchFast(url, 1600) || []; 
             if (seq !== locationSearchSequence[type]) return;
             addNominatim(payload); display();
           }, wait);
@@ -3850,6 +3891,16 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
     }
 
     function selectLocationItem(type, lat, lng, name, meta = {}) {
+      const sameTarget = type === 'pickup' ? pickupCoords : dropCoords;
+      if (sameTarget && Number.isFinite(Number(sameTarget.lat)) && Number.isFinite(Number(sameTarget.lng)) &&
+          Math.abs(Number(sameTarget.lat)-Number(lat)) < 0.000001 &&
+          Math.abs(Number(sameTarget.lng)-Number(lng)) < 0.000001) {
+        const input = document.getElementById(type === 'pickup' ? 'pickupInput' : 'dropInput');
+        if (input && name) input.value = String(name);
+        const suggestions = document.getElementById(type === 'pickup' ? 'pickupSuggestions' : 'dropSuggestions');
+        if (suggestions) suggestions.classList.add('hidden');
+        return;
+      }
       const addr = meta.address || meta.properties || {};
       const coords = { lat: Number(lat), lng: Number(lng), name: String(name || ''), postcode: String(meta.postcode || addr.postcode || addr.postalcode || addr.zip || '').match(/\b\d{6}\b/)?.[0] || '', city: String(meta.city || addr.city || addr.town || addr.village || addr.county || ''), district: String(meta.district || addr.district || addr.state_district || ''), state: String(meta.state || addr.state || ''), address: addr };
       try { const saved=JSON.parse(localStorage.getItem(PC_SELECTED_LOCATION_KEY)||"[]"); saved.unshift({...coords,selectedAt:Date.now()}); localStorage.setItem(PC_SELECTED_LOCATION_KEY,JSON.stringify(saved.slice(0,100))); pcCacheLocationQuery(coords.name,[coords]); } catch(_){}
@@ -4186,6 +4237,10 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       }
       const fareObj = calculateDistanceAndFare();
       if (!(Number(calculatedKm) > 0) || !Number.isFinite(Number(calculatedKm)) || !(Number(fareObj?.total) > 0) || !Number.isFinite(Number(fareObj?.total))) { showToast("সঠিক Pickup ও Drop দিয়ে বৈধ Distance এবং Fare Calculate করুন"); return; }
+      if (window.__pcBookingSubmitting) { showToast("Booking request is already being sent. Please wait."); return; }
+      window.__pcBookingSubmitting = true;
+      const bookingButton = document.querySelector('#customerHomeView button[onclick="createCustomerBooking()"]');
+      if (bookingButton) { bookingButton.disabled = true; bookingButton.dataset.pcOriginalText = bookingButton.innerHTML; bookingButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending Booking...'; }
       const bookingId = "BK" + Date.now(), driverConfig = vehicleRates[driverCategory];
       const bookingData = {
         id: bookingId, customerName: custName, customerPhone: custPhone, pickup, drop,
@@ -4213,7 +4268,12 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
           serviceType === "ambulance" ? `%0APatient Problem: ${encodeURIComponent(specialDetails.patientProblem)}%0AAmbulance: ${encodeURIComponent(specialDetails.ambulanceVehicleType)}%0APatient Phone: ${specialDetails.patientPhone}%0AHospital: ${encodeURIComponent(specialDetails.destinationHospital)}` : "";
         const waMsg = `New ${serviceType.toUpperCase()} Booking (${bookingId})%0AName: ${custName}%0APhone: ${custPhone}%0ACategory: ${bookingData.categoryName}%0APickup: ${pickup}%0ADrop: ${drop}%0ADistance: ${calculatedKm} km%0ATotal Fare: ₹${fareObj.total}${extra}`;
         showPcBookingWhatsApp(bookingId, custName, custPhone, pickup, drop, bookingData.categoryName, fareObj.total);
-      }).catch(err => { console.error(err); showToast("Booking could not be saved. Please retry."); });
+      }).catch(err => { console.error(err); showToast("Booking could not be saved. Please retry."); })
+        .finally(() => {
+          window.__pcBookingSubmitting = false;
+          const btn = document.querySelector('#customerHomeView button[onclick="createCustomerBooking()"]');
+          if (btn) { btn.disabled = false; if (btn.dataset.pcOriginalText) btn.innerHTML = btn.dataset.pcOriginalText; }
+        });
     }
 
     function pcBuildCustomerFareReceipt(bk){
@@ -7254,7 +7314,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
       const q=String(input.value||'').trim().toLowerCase(),digits=q.replace(/\D/g,'');if(!q){out.innerHTML='<p class="text-slate-500">Enter a phone number or Booking ID to search bookings and complaints.</p>';return;}
       const bookings=Object.values(allBookings||{}).filter(b=>{const cp=String(b.customerPhone||b.phone||'').replace(/\D/g,''),dp=String(b.driverPhone||(allDrivers||{})[b.driverId]?.phone||'').replace(/\D/g,'');return String(b.id||'').toLowerCase().includes(q)||(digits.length>=4&&(cp.includes(digits)||dp.includes(digits)));}).sort((x,y)=>new Date(y.createdAt||0)-new Date(x.createdAt||0));
       const tickets=Object.values(allSupportTickets||{}).filter(t=>String(t.bookingId||'').toLowerCase().includes(q)||(digits.length>=4&&[t.customerPhone,t.driverPhone].some(p=>String(p||'').replace(/\D/g,'').includes(digits))));
-      const html=bookings.map(b=>{const d=(allDrivers||{})[b.driverId]||{},cp=String(b.customerPhone||b.phone||'').replace(/\D/g,''),dp=String(b.driverPhone||d.phone||'').replace(/\D/g,''),cs=(allCustomers||{})[cp]||{};const related=tickets.filter(t=>String(t.bookingId||'')===String(b.id||''));return `<div class="pc-complaint-card"><b>${safeText(b.id||'Booking')}</b> · ${safeText(pcAdminBookingStatus(b))}<div class="mt-1">Customer: ${safeText(b.customerName||cs.name||'—')} · ${safeText(cp||'—')} ${cp?`<a class="text-blue-700 underline" href="tel:${safeText(cp)}">Call</a>`:''}</div><div>Driver: ${safeText(b.driverName||d.name||'Not assigned')} · ${safeText(dp||'—')} ${dp?`<a class="text-blue-700 underline" href="tel:${safeText(dp)}">Call</a>`:''}</div><div>Pickup: ${safeText(b.pickup||'—')} → Drop: ${safeText(b.drop||'—')}</div><div>Fare: ₹${Number(b.finalFare??b.fare??0).toFixed(2)} · ${safeText(pcAdminFormatDate(b.createdAt))}</div><div class="mt-2 text-rose-700 font-bold">${related.length} related complaint(s)</div>${related.map(t=>`<div class="rounded-lg bg-rose-50 p-2 mt-1"><b>${safeText(t.id||'Ticket')} · ${safeText(t.status||'Pending')}</b><p>${safeText(t.message||'')}</p><small>${safeText(t.role||'User')} · ${safeText(t.createdAt||'')}</small></div>`).join('')}<div class="pc-complaint-actions"><button class="bg-slate-900 text-white" onclick="downloadSingleBookingPDF('${safeText(b.id||'')}')">Full Booking PDF</button>${dp?`<a class="bg-blue-600 text-white" href="tel:${safeText(dp)}">Call Driver</a>`:''}${cp?`<a class="bg-sky-700 text-white" href="tel:${safeText(cp)}">Call Customer</a>`:''}${b.driverId?`<button class="bg-amber-500 text-white" onclick="adminSuspendAccount('driver','${safeText(b.driverId)}')">Suspend Driver</button><button class="bg-red-700 text-white" onclick="adminSetDriverStatus('${safeText(b.driverId)}','Blocked')">Block Driver</button><button class="bg-emerald-700 text-white" onclick="adminSetDriverStatus('${safeText(b.driverId)}','Verified')">Activate Driver</button>`:''}${cp?`<button class="bg-red-700 text-white" onclick="pcAdminCustomerAction('${safeText(cp)}','Blocked')">Block Customer</button><button class="bg-emerald-700 text-white" onclick="pcAdminCustomerAction('${safeText(cp)}','Active')">Unblock / Activate</button>`:''}</div></div>`;}).join('');
+      const html=bookings.map(b=>{const d=(allDrivers||{})[b.driverId]||{},cp=String(b.customerPhone||b.phone||'').replace(/\D/g,''),dp=String(b.driverPhone||d.phone||'').replace(/\D/g,''),cs=(allCustomers||{})[cp]||{},csBlocked=String(cs.status||'').toLowerCase()==='blocked'||cs.isActive===false,ds=String(d.status||'Unknown'),dsBlocked=['blocked','suspended','deactivated'].includes(ds.toLowerCase());const related=tickets.filter(t=>String(t.bookingId||'')===String(b.id||''));return `<div class="pc-complaint-card"><b>${safeText(b.id||'Booking')}</b> · ${safeText(pcAdminBookingStatus(b))}<div class="flex flex-wrap gap-2 mt-2 text-xs font-bold">${cp?`<span class="px-2 py-1 rounded-full ${csBlocked?'bg-rose-100 text-rose-700':'bg-emerald-100 text-emerald-700'}">Customer: ${safeText(csBlocked?'Blocked':cs.status||'Active')}</span>`:''}${b.driverId?`<span class="px-2 py-1 rounded-full ${dsBlocked?'bg-rose-100 text-rose-700':'bg-emerald-100 text-emerald-700'}">Driver: ${safeText(ds)}</span>`:''}</div><div class="mt-1">Customer: ${safeText(b.customerName||cs.name||'—')} · ${safeText(cp||'—')} ${cp?`<a class="text-blue-700 underline" href="tel:${safeText(cp)}">Call</a>`:''}</div><div>Driver: ${safeText(b.driverName||d.name||'Not assigned')} · ${safeText(dp||'—')} ${dp?`<a class="text-blue-700 underline" href="tel:${safeText(dp)}">Call</a>`:''}</div><div>Pickup: ${safeText(b.pickup||'—')} → Drop: ${safeText(b.drop||'—')}</div><div>Fare: ₹${Number(b.finalFare??b.fare??0).toFixed(2)} · ${safeText(pcAdminFormatDate(b.createdAt))}</div><div class="mt-2 text-rose-700 font-bold">${related.length} related complaint(s)</div>${related.map(t=>`<div class="rounded-lg bg-rose-50 p-2 mt-1"><b>${safeText(t.id||'Ticket')} · ${safeText(t.status||'Pending')}</b><p>${safeText(t.message||'')}</p><small>${safeText(t.role||'User')} · ${safeText(t.createdAt||'')}</small></div>`).join('')}<div class="pc-complaint-actions"><button class="bg-slate-900 text-white" onclick="downloadSingleBookingPDF('${safeText(b.id||'')}')">Full Booking PDF</button>${dp?`<a class="bg-blue-600 text-white" href="tel:${safeText(dp)}">Call Driver</a>`:''}${cp?`<a class="bg-sky-700 text-white" href="tel:${safeText(cp)}">Call Customer</a>`:''}${b.driverId?`<button class="bg-amber-500 text-white" onclick="adminSuspendAccount('driver','${safeText(b.driverId)}')">Suspend Driver</button><button class="bg-red-700 text-white" onclick="adminSetDriverStatus('${safeText(b.driverId)}','Blocked')">Block Driver</button><button class="bg-emerald-700 text-white" onclick="adminSetDriverStatus('${safeText(b.driverId)}','Verified')">Activate Driver</button>`:''}${cp?`<button class="bg-red-700 text-white" onclick="pcAdminCustomerAction('${safeText(cp)}','Blocked')">Block Customer</button><button class="bg-emerald-700 text-white" onclick="pcAdminCustomerAction('${safeText(cp)}','Active')">Unblock / Activate</button>`:''}</div></div>`;}).join('');
       const customerMatches=digits.length>=4?Object.values(allCustomers||{}).filter(x=>String(x.phone||'').replace(/\D/g,'').includes(digits)):[];
       const customerHtml=customerMatches.map(x=>{const p=String(x.phone||'').replace(/\D/g,'');return `<div class="pc-complaint-card"><b>Customer Account</b><div>${safeText(x.name||'Customer')} · ${safeText(p)}</div><div>Status: ${safeText(x.status||'Active')}</div><div class="pc-complaint-actions"><a class="bg-blue-600 text-white" href="tel:${safeText(p)}">Call</a><button class="bg-red-700 text-white" onclick="pcAdminCustomerAction('${safeText(p)}','Blocked')">Block</button><button class="bg-emerald-700 text-white" onclick="pcAdminCustomerAction('${safeText(p)}','Active')">Unblock / Activate</button></div></div>`;}).join('');
       out.innerHTML=(html||'')+(customerHtml||'')||'<p class="text-slate-500">No matching booking, complaint or customer account found.</p>';
@@ -7262,7 +7322,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
     function renderAdminSupportTickets(){
       const el=document.getElementById('admSupportTickets'),standalone=document.getElementById('admSupportTicketsStandalone');if(!el&&!standalone)return;
       const rows=Object.values(allSupportTickets||{}).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
-      const html=rows.length?rows.map(t=>{const cp=String(t.customerPhone||'').replace(/\D/g,''),dp=String(t.driverPhone||(allDrivers||{})[t.driverId]?.phone||'').replace(/\D/g,'');return `<div class="pc-complaint-card"><div class="flex flex-wrap justify-between gap-2"><b>${safeText(t.id||'Ticket')} · ${safeText(t.bookingId||'No Booking ID')} · ${safeText(t.role||'User')}</b><span class="font-bold ${t.status==='Resolved'?'text-emerald-700':'text-amber-700'}">${safeText(t.status||'Pending')}</span></div><p class="mt-1">${safeText(t.message||'')}</p><p class="text-[10px] text-gray-500 mt-1">Customer: ${safeText(t.customerName||'—')} · ${safeText(cp||t.customerPhone||'—')} | Driver: ${safeText(t.driverName||t.driverId||'—')} · ${safeText(dp||'—')} | Rating: ${t.rating?'★'.repeat(Number(t.rating))+` (${t.rating}/5)`:'—'}</p><p class="text-[10px] text-gray-500">${safeText(t.createdAt||'')}</p><div class="pc-complaint-actions">${cp?`<a class="bg-blue-600 text-white" href="tel:${safeText(cp)}">Call Customer</a><button class="bg-red-700 text-white" onclick="pcAdminCustomerAction('${safeText(cp)}','Blocked')">Block Customer</button><button class="bg-emerald-700 text-white" onclick="pcAdminCustomerAction('${safeText(cp)}','Active')">Unblock Customer</button>`:''}${t.driverId?`<button class="bg-amber-500 text-white" onclick="adminSuspendAccount('driver','${safeText(t.driverId)}')">Suspend Driver</button><button class="bg-red-700 text-white" onclick="adminSetDriverStatus('${safeText(t.driverId)}','Blocked')">Block Driver</button><button class="bg-emerald-700 text-white" onclick="adminSetDriverStatus('${safeText(t.driverId)}','Verified')">Activate Driver</button>`:''}${dp?`<a class="bg-sky-700 text-white" href="tel:${safeText(dp)}">Call Driver</a>`:''}<button class="bg-slate-900 text-white" onclick="downloadSingleBookingPDF('${safeText(t.bookingId||'')}')">Booking PDF</button>${t.status!=='Resolved'?`<button onclick="resolveSupportTicket('${safeText(t.id)}')" class="bg-emerald-600 text-white">Mark Resolved</button>`:''}</div></div>`;}).join(''):'<p class="text-gray-500 p-2">এখনও কোনো অভিযোগ জমা পড়েনি।</p>';
+      const html=rows.length?rows.map(t=>{const cp=String(t.customerPhone||'').replace(/\D/g,''),dp=String(t.driverPhone||(allDrivers||{})[t.driverId]?.phone||'').replace(/\D/g,''),customerRec=(allCustomers||{})[cp]||{},driverRec=(allDrivers||{})[t.driverId]||{},customerState=String(customerRec.status|| (customerRec.isActive===false?'Blocked':'Active')),driverState=String(driverRec.status||'Unknown'),customerBlocked=customerState.toLowerCase()==='blocked'||customerRec.isActive===false,driverBlocked=['blocked','suspended','deactivated'].includes(driverState.toLowerCase());return `<div class="pc-complaint-card"><div class="flex flex-wrap justify-between gap-2"><b>${safeText(t.id||'Ticket')} · ${safeText(t.bookingId||'No Booking ID')} · ${safeText(t.role||'User')}</b><span class="font-bold ${t.status==='Resolved'?'text-emerald-700':'text-amber-700'}">${safeText(t.status||'Pending')}</span></div><p class="mt-1">${safeText(t.message||'')}</p><p class="text-[10px] text-gray-500 mt-1">Customer: ${safeText(t.customerName||'—')} · ${safeText(cp||t.customerPhone||'—')} | Driver: ${safeText(t.driverName||t.driverId||'—')} · ${safeText(dp||'—')} | Rating: ${t.rating?'★'.repeat(Number(t.rating))+` (${t.rating}/5)`:'—'}</p><div class="flex flex-wrap gap-2 mt-2 text-xs font-bold">${cp?`<span class="px-2 py-1 rounded-full ${customerBlocked?'bg-rose-100 text-rose-700':'bg-emerald-100 text-emerald-700'}">Customer: ${safeText(customerBlocked?'Blocked':customerState)}</span>`:''}${t.driverId?`<span class="px-2 py-1 rounded-full ${driverBlocked?'bg-rose-100 text-rose-700':'bg-emerald-100 text-emerald-700'}">Driver: ${safeText(driverState)}</span>`:''}</div><p class="text-[10px] text-gray-500">${safeText(t.createdAt||'')}</p><div class="pc-complaint-actions">${cp?`<a class="bg-blue-600 text-white" href="tel:${safeText(cp)}">Call Customer</a><button class="bg-red-700 text-white" onclick="pcAdminCustomerAction('${safeText(cp)}','Blocked')">Block Customer</button><button class="bg-emerald-700 text-white" onclick="pcAdminCustomerAction('${safeText(cp)}','Active')">Unblock Customer</button>`:''}${t.driverId?`<button class="bg-amber-500 text-white" onclick="adminSuspendAccount('driver','${safeText(t.driverId)}')">Suspend Driver</button><button class="bg-red-700 text-white" onclick="adminSetDriverStatus('${safeText(t.driverId)}','Blocked')">Block Driver</button><button class="bg-emerald-700 text-white" onclick="adminSetDriverStatus('${safeText(t.driverId)}','Verified')">Activate Driver</button>`:''}${dp?`<a class="bg-sky-700 text-white" href="tel:${safeText(dp)}">Call Driver</a>`:''}<button class="bg-slate-900 text-white" onclick="downloadSingleBookingPDF('${safeText(t.bookingId||'')}')">Booking PDF</button>${t.status!=='Resolved'?`<button onclick="resolveSupportTicket('${safeText(t.id)}')" class="bg-emerald-600 text-white">Mark Resolved</button>`:''}</div></div>`;}).join(''):'<p class="text-gray-500 p-2">এখনও কোনো অভিযোগ জমা পড়েনি।</p>';
       if(el)el.innerHTML=html;if(standalone)standalone.innerHTML=html;
       const count=document.getElementById('pcComplaintCount');if(count)count.textContent=rows.length+' complaint(s)';
       if(document.getElementById('pcComplaintMasterSearch')?.value)pcAdminSearchComplaints();
