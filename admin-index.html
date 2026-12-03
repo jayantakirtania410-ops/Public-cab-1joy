@@ -2883,6 +2883,16 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
               <span class="text-xs font-bold text-slate-800">Require Subscription for Drivers</span>
               <input id="admDriverSubToggle" type="checkbox" class="w-5 h-5 accent-yellow-500" />
             </div>
+            <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-2">
+              <div>
+                <h4 class="text-xs font-extrabold text-indigo-950">Driver Subscription Wallet / Panel Visibility</h4>
+                <p class="mt-1 text-[10px] leading-relaxed text-indigo-800">ON করলে Driver ID-এর Wallet-এ Subscription Panel দেখাবে। OFF করলে Subscription Panel, shortcut ও mini status লুকানো থাকবে। এটি Driver Subscription System-এর ON/OFF থেকে আলাদা।</p>
+              </div>
+              <label class="flex items-center justify-between gap-3 rounded-lg bg-white p-2">
+                <span class="text-xs font-bold text-slate-800">Show Subscription Panel in Driver Wallet</span>
+                <input id="admShowDriverSubscriptionPanelToggle" type="checkbox" checked class="h-5 w-5 accent-indigo-600" />
+              </label>
+            </div>
             <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl">
               <span class="text-xs font-bold text-slate-800">Require Subscription for Service Providers</span>
               <input id="admServiceSubToggle" type="checkbox" checked class="w-5 h-5 accent-yellow-500" />
@@ -4536,8 +4546,8 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
     // Original files are never uploaded; non-image documents (such as PDF) must remain documents.
     async function pcCompressImageUnder100KB(file, options={}) {
       if (!file || !file.type || !file.type.startsWith("image/")) throw new Error("Please choose an image file.");
-      const maxBytes = 100 * 1024;
-      const maxSide = Number(options.maxSide || 1600);
+      const maxBytes = 64 * 1024;
+      const maxSide = Number(options.maxSide || 1280);
       const bitmap = await new Promise((resolve,reject)=>{
         const reader=new FileReader();
         reader.onerror=()=>reject(new Error("Could not read the selected image."));
@@ -4866,7 +4876,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       const driverSubExpiry=Number(drv.subscriptionExpiresAt||0);
       const driverCatKey=pcDriverCategoryKey(drv.category);
       const driverFleetControl=appSettings.vehicleControls?.[driverCatKey]||appSettings.vehicleControls?.[drv.category]||{};
-      const driverSubRequired=appSettings.requireDriverSub!==false && driverFleetControl.subscriptionEnabled!==false;
+      const driverSubRequired=appSettings.requireDriverSub!==false && appSettings.showDriverSubscriptionPanel!==false && driverFleetControl.subscriptionEnabled!==false;
       const driverSubValid=drv.subscriptionActive===true && driverSubExpiry>Date.now();
       if(driverSubRequired && !driverSubValid && drv.isOnline===true){
         drv.isOnline=false;
@@ -4901,7 +4911,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       document.getElementById("drvProfModel").innerText = drv.model || "Standard";
 
       const fleetSub=(appSettings.vehicleControls||{})[driverCatKey]||(appSettings.vehicleControls||{})[drv.category]||{};
-      const subMaster=appSettings.requireDriverSub!==false && fleetSub.subscriptionEnabled!==false;
+      const subMaster=appSettings.requireDriverSub!==false && appSettings.showDriverSubscriptionPanel!==false && fleetSub.subscriptionEnabled!==false;
       const subOk=drv.subscriptionActive===true && Number(drv.subscriptionExpiresAt||0)>Date.now();
       const subCard=document.getElementById("driverSubscriptionCard");
       if(subCard)subCard.classList.toggle("hidden",!subMaster);
@@ -6053,6 +6063,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       document.getElementById("admExtraChargeToggle").checked = appSettings.extraChargesEnabled !== false;
       document.getElementById("admServiceSubToggle").checked = appSettings.requireServiceSub !== false;
       const driverSubToggle=document.getElementById("admDriverSubToggle");if(driverSubToggle)driverSubToggle.checked=appSettings.requireDriverSub===true;
+      const showDriverSubPanelToggle=document.getElementById("admShowDriverSubscriptionPanelToggle");if(showDriverSubPanelToggle)showDriverSubPanelToggle.checked=appSettings.showDriverSubscriptionPanel!==false;
       document.getElementById("admSub1Day").value = appSettings.sub1Day;
       document.getElementById("admSub7Day").value = appSettings.sub7Day;
       document.getElementById("admSub30Day").value = appSettings.sub30Day;
@@ -7491,6 +7502,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
         document.getElementById("brandTitleTop").innerText = "Public Cab";
         document.getElementById("brandTitleDrawer").innerText = "Public Cab";
         applyPanelLogos();
+        if(typeof currentDriverId!=="undefined"&&currentDriverId&&typeof renderDriverDashboard==="function")renderDriverDashboard();
         const shareUrlInput=document.getElementById("admShareWebsiteUrl");if(shareUrlInput)shareUrlInput.value=appSettings.shareWebsiteUrl||"https://publiccab.online";
         const shareLogoInput=document.getElementById("admShareLogoUrl");if(shareLogoInput)shareLogoInput.value=appSettings.shareLogoUrl||"";const csl=document.getElementById("admCustomerPublicShareLogoUrl");if(csl)csl.value=appSettings.customerShareLogoUrl||"";const dsl=document.getElementById("admDriverPublicShareLogoUrl");if(dsl)dsl.value=appSettings.driverShareLogoUrl||"";
         updatePublicShareMeta();
@@ -7749,12 +7761,12 @@ async function saveFleetControls(){
   controls[k]={...old,enabled:on?on.checked:old.enabled!==false,subscriptionEnabled:sub?sub.checked:old.subscriptionEnabled!==false,plans,subscriptionPrice:plans[30]??old.subscriptionPrice??0,subscriptionDays:30};if(grp)groups[k]=grp.value.trim();
  }
  const master=document.getElementById("admDriverSubMaster");
- try{await db.ref("settings").update({requireDriverSub:master?master.checked:appSettings.requireDriverSub!==false,vehicleControls:controls,waGroups:groups});appSettings.requireDriverSub=master?master.checked:appSettings.requireDriverSub;appSettings.vehicleControls=controls;appSettings.waGroups=groups;showToast("Driver subscription rules, category prices and group links saved.");}
+ try{await db.ref("settings").update({requireDriverSub:master?master.checked:appSettings.requireDriverSub!==false,vehicleControls:controls,waGroups:groups});appSettings.requireDriverSub=master?master.checked:appSettings.requireDriverSub;appSettings.vehicleControls=controls;appSettings.waGroups=groups;if(typeof currentDriverId!=="undefined"&&currentDriverId&&typeof renderDriverDashboard==="function")renderDriverDashboard();showToast("Driver subscription rules, category prices and group links saved.");}
  catch(e){showToast("Subscription settings save failed: "+e.message);}
 }
 async function saveWalletAndSubSettings(){
- const data={driverWalletLimit:Number(document.getElementById("admWalletLimitInput")?.value)||29,showDriverFeeWallet:document.getElementById("admShowWalletToggle")?.checked!==false,platformFeesEnabled:document.getElementById("admPlatformFeeToggle")?.checked===true,extraChargesEnabled:document.getElementById("admExtraChargeToggle")?.checked===true,requireDriverSub:document.getElementById("admDriverSubToggle")?.checked===true,requireServiceSub:document.getElementById("admServiceSubToggle")?.checked!==false,sub1Day:Number(document.getElementById("admSub1Day")?.value)||49,sub7Day:Number(document.getElementById("admSub7Day")?.value)||199,sub30Day:Number(document.getElementById("admSub30Day")?.value)||499};
- try{await db.ref("settings").update(data);Object.assign(appSettings,data);showToast("Wallet and subscription settings saved. Driver approval is required before online access.");}
+ const data={driverWalletLimit:Number(document.getElementById("admWalletLimitInput")?.value)||29,showDriverFeeWallet:document.getElementById("admShowWalletToggle")?.checked!==false,platformFeesEnabled:document.getElementById("admPlatformFeeToggle")?.checked===true,extraChargesEnabled:document.getElementById("admExtraChargeToggle")?.checked===true,requireDriverSub:document.getElementById("admDriverSubToggle")?.checked===true,showDriverSubscriptionPanel:document.getElementById("admShowDriverSubscriptionPanelToggle")?.checked!==false,requireServiceSub:document.getElementById("admServiceSubToggle")?.checked!==false,sub1Day:Number(document.getElementById("admSub1Day")?.value)||49,sub7Day:Number(document.getElementById("admSub7Day")?.value)||199,sub30Day:Number(document.getElementById("admSub30Day")?.value)||499};
+ try{await db.ref("settings").update(data);Object.assign(appSettings,data);if(typeof currentDriverId!=="undefined"&&currentDriverId&&typeof renderDriverDashboard==="function")renderDriverDashboard();showToast("Wallet and subscription settings saved successfully.");}
  catch(e){showToast("Wallet / subscription save failed: "+e.message);}
 }
 function selectDriverSubPlan(days){
@@ -7781,7 +7793,7 @@ async function submitDriverSubscription(){
 function pcEnforceDriverSubscription(){
  if(!currentDriverId)return;const d=allDrivers?.[currentDriverId];if(!d)return;
  const key=pcDriverCategoryKey(d.category),ctl=appSettings.vehicleControls?.[key]||appSettings.vehicleControls?.[d.category]||{};
- const required=appSettings.requireDriverSub!==false&&ctl.subscriptionEnabled!==false,expiry=Number(d.subscriptionExpiresAt||0),valid=d.subscriptionActive===true&&expiry>Date.now();
+ const required=appSettings.requireDriverSub!==false&&appSettings.showDriverSubscriptionPanel!==false&&ctl.subscriptionEnabled!==false,expiry=Number(d.subscriptionExpiresAt||0),valid=d.subscriptionActive===true&&expiry>Date.now();
  if(required&&!valid){if(d.isOnline===true){d.isOnline=false;db.ref(`drivers/${currentDriverId}`).update({isOnline:false,...(expiry>0&&expiry<=Date.now()?{subscriptionActive:false,subscriptionExpiredAt:Date.now()}:{}),subscriptionUpdatedAt:Date.now()}).catch(()=>{});stopDriverLocationTracking();}
   const status=document.getElementById("drvSubscriptionStatus");if(status)status.textContent=expiry>0&&expiry<=Date.now()?"SUBSCRIPTION EXPIRED — RENEWAL AND ADMIN APPROVAL REQUIRED":"SUBSCRIPTION REQUIRED — PAYMENT AND ADMIN APPROVAL REQUIRED";
   const head=document.getElementById("driverOnlineHeadline");if(head)head.textContent="Offline — Subscription approval required";
@@ -8392,40 +8404,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 @media(prefers-reduced-motion:reduce){#driverDashboardView #drvTab_home .pc-search-stage img.pc-search-core{animation:none!important;}}
 </style>
 
-<script id="pc-24-hour-retention-policy">
-(function(){
-  'use strict';
-  const DAY=24*60*60*1000, INTERVAL=5*60*1000;
-  function toMs(v){
-    if(v===undefined||v===null||v==='')return 0;
-    if(typeof v==='number')return v<1e12?v*1000:v;
-    const n=Number(v);if(Number.isFinite(n)&&String(v).trim()!=='')return n<1e12?n*1000:n;
-    const d=Date.parse(v);return Number.isFinite(d)?d:0;
-  }
-  function recordTime(x){
-    if(!x||typeof x!=='object')return 0;
-    for(const k of ['createdAt','created_at','bookingCreatedAt','requestedAt','requestTime','timestamp']){const n=toMs(x[k]);if(n)return n;}
-    return 0;
-  }
-  let running=false;
-  async function cleanNode(path){
-    const ref=db.ref(path),snap=await ref.once('value'),data=snap.val()||{},now=Date.now();
-    const removals=[];
-    Object.entries(data).forEach(([id,item])=>{const created=recordTime(item);if(created&&now-created>=DAY)removals.push(ref.child(id).remove());});
-    if(removals.length)await Promise.allSettled(removals);
-  }
-  async function sweep(){
-    if(running||typeof db==='undefined'||!db)return;
-    running=true;
-    try{await Promise.all([cleanNode('bookings'),cleanNode('supportTickets')]);}
-    catch(e){console.warn('Public Cab 24-hour cleanup could not complete; check Firebase read/write rules or deploy a scheduled server cleanup.',e);}
-    finally{running=false;}
-  }
-  function start(){if(typeof db==='undefined'||!db)return;sweep();setInterval(sweep,INTERVAL);}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-  window.pcRun24HourCleanup=sweep;
-})();
-</script>
+<!-- Removed automatic 24-hour record deletion to preserve historical booking and complaint data. -->
 
 <style id="pc-driver-online-offline-status-color-fix">
 /* Driver status: active Online is blue; active Offline is red. Inactive option stays neutral grey. */
