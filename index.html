@@ -1524,6 +1524,156 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
 #driverDashboardView.pc-driver-theme-night [class*="text-gray-700"],#driverDashboardView.pc-driver-theme-night [class*="text-slate-900"]{color:#e5f2ff!important}
 #driverDashboardView.pc-driver-theme-night [class*="bg-[#181B22]"],#driverDashboardView.pc-driver-theme-night [class*="bg-[#1f2430]"],#driverDashboardView.pc-driver-theme-night [class*="bg-[#14171f]"]{background:#101f30!important;color:#e5f2ff!important;border-color:#29475f!important}
 </style>
+
+<style id="pc-final-driver-safety-and-visual-patch">
+/* Driver safety notice: fixed in the home layout above the Online/Offline control. */
+#driverDashboardView #pcDriverSafetyNotice{display:block!important;width:100%;overflow:hidden;border:1px solid #f59e0b;border-radius:15px;background:linear-gradient(135deg,#fff7d6 0%,#ffe8a3 48%,#fff4c7 100%);color:#542b00;padding:8px 10px;box-shadow:0 5px 16px rgba(120,75,0,.18);}
+#driverDashboardView .pc-driver-safety-title{font-size:10px;font-weight:950;letter-spacing:.25px;text-align:center;color:#7c2d12;margin-bottom:5px;}
+#driverDashboardView .pc-driver-safety-window{height:43px;overflow:hidden;position:relative;}
+#driverDashboardView .pc-driver-safety-lines{display:flex;flex-direction:column;animation:pcSafetyRoll 24s linear infinite;}
+#driverDashboardView .pc-driver-safety-lines>div{height:43px;min-height:43px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.35;font-weight:850;padding:0 3px;}
+@keyframes pcSafetyRoll{0%{transform:translateY(0)}100%{transform:translateY(-129px)}}
+#driverDashboardView #drvTab_home #btnDriverOnline.bg-emerald-600,#driverDashboardView #drvTab_home #btnDriverOnline[class*="bg-emerald-600"]{background:linear-gradient(135deg,#1688f5 0%,#0758c9 100%)!important;color:#fff!important;border:1px solid #0758c9!important;box-shadow:0 5px 16px rgba(0,96,210,.28)!important;}
+#driverDashboardView #drvTab_home #btnDriverOffline.bg-red-600,#driverDashboardView #drvTab_home #btnDriverOffline[class*="bg-red-600"]{background:linear-gradient(135deg,#ff4b4b 0%,#c90020 100%)!important;color:#fff!important;border:1px solid #c90020!important;box-shadow:0 5px 16px rgba(210,0,32,.28)!important;}
+#driverDashboardView #drvTab_home #btnDriverOnline.text-gray-400,#driverDashboardView #drvTab_home #btnDriverOffline.text-gray-400{background:#e5e7eb!important;color:#64748b!important;border:1px solid #cbd5e1!important;box-shadow:none!important;}
+/* Larger, static full-width hero car; only its colour spectrum cycles every two seconds. */
+#driverDashboardView #drvTab_home .pc-search-stage{width:min(96vw,620px)!important;max-width:620px!important;height:clamp(300px,43vh,440px)!important;max-height:440px!important;margin:0 auto!important;}
+#driverDashboardView #drvTab_home .pc-car-core-wrap{position:relative!important;width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;perspective:1000px!important;}
+#driverDashboardView #drvTab_home .pc-booking-search .pc-search-car{width:100%!important;max-width:620px!important;max-height:100%!important;height:auto!important;object-fit:contain!important;animation:pcCarColourCycle 2s linear infinite!important;transform:none!important;filter:drop-shadow(0 22px 24px rgba(4,30,55,.38))!important;}
+@keyframes pcCarColourCycle{0%{filter:hue-rotate(0deg) saturate(1.18) drop-shadow(0 22px 24px rgba(4,30,55,.38))}100%{filter:hue-rotate(360deg) saturate(1.18) drop-shadow(0 22px 24px rgba(4,30,55,.38))}}
+/* Branded front plate and company sticker overlays on the displayed vehicle image. */
+#driverDashboardView #drvTab_home .pc-car-core-wrap:after{content:"PUBLIC CAB";position:absolute;z-index:4;right:15%;bottom:20%;padding:3px 9px;border:2px solid #172033;border-radius:4px;background:linear-gradient(180deg,#fff8c8,#facc15);color:#101827;font-size:clamp(9px,2.3vw,14px);font-weight:1000;letter-spacing:.6px;text-shadow:none;box-shadow:0 2px 5px #0006;transform:perspective(90px) rotateY(-7deg);pointer-events:none;}
+#driverDashboardView #drvTab_home .pc-car-core-wrap:before{content:"PUBLIC CAB • OFFICIAL";position:absolute;z-index:4;left:12%;bottom:13%;padding:2px 6px;border-radius:4px;background:#10243b;color:#ffe36b;font-size:8px;font-weight:950;letter-spacing:.35px;box-shadow:0 2px 5px #0005;pointer-events:none;}
+/* Deepen the idle hero surface so text and controls remain legible with a 3D finish. */
+#driverDashboardView #drvTab_home .pc-booking-search{background:radial-gradient(ellipse at 50% 38%,#c5f2f4 0%,#9ddde7 48%,#6db7ca 100%)!important;border:1px solid #4b9fb5!important;box-shadow:inset 0 2px 18px rgba(12,70,95,.15),0 12px 26px rgba(12,70,95,.18)!important;}
+#driverDashboardView #drvTab_home .pc-search-title{color:#075985!important;text-shadow:0 1px 0 #fff8!important;}
+#driverDashboardView #drvTab_home .pc-search-subtitle{color:#102a43!important;}
+#driverDashboardView #drvTab_home .pc-searching-empty{background:linear-gradient(135deg,#b8e8f3,#8bd1e5)!important;color:#12344b!important;border-color:#4c9fb9!important;box-shadow:inset 0 2px 10px #fff8,0 5px 14px #155e7540!important;}
+/* Customer warning is pinned at the top of the active booking/search screen. */
+.pc-customer-safety-warning{position:relative;z-index:2;border:1px solid #e5a52c;border-left:5px solid #dc2626;border-radius:13px;padding:10px 12px;background:linear-gradient(135deg,#fff4d5,#ffe1b5);color:#542b13;font-size:11px;line-height:1.5;font-weight:750;box-shadow:0 4px 13px rgba(120,60,0,.15);}
+.pc-customer-safety-heading{font-size:11px;font-weight:950;color:#991b1b;margin-bottom:4px;}
+@media(max-width:600px){#driverDashboardView #drvTab_home .pc-search-stage{width:96vw!important;height:clamp(300px,42vh,390px)!important;}#driverDashboardView #drvTab_home .pc-booking-search .pc-search-car{width:100%!important;max-height:100%!important;}#driverDashboardView .pc-driver-safety-lines>div{font-size:9px;}}
+@media(prefers-reduced-motion:reduce){#driverDashboardView #drvTab_home .pc-driver-safety-lines{animation:none!important;}#driverDashboardView #drvTab_home .pc-booking-search .pc-search-car{animation:none!important;}}
+</style>
+
+
+<style id="pc-driver-only-gap-and-status-fix">
+/* Minimal correction only: retain the original saved photographs, logo assets,
+   background artwork, safety warning and every existing panel/system. */
+@media (max-width: 600px) {
+  /* Pull the home content upward to close the excessive blank strip below the
+     fixed driver header; do not replace or hide the header or warning. */
+  #driverDashboardView #drvTab_home {
+    margin-top: -60px !important;
+  }
+}
+/* Online remains green and Offline remains red in both selected and idle states. */
+#driverDashboardView #drvTab_home #btnDriverOnline {
+  background: linear-gradient(145deg,#34d879 0%,#079447 100%) !important;
+  color: #fff !important;
+  border: 1px solid #087a42 !important;
+  box-shadow: inset 0 1px 0 #ffffff66, 0 3px 10px #078b4b35 !important;
+}
+#driverDashboardView #drvTab_home #btnDriverOffline {
+  background: linear-gradient(145deg,#ff6872 0%,#d51f3c 100%) !important;
+  color: #fff !important;
+  border: 1px solid #b91c32 !important;
+  box-shadow: inset 0 1px 0 #ffffff66, 0 3px 10px #c51d3b35 !important;
+}
+#driverDashboardView #drvTab_home #btnDriverOnline span,
+#driverDashboardView #drvTab_home #btnDriverOffline span {
+  background: #fff !important;
+}
+#driverDashboardView #drvTab_home #btnDriverOnline,
+#driverDashboardView #drvTab_home #btnDriverOffline {
+  min-height: 52px !important;
+  font-weight: 900 !important;
+  font-size: 15px !important;
+  touch-action: manipulation !important;
+}
+</style>
+
+
+<style id="pc-final-customer-history-driver-spacing-status-v1">
+/* 1) Customer booking-history status badge: clear contrast on the dark ride card. */
+#customerHistoryView #customerHistoryList > div span.inline-block.mt-1 {
+  display:inline-flex !important;
+  align-items:center !important;
+  min-height:25px !important;
+  padding:4px 10px !important;
+  border-radius:7px !important;
+  background:linear-gradient(135deg,#f5fbff 0%,#dceeff 100%) !important;
+  color:#12324b !important;
+  border:1px solid #9fc6e3 !important;
+  font-size:10px !important;
+  font-weight:900 !important;
+  line-height:1.2 !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+
+/* 2) Remove the excessive blank strip below the fixed driver header on every
+      driver sub-page while preserving the fixed header and bottom navigation. */
+@media (max-width:600px) {
+  #driverDashboardView { padding-top:0 !important; }
+  #driverDashboardView > .drv-subview {
+    margin-top:-35px !important;
+    padding-top:9px !important;
+  }
+  #driverDashboardView > #drvTab_home {
+    margin-top:-35px !important;
+  }
+}
+
+/* 3) Active Online = green, active Offline = red; inactive choice = neutral. */
+#driverDashboardView #drvTab_home #btnDriverOnline.bg-emerald-600,
+#driverDashboardView #drvTab_home #btnDriverOnline[class*="bg-emerald-600"] {
+  background:linear-gradient(135deg,#35df83 0%,#078d4c 100%) !important;
+  color:#fff !important;
+  border:1px solid #087b43 !important;
+  box-shadow:0 5px 15px rgba(8,145,78,.30) !important;
+}
+#driverDashboardView #drvTab_home #btnDriverOffline.bg-red-600,
+#driverDashboardView #drvTab_home #btnDriverOffline[class*="bg-red-600"] {
+  background:linear-gradient(135deg,#ff6875 0%,#c91435 100%) !important;
+  color:#fff !important;
+  border:1px solid #b91c35 !important;
+  box-shadow:0 5px 15px rgba(201,20,53,.28) !important;
+}
+#driverDashboardView #drvTab_home #btnDriverOnline.text-gray-400,
+#driverDashboardView #drvTab_home #btnDriverOffline.text-gray-400 {
+  background:#e5eaf0 !important;
+  color:#596b7e !important;
+  border:1px solid #c7d2df !important;
+  box-shadow:none !important;
+}
+#driverDashboardView #drvTab_home #btnDriverOnline,
+#driverDashboardView #drvTab_home #btnDriverOffline {
+  min-height:48px !important;
+  font-weight:900 !important;
+  font-size:14px !important;
+  touch-action:manipulation !important;
+}
+
+/* 4) Keep the original saved car image; cycle its colour spectrum through
+      seven bright hues, one colour every two seconds. */
+@media (max-width:600px) {
+  #driverDashboardView #drvTab_home .pc-booking-search .pc-search-stage img.pc-search-car,
+  #driverDashboardView #drvTab_home .pc-booking-search .pc-search-stage img.pc-search-core {
+    animation:pcTaxiPaintCycle14s steps(1,end) 14s infinite !important;
+  }
+}
+@keyframes pcTaxiPaintCycle14s {
+  0%,14.285% { filter:hue-rotate(0deg) saturate(1.35) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  14.286%,28.570% { filter:hue-rotate(155deg) saturate(1.4) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  28.571%,42.855% { filter:hue-rotate(-55deg) saturate(1.4) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  42.856%,57.140% { filter:hue-rotate(65deg) saturate(1.4) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  57.141%,71.425% { filter:hue-rotate(205deg) saturate(1.4) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  71.426%,85.710% { filter:hue-rotate(285deg) saturate(1.4) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  85.711%,100% { filter:hue-rotate(115deg) saturate(1.4) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+}
+</style>
+
 </head>
 <body>
   <div id="pcAccountRestriction" class="hidden fixed inset-0 z-[99998] bg-slate-950/95 text-white flex items-center justify-center p-5">
@@ -2326,6 +2476,18 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
 
       <!-- Driver Sub-Views -->
       <div id="drvTab_home" class="drv-subview p-4 space-y-4">
+        <!-- Permanent multilingual safety notice for drivers -->
+        <section id="pcDriverSafetyNotice" class="pc-driver-safety-notice" role="note" aria-label="Public Cab driver safety notice">
+          <div class="pc-driver-safety-title">⚠️ PUBLIC CAB • DRIVER SAFETY WARNING / চালক নিরাপত্তা সতর্কবার্তা</div>
+          <div class="pc-driver-safety-window"><div class="pc-driver-safety-lines">
+            <div>⚠️ গাড়ি ও ড্রাইভারের রেজিস্ট্রেশন বাধ্যতামূলক। যাত্রীর নিরাপত্তায় ডাবল হেলমেট ব্যবহার করুন। গাড়িতে Public Cab কোম্পানির টাওয়ার লোগো/স্টিকার লাগানো বাধ্যতামূলক।</div>
+            <div>⚠️ वाहन और ड्राइवर का रजिस्ट्रेशन अनिवार्य है। यात्री की सुरक्षा के लिए डबल हेलमेट रखें। गाड़ी पर Public Cab कंपनी का टावर लोगो/स्टिकर लगाना अनिवार्य है।</div>
+            <div>⚠️ Vehicle and driver registration are mandatory. Use double helmets for passenger safety. The Public Cab company tower logo/sticker must be displayed on the vehicle.</div>
+            <div>⚠️ গাড়ি ও ড্রাইভারের রেজিস্ট্রেশন বাধ্যতামূলক। যাত্রীর নিরাপত্তায় ডাবল হেলমেট ব্যবহার করুন। গাড়িতে Public Cab কোম্পানির টাওয়ার লোগো/স্টিকার লাগানো বাধ্যতামূলক।</div>
+            <div>⚠️ वाहन और ड्राइवर का रजिस्ट्रेशन अनिवार्य है। यात्री की सुरक्षा के लिए डबल हेलमेट रखें। गाड़ी पर Public Cab कंपनी का टावर लोगो/स्टिकर लगाना अनिवार्य है।</div>
+            <div>⚠️ Vehicle and driver registration are mandatory. Use double helmets for passenger safety. The Public Cab company tower logo/sticker must be displayed on the vehicle.</div>
+          </div></div>
+        </section>
         <!-- Online / Offline Toggle -->
         <div class="bg-[#181B22] p-1.5 rounded-full grid grid-cols-2 gap-1 border border-white/10">
           <button id="btnDriverOnline" onclick="setDriverOnlineStatus(true)" class="py-2.5 rounded-full font-bold text-xs flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-lg">
@@ -4364,6 +4526,10 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
       const isAccepted = ["Accepted", "In Progress"].includes(bk.status);
       container.innerHTML = `
         <div class="pc-live-booking-v2 space-y-3">
+          <div class="pc-customer-safety-warning" role="alert">
+            <div class="pc-customer-safety-heading">⚠️ যাত্রী নিরাপত্তা সতর্কবার্তা • PASSENGER SAFETY</div>
+            <div>গাড়িতে ওঠার আগে রেজিস্ট্রেশন নম্বর ও ড্রাইভারের ছবি মিলিয়ে নিন। ${isAccepted ? `গাড়ির নম্বর: <strong>${safeText(bk.driverPlate || "তথ্য পাওয়া যায়নি")}</strong> — ড্রাইভারের ছবিও যাচাই করুন।` : 'ড্রাইভার অ্যাসাইন হওয়ার পর তাঁর ছবি ও গাড়ির রেজিস্ট্রেশন নম্বর মিলিয়ে নিন।'} নম্বর বা ছবি না মিললে গাড়িতে উঠবেন না; Public Cab Support-এ যোগাযোগ করুন।</div>
+          </div>
           <div class="pc-live-booking-head flex items-center justify-between">
             <span class="px-3 py-1 rounded-full text-xs font-bold ${isAccepted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
               ${bk.status === 'In Progress' ? 'Trip In Progress' : isAccepted ? 'Driver On The Way' : 'Searching Nearest Driver...'}
@@ -4953,14 +5119,38 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
           im.onload = () => { try { const c=document.createElement("canvas"); c.width=im.naturalWidth||im.width; c.height=im.naturalHeight||im.height; c.getContext("2d").drawImage(im,0,0); resolve(c.toDataURL("image/jpeg",0.88)); } catch(e) { resolve(null); } };
           im.onerror = () => resolve(null); im.src = src;
         });
-        const [logoData, photoData] = await Promise.all([loadImage(window.PC_SHARED_LOGO_DATA), loadImage(d.profilePhotoUrl || d.photoUrl || "")]);
+        const photoData = await loadImage(d.profilePhotoUrl || d.photoUrl || "");
+        // Driver-ID-only vector-style brand mark: crisp at print size and independent of low-resolution app logos.
+        const makeDriverIdBrandMark = () => {
+          const c=document.createElement("canvas"); c.width=1200; c.height=420;
+          const x=c.getContext("2d");
+          const grad=x.createLinearGradient(0,0,1200,420); grad.addColorStop(0,"#071a2e"); grad.addColorStop(.55,"#123d59"); grad.addColorStop(1,"#071a2e");
+          x.fillStyle=grad; x.fillRect(0,0,c.width,c.height);
+          x.strokeStyle="#f5c542"; x.lineWidth=12; x.strokeRect(7,7,1186,406);
+          // Gold digital seal with a clear taxi/car silhouette.
+          x.beginPath(); x.arc(205,210,158,0,Math.PI*2); x.fillStyle="#f4c542"; x.fill();
+          x.beginPath(); x.arc(205,210,137,0,Math.PI*2); x.fillStyle="#0b2942"; x.fill();
+          x.strokeStyle="#ffe58a"; x.lineWidth=8; x.stroke();
+          x.fillStyle="#f8d34f"; x.fillRect(112,225,190,55);
+          x.beginPath(); x.moveTo(137,225); x.lineTo(166,170); x.quadraticCurveTo(177,151,201,151); x.lineTo(250,151); x.quadraticCurveTo(273,153,286,181); x.lineTo(307,225); x.closePath(); x.fill();
+          x.fillStyle="#0a2944"; x.fillRect(178,167,82,48); x.fillStyle="#bfeaff"; x.fillRect(185,174,34,34); x.fillRect(224,174,29,34);
+          x.fillStyle="#101827"; x.beginPath(); x.arc(155,281,30,0,Math.PI*2); x.arc(270,281,30,0,Math.PI*2); x.fill();
+          x.fillStyle="#d9e8f4"; x.beginPath(); x.arc(155,281,13,0,Math.PI*2); x.arc(270,281,13,0,Math.PI*2); x.fill();
+          x.fillStyle="#101827"; x.fillRect(191,129,55,18); x.fillStyle="#f8d34f"; x.fillRect(198,134,10,8); x.fillRect(215,134,10,8); x.fillRect(232,134,8,8);
+          x.textAlign="left"; x.shadowColor="rgba(0,0,0,.5)"; x.shadowBlur=8;
+          x.fillStyle="#ffe07a"; x.font="900 112px Arial, sans-serif"; x.fillText("PUBLIC",405,190);
+          x.fillStyle="#ffffff"; x.font="900 112px Arial, sans-serif"; x.fillText("CAB",405,320);
+          x.shadowBlur=0; x.fillStyle="#9dd9ef"; x.font="bold 30px Arial, sans-serif"; x.fillText("OFFICIAL DRIVER BRAND",810,365);
+          return c.toDataURL("image/png");
+        };
+        const logoData=makeDriverIdBrandMark();
         doc.setFillColor(9, 29, 49); doc.rect(0,0,85.6,54,"F");
         doc.setFillColor(13, 92, 91); doc.roundedRect(1.5,1.5,82.6,51,3,3,"F");
         doc.setFillColor(10, 35, 58); doc.roundedRect(3,3,79.6,48,2.5,2.5,"F");
         doc.setDrawColor(245, 194, 66); doc.setLineWidth(0.65); doc.roundedRect(1.5,1.5,82.6,51,3,3,"S");
-        if (logoData) { try { doc.addImage(logoData,"JPEG",5,5,13,13,undefined,"FAST"); } catch(e) {} }
-        doc.setTextColor(255,210,75); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.text(company,21,10);
-        doc.setTextColor(210,235,245); doc.setFontSize(4.8); doc.text("OFFICIAL DRIVER IDENTITY CARD",21,13.3);
+        try { doc.addImage(logoData,"PNG",5,4.5,34,12,undefined,"FAST"); } catch(e) {}
+        doc.setTextColor(210,235,245); doc.setFont("helvetica","bold"); doc.setFontSize(4.8); doc.text("OFFICIAL DRIVER IDENTITY CARD",42,9.2);
+        doc.setTextColor(255,210,75); doc.setFontSize(6.2); doc.text("PUBLIC CAB • REGISTERED DRIVER",42,13.2);
         if (photoData) { try { doc.addImage(photoData,"JPEG",5,21,20,23,undefined,"FAST"); } catch(e) {} }
         else { doc.setFillColor(48,72,91); doc.roundedRect(5,21,20,23,1.5,1.5,"F"); doc.setTextColor(230,240,245); doc.setFontSize(5); doc.text("DRIVER PHOTO",15,33,{align:"center"}); }
         doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(8.2); doc.text(doc.splitTextToSize(driverName,54).slice(0,2),29,22);
@@ -9003,6 +9193,313 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+
+<style id="pc-driver-home-reference-final-v1">
+/* Scoped exclusively to Driver > Home. Keep all existing booking/payment logic and IDs. */
+#driverDashboardView #drvTab_home{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  gap:7px!important;padding:7px 9px 9px!important;
+  height:calc(100dvh - 142px)!important;min-height:0!important;overflow:hidden!important;
+  background:linear-gradient(180deg,#eafaff 0%,#f7ffff 55%,#fffdf4 100%)!important;
+}
+#driverDashboardView #drvTab_home > .bg\[\#181B22\]{
+  flex:0 0 auto!important;display:grid!important;grid-template-columns:1fr 1fr!important;
+  gap:5px!important;padding:4px!important;border-radius:999px!important;
+  background:#edf1f4!important;border:1px solid #cbd5df!important;
+  box-shadow:0 2px 8px #0f29441a!important;
+}
+#driverDashboardView #drvTab_home #btnDriverOnline,
+#driverDashboardView #drvTab_home #btnDriverOffline{
+  min-height:39px!important;border-radius:999px!important;font-size:13px!important;
+  font-weight:850!important;box-shadow:none!important;padding:7px 10px!important;
+}
+#driverDashboardView #drvTab_home #btnDriverOnline.bg-emerald-600,
+#driverDashboardView #drvTab_home #btnDriverOnline[class*="bg-emerald-600"]{
+  background:linear-gradient(135deg,#fff4d8,#f5e6bd)!important;color:#26364a!important;
+  border:1px solid #ddc98e!important;box-shadow:0 2px 8px #c7a95c33!important;
+}
+#driverDashboardView #drvTab_home #btnDriverOffline.bg-red-600,
+#driverDashboardView #drvTab_home #btnDriverOffline[class*="bg-red-600"]{
+  background:linear-gradient(135deg,#ff5555,#c9142c)!important;color:#fff!important;
+  border:1px solid #b91c1c!important;box-shadow:0 2px 8px #dc262633!important;
+}
+#driverDashboardView #drvTab_home #btnDriverOnline.text-gray-400,
+#driverDashboardView #drvTab_home #btnDriverOffline.text-gray-400{
+  background:#e5e7eb!important;color:#64748b!important;border:1px solid #cbd5e1!important;
+  box-shadow:none!important;
+}
+#driverDashboardView #drvTab_home #pcDriverHomeConditionalPanels{
+  flex:0 0 auto!important;display:flex!important;flex-direction:column!important;
+  gap:5px!important;width:100%!important;max-height:18vh!important;overflow:auto!important;
+}
+#driverDashboardView #drvTab_home #driverWalletBlockBanner,
+#driverDashboardView #drvTab_home #driverSubscriptionMini{
+  padding:6px 9px!important;margin:0!important;border-radius:11px!important;
+  font-size:10px!important;line-height:1.2!important;
+}
+#driverDashboardView #drvTab_home .pc-booking-search{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  width:100%!important;box-sizing:border-box!important;margin:0!important;
+  padding:6px 8px 8px!important;gap:5px!important;border-radius:17px!important;
+  border:1px solid #c9e9f2!important;box-shadow:0 4px 16px #0e749018!important;
+  overflow:hidden!important;background:linear-gradient(180deg,#dffaff 0%,#f1ffff 62%,#fffdf4 100%)!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+}
+#driverDashboardView #drvTab_home .pc-radar-topline{
+  width:100%!important;flex:0 0 auto!important;min-height:35px!important;
+  justify-content:flex-end!important;
+}
+#driverDashboardView #drvTab_home .pc-radar-audio-controls{
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:6px!important;
+}
+#driverDashboardView #drvTab_home .pc-radar-test-sound,
+#driverDashboardView #drvTab_home .pc-radar-voice-toggle,
+#driverDashboardView #drvTab_home #pcDriverHomeThemeToggle{
+  font-size:11px!important;padding:7px 10px!important;min-height:32px!important;
+  border-radius:999px!important;color:#102a45!important;background:#fff!important;
+  border:1px solid #d7e7ef!important;box-shadow:0 2px 7px #0f29441a!important;
+}
+#driverDashboardView #drvTab_home .pc-search-stage{
+  display:flex!important;position:relative!important;flex:1 1 auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  align-items:center!important;justify-content:center!important;margin:0!important;overflow:hidden!important;
+}
+#driverDashboardView #drvTab_home .pc-car-core-wrap{
+  display:flex!important;width:100%!important;height:100%!important;min-height:0!important;
+  align-items:center!important;justify-content:center!important;
+}
+#driverDashboardView #drvTab_home .pc-search-stage img.pc-search-car,
+#driverDashboardView #drvTab_home .pc-search-stage img.pc-search-core{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+  padding:0!important;background:transparent!important;border-radius:0!important;
+  animation:none!important;
+  filter:hue-rotate(0deg) saturate(1.12) drop-shadow(0 13px 15px rgba(15,23,42,.2))!important;
+  animation:pcPublicCabColorCycle24h 86400s steps(43200,end) infinite!important;
+  transform:none!important;
+}
+@keyframes pcPublicCabColorCycle24h{
+  from{filter:hue-rotate(0deg) saturate(1.12) drop-shadow(0 13px 15px rgba(15,23,42,.2))}
+  to{filter:hue-rotate(360deg) saturate(1.12) drop-shadow(0 13px 15px rgba(15,23,42,.2))}
+}
+#driverDashboardView #drvTab_home .pc-search-orbit,
+#driverDashboardView #drvTab_home .pc-search-glow{display:none!important;}
+#driverDashboardView #drvTab_home #driverOnlineHeadline{
+  display:block!important;flex:0 0 auto!important;margin:0!important;
+  color:#16a34a!important;font-size:clamp(19px,4.5vw,26px)!important;
+  font-weight:900!important;text-align:center!important;
+}
+#driverDashboardView #drvTab_home #driverOnlineSubtext{
+  display:block!important;flex:0 0 auto!important;margin:0!important;
+  max-width:600px!important;color:#102a50!important;font-size:clamp(14px,3.6vw,19px)!important;
+  line-height:1.25!important;font-weight:800!important;text-align:center!important;
+}
+#driverDashboardView #drvTab_home #driverIncomingRequestsList{
+  display:flex!important;flex:0 0 auto!important;width:100%!important;
+  min-height:43px!important;max-height:17vh!important;overflow-y:auto!important;
+  margin:0!important;padding:5px!important;border-radius:15px!important;
+  background:rgba(190,235,255,.55)!important;border:1px solid #b8e6f7!important;
+  box-shadow:none!important;
+}
+#driverDashboardView #drvTab_home #driverIncomingRequestsList .pc-searching-empty{
+  width:100%!important;background:#d9f2ff!important;color:#16324f!important;
+  border:1px solid #b6e5f7!important;text-align:center!important;font-size:13px!important;
+}
+/* A pending booking takes the entire Home work area; never show the idle vehicle behind it. */
+#driverDashboardView.pc-driver-has-incoming #drvTab_home{
+  height:calc(100dvh - 142px)!important;min-height:0!important;padding:6px!important;gap:0!important;
+}
+#driverDashboardView.pc-driver-has-incoming #drvTab_home > .bg\[\#181B22\],
+#driverDashboardView.pc-driver-has-incoming #drvTab_home #pcDriverHomeConditionalPanels,
+#driverDashboardView.pc-driver-has-incoming #drvTab_home .pc-radar-topline,
+#driverDashboardView.pc-driver-has-incoming #drvTab_home .pc-search-stage,
+#driverDashboardView.pc-driver-has-incoming #drvTab_home #driverOnlineHeadline,
+#driverDashboardView.pc-driver-has-incoming #drvTab_home #driverOnlineSubtext{display:none!important;}
+#driverDashboardView.pc-driver-has-incoming #drvTab_home .pc-booking-search{
+  flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;
+  padding:0!important;border:0!important;border-radius:14px!important;background:transparent!important;
+  box-shadow:none!important;overflow:hidden!important;
+}
+#driverDashboardView.pc-driver-has-incoming #drvTab_home #driverIncomingRequestsList{
+  display:flex!important;flex:1 1 auto!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;overflow-y:auto!important;
+  flex-direction:column!important;gap:8px!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+}
+#driverDashboardView.pc-driver-has-incoming #driverIncomingRequestsList>.pc-driver-incoming-card{
+  display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:none!important;
+  min-height:max-content!important;height:auto!important;max-height:none!important;
+  overflow:visible!important;flex-direction:column!important;gap:9px!important;
+  padding:12px!important;border-radius:19px!important;
+  background:linear-gradient(150deg,#f4fcff,#e4f5ff)!important;
+  color:#12243a!important;border:1px solid #9ed8eb!important;
+  box-shadow:0 5px 16px #0f294422!important;
+}
+#driverDashboardView.pc-driver-has-incoming #driverIncomingRequestsList>.pc-driver-incoming-card p,
+#driverDashboardView.pc-driver-has-incoming #driverIncomingRequestsList>.pc-driver-incoming-card b{color:#12243a!important;}
+#driverDashboardView.pc-driver-has-incoming #driverIncomingRequestsList>.pc-driver-incoming-card .text-gray-200{color:#1e293b!important;}
+/* Accepted / ongoing ride: only the existing live trip card is shown. */
+#driverDashboardView.pc-driver-has-active-ride #drvTab_home .pc-booking-search{display:none!important;}
+#driverDashboardView.pc-driver-has-active-ride #drvTab_home{
+  height:calc(100dvh - 142px)!important;min-height:0!important;padding:6px!important;overflow-y:auto!important;
+}
+#driverDashboardView.pc-driver-has-active-ride #drvTab_home #driverActiveRideCard{
+  display:flex!important;flex:1 0 auto!important;flex-direction:column!important;
+  width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;
+  margin:0!important;padding:12px!important;gap:9px!important;overflow:visible!important;
+  border-radius:21px!important;background:linear-gradient(160deg,#f3fcff,#e4f5ff)!important;
+  color:#10243a!important;border:1px solid #8ed4e8!important;
+  box-shadow:0 5px 18px #0f294422!important;
+}
+#driverDashboardView.pc-driver-has-active-ride #drvTab_home .pc-driver-trip-details{
+  background:#f8fdff!important;color:#10243a!important;border:1px solid #b6dce8!important;
+}
+#driverDashboardView.pc-driver-has-active-ride #drvTab_home .pc-driver-location{color:#10243a!important;overflow-wrap:anywhere!important;}
+#driverDashboardView.pc-driver-theme-night #drvTab_home,
+#driverDashboardView.pc-driver-theme-night #drvTab_home .pc-booking-search{
+  background:linear-gradient(180deg,#101d30 0%,#142b43 60%,#172235 100%)!important;
+  color:#f8fafc!important;border-color:#31516e!important;
+}
+#driverDashboardView.pc-driver-theme-night #drvTab_home #driverOnlineSubtext{color:#e2e8f0!important;}
+#driverDashboardView.pc-driver-theme-night #drvTab_home #driverIncomingRequestsList .pc-searching-empty{
+  background:#203c58!important;color:#eaf6ff!important;border-color:#426783!important;
+}
+#driverDashboardView.pc-driver-theme-night.pc-driver-has-incoming #drvTab_home #driverIncomingRequestsList>.pc-driver-incoming-card,
+#driverDashboardView.pc-driver-theme-night.pc-driver-has-active-ride #drvTab_home #driverActiveRideCard{
+  background:linear-gradient(150deg,#172b40,#203c56)!important;color:#f8fafc!important;border-color:#456d8b!important;
+}
+#driverDashboardView.pc-driver-theme-night #drvTab_home .pc-driver-trip-details{background:#14283d!important;color:#f8fafc!important;border-color:#456d8b!important;}
+#driverDashboardView.pc-driver-theme-night #drvTab_home .pc-driver-location,
+#driverDashboardView.pc-driver-theme-night.pc-driver-has-incoming #driverIncomingRequestsList>.pc-driver-incoming-card p,
+#driverDashboardView.pc-driver-theme-night.pc-driver-has-incoming #driverIncomingRequestsList>.pc-driver-incoming-card b{color:#f1f5f9!important;}
+@media(max-height:720px){
+ #driverDashboardView #drvTab_home{height:calc(100dvh - 132px)!important;padding:5px 7px!important;gap:5px!important;}
+ #driverDashboardView #drvTab_home #btnDriverOnline,#driverDashboardView #drvTab_home #btnDriverOffline{min-height:35px!important;}
+ #driverDashboardView #drvTab_home .pc-search-stage{min-height:0!important;}
+ #driverDashboardView.pc-driver-has-incoming #drvTab_home,
+ #driverDashboardView.pc-driver-has-active-ride #drvTab_home{height:calc(100dvh - 132px)!important;}
+}
+@media(prefers-reduced-motion:reduce){
+ #driverDashboardView #drvTab_home .pc-search-stage img.pc-search-car,
+ #driverDashboardView #drvTab_home .pc-search-stage img.pc-search-core{animation:none!important;}
+}
+</style>
+<script id="pc-driver-home-theme-control-final-v1">
+(function(){
+  function addHomeThemeControl(){
+    const controls=document.querySelector('#driverDashboardView #drvTab_home .pc-radar-audio-controls');
+    if(!controls || document.getElementById('pcDriverHomeThemeToggle')) return;
+    const btn=document.createElement('button');
+    btn.type='button';btn.id='pcDriverHomeThemeToggle';
+    btn.className='rounded-full';btn.setAttribute('aria-label','Toggle day and night mode');
+    btn.onclick=function(){ if(typeof window.pcToggleDriverTheme==='function') window.pcToggleDriverTheme(); };
+    controls.appendChild(btn);
+    if(typeof window.pcApplyDriverTheme==='function') window.pcApplyDriverTheme();
+    else btn.textContent='🌙 Night';
+  }
+  function syncThemeButton(){
+    const btn=document.getElementById('pcDriverHomeThemeToggle');
+    const root=document.getElementById('driverDashboardView');
+    if(btn&&root)btn.textContent=root.classList.contains('pc-driver-theme-night')?'☀️ Day':'🌙 Night';
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addHomeThemeControl,{once:true});
+  else addHomeThemeControl();
+  const observer=new MutationObserver(syncThemeButton);
+  const start=()=>{const root=document.getElementById('driverDashboardView');if(root)observer.observe(root,{attributes:true,attributeFilter:['class']});syncThemeButton();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+
+
+<style id="pc-driver-final-car-animation-only">
+/* Final targeted refinement: keep the existing dashboard, saved images and warning intact. */
+@media (max-width: 600px) {
+  /* The earlier -60px pull-up clipped the safety notice under the fixed header. */
+  #driverDashboardView #drvTab_home { margin-top: 0 !important; }
+  #driverDashboardView #drvTab_home #pcDriverSafetyNotice {
+    position: relative !important; display: block !important; visibility: visible !important;
+    opacity: 1 !important; flex: 0 0 auto !important; margin-top: 0 !important;
+    max-height: 66px !important; overflow: hidden !important;
+  }
+  #driverDashboardView #drvTab_home .pc-driver-safety-title { margin-bottom: 2px !important; }
+  #driverDashboardView #drvTab_home .pc-driver-safety-window { height: 36px !important; }
+  #driverDashboardView #drvTab_home .pc-driver-safety-lines > div {
+    height: 36px !important; min-height: 36px !important; font-size: 9px !important;
+    line-height: 1.2 !important; padding: 0 4px !important;
+  }
+  /* Keep the same card and its controls; give the existing car image more room. */
+  #driverDashboardView #drvTab_home .pc-search-stage {
+    position: relative !important; isolation: isolate !important; overflow: visible !important;
+    width: 100% !important; max-width: none !important;
+    height: clamp(270px, 39vh, 390px) !important; max-height: 390px !important;
+    margin: 0 auto !important;
+  }
+  #driverDashboardView #drvTab_home .pc-car-core-wrap {
+    position: relative !important; z-index: 3 !important;
+    width: 100% !important; height: 100% !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+  }
+  #driverDashboardView #drvTab_home .pc-booking-search .pc-search-stage img.pc-search-car,
+  #driverDashboardView #drvTab_home .pc-booking-search .pc-search-stage img.pc-search-core {
+    display: block !important; visibility: visible !important; opacity: 1 !important;
+    width: min(100%, 650px) !important; max-width: 100% !important;
+    height: 100% !important; max-height: 100% !important; object-fit: contain !important;
+    padding: 0 !important; background: transparent !important; border-radius: 0 !important;
+    animation: pcTaxiPaintCycle10s 10s steps(1,end) infinite !important;
+    filter: drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important;
+    transform: none !important;
+  }
+  /* Five concentric multicolour orbital rings around the original vehicle photo. */
+  #driverDashboardView #drvTab_home .pc-search-stage::before,
+  #driverDashboardView #drvTab_home .pc-search-stage::after {
+    content: "" !important; position: absolute !important; z-index: 1 !important;
+    left: 50% !important; top: 50% !important; pointer-events: none !important;
+    border-radius: 50% !important; transform-style: preserve-3d !important;
+    background: conic-gradient(from 0deg, #ff1744, #ff9100, #ffea00, #00e676, #00b0ff, #651fff, #f500d4, #ff1744) !important;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)) !important;
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)) !important;
+    opacity: .9 !important;
+  }
+  #driverDashboardView #drvTab_home .pc-search-stage::before {
+    width: 94% !important; height: 76% !important;
+    margin: -38% 0 0 -47% !important; animation: pcOrbitSpinA 5s linear infinite !important;
+  }
+  #driverDashboardView #drvTab_home .pc-search-stage::after {
+    width: 82% !important; height: 92% !important;
+    margin: -46% 0 0 -41% !important; animation: pcOrbitSpinB 6s linear infinite reverse !important;
+    opacity: .68 !important;
+  }
+  #driverDashboardView #drvTab_home .pc-search-stage .pc-search-orbit {
+    display: block !important; position: absolute !important; z-index: 2 !important;
+    left: 50% !important; top: 50% !important; width: 88% !important; height: 68% !important;
+    margin: -34% 0 0 -44% !important; border: 2px solid transparent !important;
+    border-radius: 50% !important; background: conic-gradient(#ff1744,#ffea00,#00e676,#00b0ff,#651fff,#f500d4,#ff1744) border-box !important;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0) !important;
+    -webkit-mask-composite: xor !important; mask-composite: exclude !important;
+    opacity: .7 !important; animation: pcOrbitSpinA 7s linear infinite !important;
+  }
+  #driverDashboardView #drvTab_home .pc-search-stage .pc-search-orbit.orbit-two {
+    width: 74% !important; height: 96% !important; margin: -48% 0 0 -37% !important;
+    opacity: .62 !important; animation: pcOrbitSpinB 8s linear infinite reverse !important;
+  }
+}
+@keyframes pcTaxiPaintCycle10s {
+  0%,19.99% { filter: hue-rotate(-60deg) saturate(1.25) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  20%,39.99% { filter: hue-rotate(180deg) saturate(1.25) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  40%,59.99% { filter: hue-rotate(60deg) saturate(1.25) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  60%,79.99% { filter: hue-rotate(0deg) saturate(1.25) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+  80%,100% { filter: hue-rotate(120deg) saturate(1.25) drop-shadow(0 16px 20px rgba(10,35,55,.32)) !important; }
+}
+@keyframes pcOrbitSpinA { to { transform: rotate(360deg) rotateX(12deg); } }
+@keyframes pcOrbitSpinB { to { transform: rotate(-360deg) rotateY(18deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #driverDashboardView #drvTab_home .pc-search-stage::before,
+  #driverDashboardView #drvTab_home .pc-search-stage::after,
+  #driverDashboardView #drvTab_home .pc-search-stage .pc-search-orbit,
+  #driverDashboardView #drvTab_home .pc-booking-search .pc-search-stage img.pc-search-car,
+  #driverDashboardView #drvTab_home .pc-booking-search .pc-search-stage img.pc-search-core { animation: none !important; }
+}
+</style>
 </body>
 </html>
 
