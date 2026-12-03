@@ -6,30 +6,47 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
 <style>
-:root{--navy:#101a2e;--gold:#aaa51c;--green:#10b981;--red:#ef4444;--bg:#f2f5fa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#152033}
-header{background:var(--navy);color:#fff;padding:16px clamp(14px,3vw,30px);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
-.brand{font-weight:900;font-size:20px}.sub{font-size:12px;color:#cbd5e1}.wrap{max-width:1440px;margin:auto;padding:18px}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.stat,.panel,.card{background:white;border:1px solid #e1e7f0;border-radius:16px;box-shadow:0 3px 12px #14213a0b}
-.stat{padding:14px}.stat small{color:#64748b;font-weight:700}.stat b{display:block;font-size:26px;margin-top:3px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button,.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}
-.tabs button{background:#e5eaf2;color:#334155}.tabs button.active{background:var(--navy);color:white}
-.panel{padding:15px;margin-bottom:16px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-input,select{padding:10px;border:1px solid #cbd5e1;border-radius:10px;min-width:160px}
-.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-.card{padding:15px;min-width:0}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.tag{font-size:11px;font-weight:900;border-radius:30px;padding:5px 9px;background:#e0f2fe;color:#075985}
-.tag.pending{background:#fef3c7;color:#92400e}.tag.cancel{background:#fee2e2;color:#991b1b}.tag.done{background:#d1fae5;color:#065f46}
-.fare{font-size:22px;font-weight:900;color:#059669}.muted{color:#64748b;font-size:12px}.details{line-height:1.65;margin:10px 0}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.btn{background:#e2e8f0;color:#172033}.green{background:#059669;color:white}.blue{background:#2563eb;color:white}.red{background:#dc2626;color:white}.dark{background:#172033;color:white}
-.empty{padding:28px;text-align:center;color:#64748b;background:white;border-radius:14px}
-#login{max-width:380px;margin:9vh auto;background:white;padding:24px;border-radius:18px;box-shadow:0 8px 30px #0002}#login input{width:100%;margin:7px 0}
-.hidden{display:none!important}.complaint{border-left:4px solid #f59e0b}
-@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.list{grid-template-columns:1fr}.wrap{padding:10px}.brand{font-size:17px}}
+:root{--navy:#07152f;--navy2:#102b57;--cyan:#21d4fd;--gold:#ffd84d;--green:#10b981;--red:#ef4444;--bg:#edf4fb;--ink:#12213a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 0%,#d9f6ff 0,transparent 35%),linear-gradient(145deg,#edf4fb,#e7eef9);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink);min-height:100vh}
+header{background:linear-gradient(115deg,#07152f,#123b70 70%,#075b82);color:#fff;padding:15px clamp(14px,3vw,30px);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 8px 28px #06152c35;border-bottom:1px solid #39d9f466}
+.brand{font-weight:950;font-size:clamp(17px,3vw,22px);letter-spacing:.2px}.sub{font-size:12px;color:#c7e5ff}
+.wrap{max-width:1440px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.stat,.panel,.card{background:rgba(255,255,255,.92);border:1px solid #d7e7f4;border-radius:20px;box-shadow:0 8px 25px #17365d12}
+.stat{padding:16px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;right:-22px;top:-25px;background:#20c8f51a}
+.stat small{color:#60758e;font-weight:850;letter-spacing:.6px;font-size:10px}.stat b{display:block;font-size:30px;margin-top:5px;color:#0b2850}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button,.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:850;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.tabs button{background:#e0eaf5;color:#28415f}.tabs button.active{background:linear-gradient(120deg,#07152f,#164b7c);color:white;box-shadow:0 6px 18px #0a2a4c30}
+.tabs button:active,.btn:active{transform:scale(.97)}
+.panel{padding:18px;margin-bottom:16px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+input,select{padding:11px 13px;border:1px solid #cbdbea;border-radius:12px;min-width:160px;background:#fff;color:#142a45;outline:none}
+input:focus,select:focus{border-color:#0891b2;box-shadow:0 0 0 3px #22d3ee22}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
+.card{padding:17px;min-width:0;animation:rise .32s ease both;border-radius:18px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:900;border-radius:30px;padding:6px 10px;background:#dff5ff;color:#075985}
+.tag.pending{background:#fff2c7;color:#8b5600}.tag.cancel{background:#ffe2e2;color:#991b1b}.tag.done{background:#d1fae5;color:#065f46}
+.fare{font-size:23px;font-weight:950;color:#059669}.muted{color:#647b94;font-size:12px}.details{line-height:1.75;margin:12px 0;color:#243d5a}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.btn{background:#e2eaf3;color:#172d48}.green{background:linear-gradient(120deg,#059669,#10b981);color:white}.blue{background:linear-gradient(120deg,#1d4ed8,#38bdf8);color:white}.red{background:linear-gradient(120deg,#dc2626,#f97316);color:white}.dark{background:linear-gradient(120deg,#07152f,#164b7c);color:white}
+.empty{padding:34px 20px;text-align:center;color:#617892;background:linear-gradient(135deg,#fff,#f3faff);border:1px dashed #bdd3e6;border-radius:18px}
+#login{max-width:410px;margin:9vh auto;background:rgba(255,255,255,.96);padding:26px;border:1px solid #d5e7f6;border-radius:24px;box-shadow:0 18px 50px #0c2b4b20}#login input{width:100%;margin:7px 0}
+.hidden{display:none!important}.complaint{border-left:5px solid #f59e0b}
+.brandline{display:flex;align-items:center;gap:11px}.brand-logo{width:46px;height:46px;border-radius:14px;object-fit:contain;background:#fff;padding:4px;border:1px solid #ffffff55;box-shadow:0 4px 14px #0003}.section-intro{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.notice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0 18px}.notice-box{background:linear-gradient(145deg,#fff,#eff8ff);border:1px solid #d5e7f5;border-radius:18px;padding:15px;box-shadow:0 8px 22px #17365d10}.notice-box b{display:block;font-size:25px;color:#102e56}.notice-box span{font-size:12px;color:#60758e;font-weight:800}.profile-photo{width:66px;height:66px;border-radius:16px;object-fit:cover;background:#e5edf6;border:1px solid #d3e0ec}
+.live-hero{background:radial-gradient(circle at 50% 42%,#164f90,#07152f 65%);color:white;border-radius:26px;padding:24px 18px;margin-bottom:16px;text-align:center;position:relative;overflow:hidden;border:1px solid #24d8ff8c;box-shadow:0 14px 35px #08244c2b}
+.live-hero:before,.live-hero:after{content:"";position:absolute;border:1px solid #28d7ff55;border-radius:50%;width:360px;height:360px;left:50%;top:48%;transform:translate(-50%,-50%);animation:pulse 3.2s ease-out infinite}
+.live-hero:after{animation-delay:1.6s}.hero-title{color:var(--gold);font-weight:950;letter-spacing:4px;font-size:clamp(18px,4vw,26px);position:relative;z-index:1}
+.hero-orbit{width:150px;height:150px;border:3px solid #21d4fd;border-radius:50%;margin:17px auto 12px;display:grid;place-items:center;background:radial-gradient(circle,#0e5594,#08234e);box-shadow:0 0 30px #21d4fd55,inset 0 0 30px #21d4fd33;position:relative;z-index:1;font-size:62px;animation:float 3s ease-in-out infinite}
+.hero-status{font-size:clamp(18px,4vw,26px);font-weight:950;color:#35e5ff;letter-spacing:1.5px;position:relative;z-index:1}
+.hero-note{color:#d8e9fa;position:relative;z-index:1;margin:8px auto 0;max-width:650px;font-size:13px}
+.sound-state{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:#ffffff18;border:1px solid #ffffff35;color:#fff;font-size:12px;font-weight:800;position:relative;z-index:1;margin-top:12px}
+@keyframes pulse{0%{opacity:.7;transform:translate(-50%,-50%) scale(.5)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.list{grid-template-columns:1fr}.wrap{padding:10px}.brand{font-size:17px}.stat:last-child{grid-column:span 2}.panel{padding:13px}.live-hero{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
-<header><div><div class="brand">🚕 Public Cab — Live Request</div><div class="sub">Live bookings • Pending • Complaints • Driver hiring</div></div><div class="row"><span id="conn" class="sub">Connecting…</span><button class="btn" onclick="logout()">Logout</button></div></header>
+<header><div class="brandline"><img id="liveBrandLogo" class="brand-logo" alt="Company Logo" src=""><div><div class="brand" id="liveBrandTitle">Public Cab — Live Panel</div><div class="sub">LIVE PANEL • Live Bookings • Approvals • Verification • Complaints</div></div></div><div class="row"><span id="conn" class="sub">Connecting…</span><button class="btn" onclick="logout()">Logout</button></div></header>
 <section id="login">
 <h2 style="margin:0 0 5px">Live Panel Login</h2><p class="muted">Admin access required</p>
 <input id="phone" inputmode="numeric" placeholder="Admin phone number">
@@ -38,20 +55,36 @@ input,select{padding:10px;border:1px solid #cbd5e1;border-radius:10px;min-width:
 <p id="loginMsg" class="muted"></p>
 </section>
 <main id="app" class="wrap hidden">
+<div class="live-hero">
+  <div class="hero-title" id="heroBrandName">PUBLIC CAB</div>
+  <div class="hero-orbit" aria-hidden="true">🚕</div>
+  <div class="hero-status">SEARCHING FOR NEW BOOKINGS</div>
+  <p class="hero-note">নতুন বুকিং এলে Live Panel-এ সঙ্গে সঙ্গে দেখানো হবে। বুকিং না থাকলেও Firebase সংযোগ সচল থাকবে।</p>
+  <div class="sound-state"><span>●</span><span id="soundLabel">Booking alert sound is OFF</span></div>
+</div>
 <div class="stats">
 <div class="stat"><small>LIVE / ACCEPTED</small><b id="nLive">0</b></div>
 <div class="stat"><small>PENDING</small><b id="nPending">0</b></div>
 <div class="stat"><small>CANCELLED</small><b id="nCancelled">0</b></div>
 <div class="stat"><small>COMPLETED</small><b id="nCompleted">0</b></div>
 <div class="stat"><small>COMPLAINTS</small><b id="nComplaints">0</b></div>
+<div class="stat"><small>WALLET RECHARGE PENDING</small><b id="nWalletPending">0</b></div>
+<div class="stat"><small>SUBSCRIPTION PENDING</small><b id="nSubPending">0</b></div>
 </div>
 <div class="tabs">
 <button class="active" data-tab="live" onclick="tab('live',this)">Live & Pending</button>
 <button data-tab="cancel" onclick="tab('cancel',this)">Cancelled</button>
 <button data-tab="done" onclick="tab('done',this)">Completed</button>
 <button data-tab="complaints" onclick="tab('complaints',this)">Complaints</button>
+<button data-tab="wallet" onclick="tab('wallet',this)">Wallet Recharge <span id="walletBadge" class="tag pending">0</span></button>
+<button data-tab="subscription" onclick="tab('subscription',this)">Driver Subscription <span id="subBadge" class="tag pending">0</span></button>
+<button data-tab="servicePay" onclick="tab('servicePay',this)">Service Provider Payments <span id="servicePayBadge" class="tag pending">0</span></button>
+<button data-tab="driversVerify" onclick="tab('driversVerify',this)">Driver Verification <span id="driverVerifyBadge" class="tag pending">0</span></button>
+<button data-tab="providers" onclick="tab('providers',this)">New Provider Registration <span id="providerBadge" class="tag pending">0</span></button>
+<button data-tab="staff" onclick="tab('staff',this)">Staff / Worker Verification <span id="staffBadge" class="tag pending">0</span></button>
 </div>
 <section class="panel">
+<div id="approvalOverview" class="notice-grid"></div>
 <div class="toolbar"><div><b id="sectionTitle">Live & Pending Bookings</b><div class="muted">নতুন বুকিং এলে তালিকা নিজে থেকেই আপডেট হবে</div></div>
 <div class="row"><input id="search" placeholder="Booking / phone / location search" oninput="render()"><button class="btn" onclick="enableSound()">🔔 Sound ON</button></div></div>
 <div id="items" class="list"><div class="empty">Loading live data…</div></div>
@@ -71,27 +104,43 @@ const firebaseConfig = {
   measurementId: "G-ZMCRHQ4VC3"
 };
 firebase.initializeApp(firebaseConfig); const db=firebase.database();
-const ADMIN_PHONE="9932956815", ADMIN_PASS="78764825555";
-let bookings={},tickets={},drivers={},activeTab="live",soundOn=false,audioCtx=null,seen=new Set(),firstLoad=true;
+const ADMIN_PHONE="9932956815", ADMIN_PASS="8967096738";
+let bookings={},tickets={},drivers={},payments={},partners={},services={},appSettings={},activeTab="live",soundOn=false,audioCtx=null,seen=new Set(),firstLoad=true,seenPayments=new Set(),paymentsFirstLoad=true,seenProviders=new Set(),providersFirstLoad=true,seenPartners=new Set(),partnersFirstLoad=true;
 const $=id=>document.getElementById(id);
-function login(){if($('phone').value.replace(/\D/g,'')===ADMIN_PHONE && $('pass').value===ADMIN_PASS){sessionStorage.setItem('pc_live_login','1');$('login').classList.add('hidden');$('app').classList.remove('hidden');start();}else $('loginMsg').textContent='Phone number অথবা password সঠিক নয়।';}
-function logout(){sessionStorage.removeItem('pc_live_login');location.reload();}
-function tab(t,b){activeTab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('sectionTitle').textContent=({live:'Live & Pending Bookings',cancel:'Cancelled Bookings',done:'Completed Bookings',complaints:'Live Complaints'})[t];render();}
+function login(){if($('phone').value.replace(/\D/g,'')===ADMIN_PHONE && $('pass').value===ADMIN_PASS){localStorage.setItem('pc_live_login','1');$('login').classList.add('hidden');$('app').classList.remove('hidden');start();}else $('loginMsg').textContent='Phone number অথবা password সঠিক নয়।';}
+function logout(){localStorage.removeItem('pc_live_login');location.reload();}
+function tab(t,b){activeTab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('sectionTitle').textContent=({live:'Live & Pending Bookings',cancel:'Cancelled Bookings',done:'Completed Bookings',complaints:'Live Complaints',wallet:'Driver Wallet Recharge Pending',subscription:'Driver Subscription Pending',servicePay:'Service Provider Payment Pending',providers:'New Service Provider Registration Verification',staff:'Staff / Field Worker Registration Verification',driversVerify:'New Driver Registration Verification'})[t]||'Live Panel';render();}
 function start(){
   db.ref('.info/connected').on('value',s=>$('conn').textContent=s.val()?'● Firebase Connected':'○ Offline');
   db.ref('bookings').on('value',s=>{const next=s.val()||{};if(!firstLoad){Object.entries(next).forEach(([id,b])=>{if(b&&String(b.status||'Pending').toLowerCase()==='pending'&&!seen.has(id)){seen.add(id);ring();}});}else{Object.keys(next).forEach(id=>seen.add(id));firstLoad=false;}bookings=next;render();});
   db.ref('supportTickets').on('value',s=>{tickets=s.val()||{};render();});
-  db.ref('drivers').on('value',s=>{drivers=s.val()||{};});
+  db.ref('drivers').on('value',s=>{drivers=s.val()||{};render();});
+  db.ref('serviceProviders').on('value',s=>{const next=s.val()||{};if(!providersFirstLoad){Object.entries(next).forEach(([id,v])=>{if(v&&['pending','unverified'].includes(String(v.status||'Pending').toLowerCase())&&!seenProviders.has(id)){seenProviders.add(id);ring();}});}else{Object.keys(next).forEach(id=>seenProviders.add(id));providersFirstLoad=false;}services=next;render();});
+  db.ref('partners').on('value',s=>{const next=s.val()||{};if(!partnersFirstLoad){Object.entries(next).forEach(([id,v])=>{if(v&&String(v.status||v.approvalStatus||'Pending').toLowerCase()==='pending'&&!seenPartners.has(id)){seenPartners.add(id);ring();}});}else{Object.keys(next).forEach(id=>seenPartners.add(id));partnersFirstLoad=false;}partners=next;render();});
+  db.ref('settings').on('value',s=>{appSettings=s.val()||{};const logo=appSettings.brandLogoUrl||appSettings.companyLogoUrl||'';if(logo){$('liveBrandLogo').src=logo;$('liveBrandLogo').style.display='block';}const name=appSettings.brandName||'Public Cab';$('liveBrandTitle').textContent=name+' — Live Panel';$('heroBrandName').textContent=name.toUpperCase();});
+  db.ref('payments').on('value',s=>{const next=s.val()||{};if(!paymentsFirstLoad){Object.entries(next).forEach(([id,p])=>{if(p&&String(p.status||'Pending').toLowerCase()==='pending'&&!seenPayments.has(id)){seenPayments.add(id);ring();}});}else{Object.keys(next).forEach(id=>seenPayments.add(id));paymentsFirstLoad=false;}payments=next;render();});
 }
+let pcRingStopTimer=null,pcRingQueue=0,pcRingBusy=false;
 function ring(){
  if(!soundOn)return;
+ pcRingQueue++;
+ if(!pcRingBusy)pcPlayNextRing();
+}
+function pcPlayNextRing(){
+ if(!soundOn||pcRingQueue<=0){pcRingBusy=false;return;}
+ pcRingBusy=true;pcRingQueue--;
  try{
   const audio=$('pcLiveBookingTone');
-  if(audio){audio.pause();audio.currentTime=0;audio.volume=1;const p=audio.play();if(p&&p.catch)p.catch(()=>{});}
-  if(navigator.vibrate)navigator.vibrate([250,100,250]);
- }catch(e){}
+  if(audio){audio.pause();audio.currentTime=0;audio.loop=true;audio.volume=1;const p=audio.play();if(p&&p.catch)p.catch(()=>{});}
+  if(navigator.vibrate)navigator.vibrate([250,100,250,100,250]);
+  clearTimeout(pcRingStopTimer);
+  pcRingStopTimer=setTimeout(()=>{
+    const audio=$('pcLiveBookingTone');if(audio){audio.pause();audio.currentTime=0;audio.loop=false;}
+    pcRingBusy=false;pcPlayNextRing();
+  },10000);
+ }catch(e){pcRingBusy=false;pcPlayNextRing();}
 }
-async function enableSound(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();soundOn=true;ring();}catch(e){alert('এই ব্রাউজারে অডিও চালু করা যায়নি।');}}
+async function enableSound(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();soundOn=true;$('soundLabel').textContent='Booking alert sound is ON • max 10 sec per new booking';ring();}catch(e){alert('এই ব্রাউজারে অডিও চালু করা যায়নি।');}}
 function val(b,...keys){for(const k of keys){let v=b?.[k];if(v!==undefined&&v!==null&&v!=='')return v;}return '—';}
 function status(b){return String(b?.status||'Pending').toLowerCase();}
 function category(b){return val(b,'category','vehicleCategory','vehicleType');}
@@ -105,21 +154,33 @@ function card(id,b,complaint=false){
  if(complaint)return `<article class="card complaint"><div class="row"><b>${esc(val(b,'subject','title','type'))}</b><span class="tag pending">${esc(val(b,'status'))}</span></div><div class="details">${esc(val(b,'message','complaint','description'))}</div><div class="muted">Booking: ${esc(val(b,'bookingId','booking_id'))} • ${esc(val(b,'customerPhone','phone'))}</div><div class="actions"><button class="btn green" onclick="ticketStatus('${js(id)}','Resolved')">Mark Resolved</button><button class="btn red" onclick="ticketStatus('${js(id)}','Rejected')">Reject</button><a class="btn" href="https://wa.me/${String(val(b,'customerPhone','phone')).replace(/\\D/g,'')}" target="_blank">WhatsApp</a></div></article>`;
  return `<article class="card"><div class="row"><b>${esc(val(b,'customerName','name','userName'))}</b><span class="tag ${cl}">${esc(val(b,'status')||'Pending')}</span></div><div class="row"><span class="muted">ID: ${esc(id)} • ${esc(category(b))}</span><span class="fare">₹${esc(fare)}</span></div><div class="details"><b>Pickup:</b> ${esc(pick)}<br><b>Drop:</b> ${esc(drop)}<br><b>Trip distance:</b> ${esc(dist)} km<br><b>Customer:</b> ${esc(val(b,'customerPhone','phone','mobile'))}<br><b>ETA:</b> ${esc(eta)}</div><div class="actions">${st==='pending'?`<button class="btn green" onclick="setStatus('${js(id)}','Accepted')">Accept / Assign</button>`:''}<button class="btn blue" onclick="setStatus('${js(id)}','Cancelled')">Cancel</button><button class="btn dark" onclick="setStatus('${js(id)}','Completed')">Complete</button><a class="btn green" target="_blank" href="${waLink(b)}">WhatsApp</a><button class="btn" onclick="hire('${js(id)}')">Driver Hire</button></div></article>`;
 }
+function isWalletPayment(p){const t=String(p?.type||'').toLowerCase();return t.includes('wallet')&&(t.includes('due')||t.includes('recharge')||t.includes('topup')||t.includes('top-up'));}
+function isSubscriptionPayment(p){return String(p?.type||'').toLowerCase().includes('subscription')&&String(p?.type||'').toLowerCase()!=='referral_payout';}
+function paymentCard(id,p,kind){const drv=drivers[p.userId]||services[p.userId]||{};const pending=String(p.status||'Pending').toLowerCase()==='pending';const created=p.createdAt||'—';const title=kind==='wallet'?'Wallet Recharge / Wallet Due':kind==='servicePay'?'Service Provider Subscription':'Driver Subscription';const screenshot=p.screenshotUrl?`<a class="btn blue" href="${esc(p.screenshotUrl)}" target="_blank" rel="noopener">View Payment Proof</a>`:'';const wa=String(p.userPhone||drv.phone||'').replace(/\D/g,'');const msg=encodeURIComponent(`Public Cab ${title}\nDriver: ${p.userName||drv.name||drv.shopName||drv.businessName||'—'}\nDriver ID: ${p.userId||'—'}\nPhone: ${p.userPhone||drv.phone||'—'}\nAmount: ₹${p.amount||0}\nUTR: ${p.utr||'—'}\nStatus: ${p.status||'Pending'}`);return `<article class="card"><div class="row"><b>${esc(p.userName||drv.name||drv.shopName||drv.businessName||'Account')}</b><span class="tag ${pending?'pending':String(p.status).toLowerCase()==='approved'?'done':'cancel'}">${esc(p.status||'Pending')}</span></div><div class="row"><span class="muted">${esc(title)} • Request: ${esc(id)}</span><span class="fare">₹${esc(Number(p.amount||0).toFixed(2))}</span></div><div class="details"><b>Driver ID:</b> ${esc(p.userId||'—')}<br><b>Phone:</b> ${esc(p.userPhone||drv.phone||'—')}<br><b>Vehicle:</b> ${esc(p.category||drv.category||'—')}<br>${kind==='subscription'?`<b>Plan:</b> ${esc(p.planDays||30)} days<br>`:''}<b>UTR / Transaction ID:</b> ${esc(p.utr||'—')}<br><b>Submitted:</b> ${esc(created)}<br><b>Payment method:</b> ${esc(p.proofMethod||'—')}</div><div class="actions">${screenshot}${wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${msg}">WhatsApp</a>`:''}${pending?`<button class="btn green" onclick="approveLivePayment('${js(id)}')">Approve</button><button class="btn red" onclick="rejectLivePayment('${js(id)}')">Reject</button>`:''}</div></article>`;}
 function render(){
- const q=$('search')?.value.toLowerCase()||'';let arr=Object.entries(activeTab==='complaints'?tickets:bookings);
+ const q=$('search')?.value.toLowerCase()||'';if(['wallet','subscription','servicePay'].includes(activeTab)){const kind=activeTab;let arr=Object.entries(payments).filter(([id,p])=>{const pending=String(p.status||'Pending').toLowerCase()==='pending';const type=String(p.type||'').toLowerCase();const isService=type.includes('service subscription')||String(p.paymentPurpose||'').toLowerCase().includes('service provider');return pending&&(kind==='wallet'?isWalletPayment(p):kind==='servicePay'?isService:!isService&&isSubscriptionPayment(p));});if(q)arr=arr.filter(([id,p])=>JSON.stringify([id,p]).toLowerCase().includes(q));$('items').innerHTML=arr.length?arr.sort((a,b)=>String(b[1]?.createdAt||'').localeCompare(String(a[1]?.createdAt||''))).map(([id,p])=>paymentCard(id,p,kind)).join(''):'<div class="empty">এই বিভাগে কোনো Pending রিকোয়েস্ট নেই। নতুন রিকোয়েস্ট এলে এখানে দেখা যাবে।</div>';return;}if(activeTab==='driversVerify'){const arr=Object.entries(drivers).filter(([id,v])=>String(v.status||'Pending').toLowerCase()==='pending'||v.verified===false);$('items').innerHTML=arr.length?arr.map(([id,v],i)=>driverVerifyCard(id,v,i+1)).join(''):'<div class="empty">নতুন Driver Registration Pending নেই।</div>';return;}if(activeTab==='providers'){const arr=Object.entries(services).filter(([id,v])=>['pending','unverified'].includes(String(v.status||'Pending').toLowerCase()));$('items').innerHTML=arr.length?arr.map(([id,v],i)=>providerCard(id,v,i+1)).join(''):'<div class="empty">নতুন Service Provider Registration নেই।</div>';return;}if(activeTab==='staff'){const arr=Object.entries(partners).filter(([id,v])=>String(v.status||v.approvalStatus||'Pending').toLowerCase()==='pending');$('items').innerHTML=arr.length?arr.map(([id,v],i)=>partnerCard(id,v,i+1)).join(''):'<div class="empty">নতুন Staff / Worker Registration নেই।</div>';return;}let arr=Object.entries(activeTab==='complaints'?tickets:bookings);
  if(activeTab==='live')arr=arr.filter(([id,b])=>['pending','accepted','in progress','confirmed','processing'].includes(status(b)));
  if(activeTab==='cancel')arr=arr.filter(([id,b])=>status(b).includes('cancel'));
  if(activeTab==='done')arr=arr.filter(([id,b])=>status(b).includes('complete'));
  if(q)arr=arr.filter(([id,b])=>JSON.stringify([id,b]).toLowerCase().includes(q));
- const vals=Object.values(bookings);$('nPending').textContent=vals.filter(b=>status(b)==='pending').length;$('nLive').textContent=vals.filter(b=>['accepted','in progress','confirmed','processing'].includes(status(b))).length;$('nCancelled').textContent=vals.filter(b=>status(b).includes('cancel')).length;$('nCompleted').textContent=vals.filter(b=>status(b).includes('complete')).length;$('nComplaints').textContent=Object.keys(tickets).length;
+ const vals=Object.values(bookings),servicePayPending=Object.values(payments).filter(p=>(String(p.type||'').toLowerCase().includes('service subscription')||String(p.paymentPurpose||'').toLowerCase().includes('service provider'))&&String(p.status||'Pending').toLowerCase()==='pending').length,providerPending=Object.values(services).filter(v=>['pending','unverified'].includes(String(v.status||'Pending').toLowerCase())).length,driverVerifyPending=Object.values(drivers).filter(v=>String(v.status||'Pending').toLowerCase()==='pending'||v.verified===false).length,staffPending=Object.values(partners).filter(v=>String(v.status||v.approvalStatus||'Pending').toLowerCase()==='pending').length,walletPending=Object.values(payments).filter(p=>isWalletPayment(p)&&String(p.status||'Pending').toLowerCase()==='pending').length,subPending=Object.values(payments).filter(p=>isSubscriptionPayment(p)&&!isServicePayment(p)&&String(p.status||'Pending').toLowerCase()==='pending').length;$('nWalletPending').textContent=walletPending;$('nSubPending').textContent=subPending;$('walletBadge').textContent=walletPending;$('subBadge').textContent=subPending;$('servicePayBadge').textContent=servicePayPending;$('providerBadge').textContent=providerPending;$('staffBadge').textContent=staffPending;$('driverVerifyBadge').textContent=driverVerifyPending;$('approvalOverview').innerHTML=`<div class="notice-box"><span>01 • WALLET RECHARGE</span><b>${walletPending}</b><small>Driver wallet payment approvals</small></div><div class="notice-box"><span>02 • DRIVER SUBSCRIPTION</span><b>${subPending}</b><small>Driver plan approvals</small></div><div class="notice-box"><span>03 • SERVICE PROVIDER PAYMENT</span><b>${servicePayPending}</b><small>Provider subscription payments</small></div><div class="notice-box"><span>04 • PROVIDER REGISTRATION</span><b>${providerPending}</b><small>Profile verification queue</small></div><div class="notice-box"><span>05 • STAFF / WORKER</span><b>${staffPending}</b><small>Registration verification queue</small></div><div class="notice-box"><span>06 • DRIVER VERIFICATION</span><b>${driverVerifyPending}</b><small>New driver registrations</small></div>`;$('nPending').textContent=vals.filter(b=>status(b)==='pending').length;$('nLive').textContent=vals.filter(b=>['accepted','in progress','confirmed','processing'].includes(status(b))).length;$('nCancelled').textContent=vals.filter(b=>status(b).includes('cancel')).length;$('nCompleted').textContent=vals.filter(b=>status(b).includes('complete')).length;$('nComplaints').textContent=Object.keys(tickets).length;
  $('items').innerHTML=arr.length?arr.sort((a,b)=>Number(b[1]?.createdAt||b[1]?.timestamp||0)-Number(a[1]?.createdAt||a[1]?.timestamp||0)).map(([id,b])=>card(id,b,activeTab==='complaints')).join(''):'<div class="empty">এই বিভাগে কোনো রেকর্ড নেই।</div>';
 }
+function driverVerifyCard(id,v,n){const photo=v.profilePhotoUrl||v.photoUrl||v.photo||'';const docs=[v.licensePhotoUrl,v.rcPhotoUrl,v.aadhaarPhotoUrl,v.documentUrl].filter(Boolean);return `<article class="card"><div class="row"><b>${n}. ${esc(v.name||v.fullName||'Driver')}</b><span class="tag pending">${esc(v.status||'Pending')}</span></div><div class="row"><img class="profile-photo" src="${esc(photo)}" onerror="this.style.display='none'"><span class="muted">Driver ID: ${esc(id)}</span></div><div class="details"><b>Phone:</b> ${esc(v.phone||v.mobile||'—')}<br><b>Vehicle:</b> ${esc(v.category||v.vehicleType||'—')}<br><b>Registration:</b> ${esc(v.createdAt||v.joinedAt||'—')}<br><b>Plate:</b> ${esc(v.plate||v.vehicleNumber||'—')}</div><div class="actions">${photo?`<a class="btn blue" href="${esc(photo)}" target="_blank">View Profile</a>`:''}${docs.map((u,i)=>`<a class="btn" href="${esc(u)}" target="_blank">Document ${i+1}</a>`).join('')}<button class="btn green" onclick="driverVerifyStatus('${js(id)}','Verified')">Verify / Activate</button><button class="btn red" onclick="driverVerifyStatus('${js(id)}','Rejected')">Reject</button></div></article>`;}
+async function driverVerifyStatus(id,status){if(!confirm(`Driver ${id} → ${status}?`))return;const patch={status,adminStatusUpdatedAt:Date.now(),adminStatusUpdatedBy:'Live Panel',isOnline:false,online:false};if(status==='Verified'){patch.verified=true;patch.verifiedAt=Date.now();patch.isActive=true;}else{patch.verified=false;patch.isActive=false;}try{await db.ref('drivers/'+id).update(patch);}catch(e){alert('Update failed: '+e.message);}}
+function providerCard(id,v,n){const photo=v.photoUrl||v.profilePhotoUrl||v.imageUrl||'';return `<article class="card"><div class="row"><b>${n}. ${esc(v.shopName||v.businessName||v.name||'Service Provider')}</b><span class="tag pending">${esc(v.status||'Pending')}</span></div><div class="row"><img class="profile-photo" src="${esc(photo)}" onerror="this.style.display='none'"><span class="muted">ID: ${esc(id)}</span></div><div class="details"><b>Owner:</b> ${esc(v.ownerName||v.contactPerson||'—')}<br><b>Category:</b> ${esc(v.category||v.categoryName||'—')}<br><b>Phone:</b> ${esc(v.phone||'—')}<br><b>Address:</b> ${esc(v.address||'—')}<br><b>Service:</b> ${esc(v.workDetails||v.description||'—')}</div><div class="actions">${photo?`<a class="btn blue" href="${esc(photo)}" target="_blank">View Profile Photo</a>`:''}<button class="btn green" onclick="providerStatus('${js(id)}','Verified')">Activate / Verify</button><button class="btn red" onclick="providerStatus('${js(id)}','Rejected')">Reject</button><button class="btn dark" onclick="providerStatus('${js(id)}','Blocked')">Block</button></div></article>`;}
+function partnerCard(id,v,n){const photo=v.profilePhotoUrl||v.photoUrl||'';return `<article class="card"><div class="row"><b>${n}. ${esc(v.name||v.fullName||'Staff / Worker')}</b><span class="tag pending">${esc(v.status||v.approvalStatus||'Pending')}</span></div><div class="row"><img class="profile-photo" src="${esc(photo)}" onerror="this.style.display='none'"><span class="muted">ID: ${esc(id)}</span></div><div class="details"><b>Role:</b> ${esc(v.role||v.type||'—')}<br><b>Phone:</b> ${esc(v.phone||'—')}<br><b>Email:</b> ${esc(v.email||'—')}<br><b>Work Category:</b> ${esc(v.workCat||v.category||'—')}</div><div class="actions">${photo?`<a class="btn blue" href="${esc(photo)}" target="_blank">View Profile Photo</a>`:''}<button class="btn green" onclick="partnerStatus('${js(id)}','Active')">Activate</button><button class="btn red" onclick="partnerStatus('${js(id)}','Rejected')">Reject</button></div></article>`;}
+async function providerStatus(id,status){if(!confirm(`Service Provider ${id} → ${status}?`))return;const patch={status,adminStatusUpdatedAt:Date.now(),adminStatusUpdatedBy:'Live Panel'};if(status==='Verified'||status==='Active'){patch.verified=true;patch.isActive=true;patch.verifiedAt=Date.now();}else{patch.isActive=false;if(status==='Rejected')patch.verified=false;}try{await db.ref('serviceProviders/'+id).update(patch);}catch(e){alert('Update failed: '+e.message);}}
+async function partnerStatus(id,status){if(!confirm(`Partner ${id} → ${status}?`))return;try{await db.ref('partners/'+id).update({status:status==='Active'?'Approved':'Rejected',approvalStatus:status==='Active'?'Approved':'Rejected',verified:status==='Active',isActive:status==='Active',adminStatusUpdatedAt:Date.now(),adminStatusUpdatedBy:'Live Panel'});}catch(e){alert('Update failed: '+e.message);}}
 function esc(x){return String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function js(x){return String(x).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function isServicePayment(p){const t=String(p?.type||'').toLowerCase();return t.includes('service subscription')||String(p?.paymentPurpose||'').toLowerCase().includes('service provider');}
+async function approveLivePayment(id){const p=payments[id];if(!p||String(p.status||'Pending').toLowerCase()!=='pending')return alert('এই পেমেন্টটি আর Pending নেই।');if(!confirm(`₹${Number(p.amount||0).toFixed(2)} payment approve করবেন?`))return;try{const now=Date.now(),type=String(p.type||'').toLowerCase();await db.ref('payments/'+id).update({status:'Approved',approvedAt:new Date(now).toISOString(),approvedBy:'Live Panel'});if(isServicePayment(p)){const days=Math.max(1,Number(p.planDays||30)),expiry=now+days*86400000;await db.ref('serviceProviders/'+p.userId).update({isSubscribed:true,subscriptionActive:true,subscriptionStartedAt:now,subscriptionExpiresAt:expiry,subscriptionPlanDays:days,subscriptionUpdatedAt:now});}else if(type.includes('subscription')){const days=Math.max(1,Number(p.planDays||30)),expiry=now+days*86400000;await db.ref('drivers/'+p.userId).update({subscriptionActive:true,subscriptionStartedAt:now,subscriptionExpiresAt:expiry,subscriptionPlanDays:days,isOnline:false,subscriptionUpdatedAt:now});}else if(isWalletPayment(p)){await db.ref('drivers/'+p.userId).update({platformFeeDue:0,extraChargeDue:0});}alert('Payment approved successfully.');}catch(e){alert('Approval failed: '+e.message);}}
+async function rejectLivePayment(id){const p=payments[id];if(!p||String(p.status||'Pending').toLowerCase()!=='pending')return;if(!confirm('এই payment request Reject করবেন?'))return;try{await db.ref('payments/'+id).update({status:'Rejected',rejectedAt:new Date().toISOString(),rejectedBy:'Live Panel'});alert('Payment request rejected.');}catch(e){alert('Reject failed: '+e.message);}}
 async function setStatus(id,status){if(!confirm(`Booking ${id} → ${status}?`))return;try{await db.ref('bookings/'+id).update({status,updatedAt:new Date().toISOString(),...(status==='Accepted'?{acceptedAt:new Date().toISOString()}:{}),...(status==='Completed'?{completedAt:new Date().toISOString()}:{}),...(status==='Cancelled'?{cancelledAt:new Date().toISOString()}: {})});}catch(e){alert('Update failed: '+e.message);}}
 async function ticketStatus(id,status){try{await db.ref('supportTickets/'+id).update({status,resolvedAt:new Date().toISOString()});}catch(e){alert('Update failed: '+e.message);}}
 function hire(id){const b=bookings[id]||{};const msg=encodeURIComponent(`Driver needed for Public Cab booking ${id}\nVehicle: ${category(b)}\nPickup: ${val(b,'pickup','pickupLocation','pickupAddress')}\nDrop: ${val(b,'drop','dropLocation','dropAddress')}\nFare: ₹${val(b,'fare','totalFare','amount')}\nCustomer: ${val(b,'customerPhone','phone','mobile')}`);const adminWa='919932956815';window.open('https://wa.me/'+adminWa+'?text='+msg,'_blank');}
-if(sessionStorage.getItem('pc_live_login')==='1'){$('login').classList.add('hidden');$('app').classList.remove('hidden');start();}
+if(localStorage.getItem('pc_live_login')==='1'){$('login').classList.add('hidden');$('app').classList.remove('hidden');start();}
 </script>
 <script>
 /* Public Cab: cancellation sound and live cancelled-record refresh. */
@@ -154,40 +215,7 @@ if(sessionStorage.getItem('pc_live_login')==='1'){$('login').classList.add('hidd
 })();
 </script>
 
-<script id="pc-24-hour-retention-policy">
-(function(){
-  'use strict';
-  const DAY=24*60*60*1000, INTERVAL=5*60*1000;
-  function toMs(v){
-    if(v===undefined||v===null||v==='')return 0;
-    if(typeof v==='number')return v<1e12?v*1000:v;
-    const n=Number(v);if(Number.isFinite(n)&&String(v).trim()!=='')return n<1e12?n*1000:n;
-    const d=Date.parse(v);return Number.isFinite(d)?d:0;
-  }
-  function recordTime(x){
-    if(!x||typeof x!=='object')return 0;
-    for(const k of ['createdAt','created_at','bookingCreatedAt','requestedAt','requestTime','timestamp']){const n=toMs(x[k]);if(n)return n;}
-    return 0;
-  }
-  let running=false;
-  async function cleanNode(path){
-    const ref=db.ref(path),snap=await ref.once('value'),data=snap.val()||{},now=Date.now();
-    const removals=[];
-    Object.entries(data).forEach(([id,item])=>{const created=recordTime(item);if(created&&now-created>=DAY)removals.push(ref.child(id).remove());});
-    if(removals.length)await Promise.allSettled(removals);
-  }
-  async function sweep(){
-    if(running||typeof db==='undefined'||!db)return;
-    running=true;
-    try{await Promise.all([cleanNode('bookings'),cleanNode('supportTickets')]);}
-    catch(e){console.warn('Public Cab 24-hour cleanup could not complete; check Firebase read/write rules or deploy a scheduled server cleanup.',e);}
-    finally{running=false;}
-  }
-  function start(){if(typeof db==='undefined'||!db)return;sweep();setInterval(sweep,INTERVAL);}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-  window.pcRun24HourCleanup=sweep;
-})();
-</script>
+<!-- Removed automatic 24-hour record deletion to preserve historical booking and complaint data. -->
 
 <style id="pc-driver-online-offline-status-color-fix">
 /* Driver status: active Online is blue; active Offline is red. Inactive option stays neutral grey. */
@@ -213,4 +241,15 @@ if(sessionStorage.getItem('pc_live_login')==='1'){$('login').classList.add('hidd
 #driverDashboardView #drvTab_home #btnDriverOffline span{background:#fff!important;}
 </style>
 
+<script id="pc-live-persistent-login">
+(function(){
+  try{
+    if(localStorage.getItem('pc_live_login')==='1'){
+      document.getElementById('login')?.classList.add('hidden');
+      document.getElementById('app')?.classList.remove('hidden');
+      if(!window.__pcLiveAutoStarted){window.__pcLiveAutoStarted=true;start();}
+    }
+  }catch(e){console.warn('Persistent login unavailable',e);}
+})();
+</script>
 </body></html>
