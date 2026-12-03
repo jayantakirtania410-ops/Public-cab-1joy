@@ -1615,13 +1615,18 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
 /* 2) Remove the excessive blank strip below the fixed driver header on every
       driver sub-page while preserving the fixed header and bottom navigation. */
 @media (max-width:600px) {
-  #driverDashboardView { padding-top:0 !important; }
+  /* Keep the fixed driver header clear of every page's content. */
+  #driverDashboardView { padding-top:62px !important; }
   #driverDashboardView > .drv-subview {
-    margin-top:-35px !important;
+    box-sizing:border-box !important;
+    margin-top:0 !important;
     padding-top:9px !important;
+    min-height:calc(100dvh - 148px) !important;
+    height:auto !important;
+    overflow:visible !important;
   }
   #driverDashboardView > #drvTab_home {
-    margin-top:-35px !important;
+    margin-top:0 !important;
   }
 }
 
@@ -2679,7 +2684,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
 
         <div class="flex justify-center"><button type="button" onclick="downloadDriverIdentityCardPDF()" class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300/70 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 px-3 py-2 text-slate-950 font-extrabold text-xs shadow-lg"><i class="fas fa-id-card text-sm"></i><span>Download Driver ID Card</span><i class="fas fa-file-pdf text-xs"></i></button></div>
 
-        <button id="drvProfileSubscriptionButton" onclick="switchDriverBottomTab('subscription')" class="w-full rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 flex items-center justify-between text-left">
+        <button id="drvProfileSubscriptionButton" onclick="switchDriverBottomTab('wallet')" class="w-full rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 flex items-center justify-between text-left">
           <span><strong class="block text-sm text-amber-300">Driver Subscription</strong><small id="drvProfileSubscriptionState" class="text-[10px] text-gray-300">Check status / Renew subscription</small></span><i class="fas fa-chevron-right text-amber-300"></i>
         </button>
 
@@ -5170,6 +5175,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     }
 
     function renderDriverDashboard() {
+      if (typeof window.pcApplyGlobalPaymentSettings === "function") window.pcApplyGlobalPaymentSettings();
       if (!currentDriverId || !allDrivers[currentDriverId]) return;
       const drv = allDrivers[currentDriverId];
       const driverSubExpiry=Number(drv.subscriptionExpiresAt||0);
@@ -5780,6 +5786,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     }
 
     function openServiceSubscriptionModal() {
+      if (typeof window.pcApplyGlobalPaymentSettings === "function") window.pcApplyGlobalPaymentSettings();
       const cat=allServices[currentServiceId]?.category||"";
       const plans=appSettings.serviceCategoryControls?.[cat]?.plans||{};
       const p1=Number(plans[1]??appSettings.sub1Day),p7=Number(plans[7]??appSettings.sub7Day),p30=Number(plans[30]??appSettings.sub30Day);
@@ -7158,7 +7165,14 @@ Note: Pickup OTP / PIN is not included in this message.`;
         // RTDB set() resolves only after the write succeeds. The existing settings listener
         // broadcasts this persisted data URL to every connected app and panel.
         await db.ref(`settings/${fieldName}`).set(packed.dataUrl);
-        appSettings[fieldName]=packed.dataUrl;applyPanelLogos();
+        appSettings[fieldName]=packed.dataUrl;
+        if(fieldName==="qrCodeUrl"){
+          ["drvAdminQrImg","srvSubQrImg","drvSubQr"].forEach(id=>{
+            const img=document.getElementById(id);
+            if(img){img.removeAttribute("data-pc-qr-fallback");img.src=packed.dataUrl;}
+          });
+        }
+        applyPanelLogos();
         showToast("Image saved to Firebase and synced ("+(packed.size/1024).toFixed(1)+" KB). Admin পরিবর্তন না করা পর্যন্ত এই ছবিই থাকবে।");
       }catch(err){showToast(err.message||"Image upload failed.");}
       finally{window.__pcImageUploadLocks[fieldName]=false;input.disabled=wasDisabled;input.value="";}
@@ -7415,8 +7429,11 @@ Note: Pickup OTP / PIN is not included in this message.`;
     }
 
     function switchDriverBottomTab(tab) {
+      // Subscription and all wallet dues are managed from the single Wallet page.
+      if(tab === "subscription") tab = "wallet";
       document.querySelectorAll(".drv-subview").forEach(v => v.classList.add("hidden"));
-      document.getElementById(`drvTab_${tab}`).classList.remove("hidden");
+      const target = document.getElementById(`drvTab_${tab}`);
+      if(target) target.classList.remove("hidden");
     }
 
     function filterCustHistory(status) {
@@ -7766,6 +7783,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
           }
         }
         appSettings.brandName = "Public Cab";
+        if (typeof window.pcApplyGlobalPaymentSettings === "function") window.pcApplyGlobalPaymentSettings();
         renderGlobalAppDownloadButton();
         const bootSplash=document.getElementById("pcBootSplash");
         if(bootSplash){
@@ -7790,12 +7808,20 @@ Note: Pickup OTP / PIN is not included in this message.`;
         document.getElementById("customerMsmeText").textContent = appSettings.msmeRegistration ? `MSME / Udyam Registration: ${appSettings.msmeRegistration}` : "";
         const qrImgDriver = document.getElementById("drvAdminQrImg");
         const qrImgService = document.getElementById("srvSubQrImg");
-        if (qrImgDriver) qrImgDriver.src = appSettings.qrCodeUrl;
-        if (qrImgService) qrImgService.src = appSettings.qrCodeUrl;
+        const qrImgDriverSubscription = document.getElementById("drvSubQr");
+        const qrSource = String(appSettings.qrCodeUrl || "").trim();
+        [qrImgDriver, qrImgService, qrImgDriverSubscription].forEach(img => {
+          if (img && qrSource && img.src !== qrSource) {
+            img.removeAttribute("data-pc-qr-fallback");
+            img.src = qrSource;
+          }
+        });
         const upiDriver = document.getElementById("drvAdminUpiText");
         const upiService = document.getElementById("srvSubUpiText");
-        if (upiDriver) upiDriver.textContent = appSettings.upiId;
-        if (upiService) upiService.textContent = appSettings.upiId;
+        const upiDriverSubscription = document.getElementById("drvSubUpi");
+        if (upiDriver) upiDriver.textContent = appSettings.upiId || "UPI not configured";
+        if (upiService) upiService.textContent = appSettings.upiId || "UPI not configured";
+        if (upiDriverSubscription) upiDriverSubscription.textContent = appSettings.upiId || "UPI not configured";
         renderPublicCabAds();
         // Firebase settings listener applies the same selected theme on every connected device.
         applyPublicCabTheme(Number(appSettings.themeIndex)||0);
@@ -8896,7 +8922,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 <style id="pc-driver-wallet-profile-separation-v1">
   /* Wallet is intentionally limited to trip income and ride count. */
-  #driverDashboardView #drvTab_wallet{min-height:calc(100vh - 150px);background:linear-gradient(160deg,#edf7fb 0%,#e8f5f1 100%)!important;}
+  #driverDashboardView #drvTab_wallet{min-height:0!important;height:auto!important;box-sizing:border-box!important;background:linear-gradient(160deg,#edf7fb 0%,#e8f5f1 100%)!important;}
   #driverDashboardView #drvTab_wallet > .pc-wallet-income-only{background:linear-gradient(135deg,#101a2d 0%,#172b43 100%)!important;border:1px solid rgba(245,190,65,.55)!important;box-shadow:0 12px 28px rgba(15,35,55,.12)!important;}
   #driverDashboardView #drvTab_profile{padding-bottom:100px!important;}
   #driverDashboardView #pc-profile-extras-heading{color:#fbbf24;font-weight:900;letter-spacing:.08em;font-size:12px;padding:8px 2px 0;}
@@ -9052,18 +9078,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    // Exactly one category WhatsApp join control remains in Driver Profile.
    document.getElementById('pcDriverGroupJoinCard')?.remove();
 
-   // Place the admin-controlled platform-fee wallet and subscription status in the
-   // dedicated home summary area; retain original IDs and payment event handlers.
-   let panels=document.getElementById('pcDriverHomeConditionalPanels');
-   if(!panels){
-     panels=document.createElement('div');panels.id='pcDriverHomeConditionalPanels';
-     const search=home.querySelector('.pc-booking-search');
-     if(search)home.insertBefore(panels,search);else home.appendChild(panels);
-   }
+   // Keep every subscription / platform-fee / ₹29 wallet control inside Wallet.
+   // Move the existing nodes (do not clone them) so their IDs, RTDB bindings,
+   // payment handlers and live updates remain intact.
    const mini=document.getElementById('driverSubscriptionMini');
    const fee=document.getElementById('driverFeeWalletCard');
    const block=document.getElementById('driverWalletBlockBanner');
-   [block,mini,fee].forEach(node=>{if(node&&node.parentElement!==panels)panels.appendChild(node);});
+   const subscription=document.getElementById('driverSubscriptionCard');
+   [block,mini,fee,subscription].forEach(node=>{
+     if(node&&node.parentElement!==wallet)wallet.appendChild(node);
+   });
+   const homePanels=document.getElementById('pcDriverHomeConditionalPanels');
+   if(homePanels)homePanels.remove();
 
    // Keep referral information with Profile, never in Wallet.
    const referral=document.getElementById('pc-driver-referral-wallet');
@@ -9086,8 +9112,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    if(!summary){
      summary=document.createElement('div');summary.id='pcDriver12HourSummary';
      summary.innerHTML='<div class="pc-driver-summary-card"><small>Orders • Last 12 Hours</small><strong id="pcDriver12hOrders">0</strong></div><div class="pc-driver-summary-card"><small>Income • Last 12 Hours</small><strong id="pcDriver12hIncome">₹0.00</strong></div>';
-     const panelsNow=document.getElementById('pcDriverHomeConditionalPanels');
-     if(panelsNow)home.insertBefore(summary,panelsNow);else home.appendChild(summary);
+     // Place ONLY the two 12-hour summary tiles directly below the Online/Offline toggle.
+     // Leave every other Home panel and its original position untouched.
+     const offlineButton=document.getElementById('btnDriverOffline');
+     const onlineOfflineRow=offlineButton ? offlineButton.parentElement : null;
+     if(onlineOfflineRow && onlineOfflineRow.parentElement===home){
+       home.insertBefore(summary, onlineOfflineRow.nextSibling);
+     } else {
+       home.appendChild(summary);
+     }
    }
    return true;
  }
@@ -9500,6 +9533,223 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   #driverDashboardView #drvTab_home .pc-booking-search .pc-search-stage img.pc-search-core { animation: none !important; }
 }
 </style>
+
+<style id="pc-driver-layout-overlap-final-fix">
+/* Driver layout only: keep content below the fixed header and above bottom navigation. */
+@media (max-width:600px) {
+  #driverDashboardView { padding-top:62px!important; padding-bottom:calc(66px + env(safe-area-inset-bottom))!important; }
+  #driverDashboardView > .drv-subview[aria-hidden="false"] {
+    position:relative!important;
+    inset:auto!important;
+    margin-top:0!important;
+    transform:none!important;
+    width:100%!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    overflow:visible!important;
+  }
+  #driverDashboardView > #drvTab_wallet[aria-hidden="false"] {
+    min-height:calc(100dvh - 148px)!important;
+    height:auto!important;
+    padding:9px!important;
+    padding-bottom:18px!important;
+  }
+  #driverDashboardView #drvTab_wallet > .pc-wallet-income-only,
+  #driverDashboardView #drvTab_wallet > #pcDriverIncomeStats {
+    position:relative!important;
+    top:auto!important;
+    transform:none!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+  }
+}
+</style>
+
+
+<style id="pc-driver-wallet-centralized-layout-v1">
+/* Centralize all driver money and subscription controls in the Wallet tab. */
+#driverDashboardView #drvTab_wallet { display:flex; flex-direction:column; gap:10px!important; }
+#driverDashboardView #drvTab_wallet > #driverWalletBlockBanner,
+#driverDashboardView #drvTab_wallet > #driverSubscriptionMini,
+#driverDashboardView #drvTab_wallet > #driverFeeWalletCard,
+#driverDashboardView #drvTab_wallet > #driverSubscriptionCard {
+  position:relative!important; inset:auto!important; transform:none!important;
+  width:100%!important; max-width:100%!important; flex:0 0 auto!important;
+  box-sizing:border-box!important; margin:0!important;
+}
+#driverDashboardView #drvTab_wallet > #driverSubscriptionCard {
+  display:block; border-radius:18px!important;
+}
+#driverDashboardView #drvTab_home #pcDriverHomeConditionalPanels { display:none!important; }
+</style>
+
+<script id="pc-driver-upi-qr-display-recovery">
+(function(){
+  function install(){
+    ["drvAdminQrImg","srvSubQrImg","drvSubQr"].forEach(function(id){
+      var img=document.getElementById(id);
+      if(!img || img.dataset.pcQrRecovery==="1") return;
+      img.dataset.pcQrRecovery="1";
+      img.addEventListener("error",function(){
+        if(img.dataset.pcQrFallback==="1") return;
+        var upi=String(window.appSettings&&window.appSettings.upiId||"").trim();
+        if(!upi) return;
+        img.dataset.pcQrFallback="1";
+        img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent("upi://pay?pa="+upi+"&pn=PublicCab");
+      });
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",install,{once:true});
+  else install();
+  var tries=0;
+  var timer=setInterval(function(){
+    install();tries++;
+    if(tries>=20) clearInterval(timer);
+  },500);
+})();
+</script>
+
+<style id="pc-driver-wallet-contrast-and-qr-layout-fix">
+@media(max-width:600px){
+  #driverDashboardView #drvTab_wallet{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    padding:10px 10px 18px!important;
+    gap:10px!important;
+    overflow:visible!important;
+  }
+  #driverDashboardView #drvTab_wallet > #driverFeeWalletCard{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:14px!important;
+    border-radius:18px!important;
+    background:linear-gradient(145deg,#102b45 0%,#07182b 100%)!important;
+    border:1px solid #4a7895!important;
+    color:#f8fafc!important;
+    box-shadow:0 8px 20px rgba(5,25,45,.18)!important;
+    overflow:visible!important;
+  }
+  #driverDashboardView #drvTab_wallet > #driverFeeWalletCard h4{
+    color:#ffe082!important;
+    line-height:1.35!important;
+  }
+  #driverDashboardView #drvTab_wallet > #driverFeeWalletCard .grid.grid-cols-2 > div{
+    min-width:0!important;
+    min-height:78px!important;
+    box-sizing:border-box!important;
+    padding:12px!important;
+    background:#07182b!important;
+    border:1px solid #35536d!important;
+    border-radius:14px!important;
+  }
+  #driverDashboardView #drvTab_wallet > #driverFeeWalletCard .grid.grid-cols-2 > div span{
+    color:#d6e5f2!important;
+  }
+  #driverDashboardView #drvTab_wallet > #driverFeeWalletCard #drvPlatformDueText,
+  #driverDashboardView #drvTab_wallet > #driverFeeWalletCard #drvExtraDueText{
+    display:block!important;
+    color:#ffffff!important;
+    font-size:19px!important;
+    line-height:1.35!important;
+  }
+  #driverDashboardView #drvTab_wallet > #driverFeeWalletCard #drvExtraDueText{
+    color:#ffd166!important;
+  }
+  #driverDashboardView #drvTab_wallet > #driverFeeWalletCard .bg-yellow-400\/10{
+    background:#26364a!important;
+    border:1px solid #e8c85a!important;
+    color:#ffffff!important;
+    min-height:54px!important;
+    box-sizing:border-box!important;
+  }
+  #driverDashboardView #drvTab_wallet #drvAdminQrImg,
+  #driverDashboardView #drvTab_wallet #drvSubQr{
+    display:block!important;
+    width:104px!important;
+    height:104px!important;
+    min-width:104px!important;
+    object-fit:contain!important;
+    background:#ffffff!important;
+    border:1px solid #d7e0e8!important;
+    border-radius:10px!important;
+    padding:4px!important;
+  }
+  #driverDashboardView #drvTab_wallet #driverFeeWalletCard .bg-white{
+    background:#ffffff!important;
+    color:#172033!important;
+    border:1px solid #d7e0e8!important;
+    border-radius:14px!important;
+  }
+  #driverDashboardView #drvTab_wallet #driverFeeWalletCard input{
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+}
+</style>
+
+
+<script id="pc-single-global-payment-source">
+/*
+ * One authoritative payment configuration for every UPI payment surface.
+ * Admin RTDB settings/upiId and settings/qrCodeUrl remain the sole source.
+ * No payment records, business rules, or Firebase paths are changed here.
+ */
+(function(){
+  function generatedUpiQr(upi){
+    return "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" +
+      encodeURIComponent("upi://pay?pa=" + upi + "&pn=PublicCab");
+  }
+  window.pcApplyGlobalPaymentSettings = function(){
+    try {
+      var settings = appSettings || {};
+      var upi = String(settings.upiId || "").trim();
+      var qr = String(settings.qrCodeUrl || "").trim();
+      var imageIds = ["drvAdminQrImg","drvSubQr","srvSubQrImg"];
+      var textIds = ["drvAdminUpiText","drvSubUpi","srvSubUpiText"];
+
+      if (!qr && upi) qr = generatedUpiQr(upi);
+
+      imageIds.forEach(function(id){
+        var img = document.getElementById(id);
+        if (!img || !qr) return;
+        if (img.getAttribute("src") !== qr) {
+          img.removeAttribute("data-pc-qr-fallback");
+          img.src = qr;
+        }
+        if (img.dataset.pcGlobalQrBound !== "1") {
+          img.dataset.pcGlobalQrBound = "1";
+          img.addEventListener("error", function(){
+            var currentUpi = String((appSettings && appSettings.upiId) || "").trim();
+            if (!currentUpi || img.dataset.pcQrFallback === "1") return;
+            img.dataset.pcQrFallback = "1";
+            img.src = generatedUpiQr(currentUpi);
+          });
+        }
+      });
+
+      textIds.forEach(function(id){
+        var node = document.getElementById(id);
+        if (node) node.textContent = upi || "UPI not configured";
+      });
+    } catch (err) {
+      console.warn("Public Cab global payment display update failed:", err);
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.pcApplyGlobalPaymentSettings, {once:true});
+  } else {
+    window.pcApplyGlobalPaymentSettings();
+  }
+})();
+</script>
+
 </body>
 </html>
 
