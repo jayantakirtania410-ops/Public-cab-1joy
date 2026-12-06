@@ -2724,6 +2724,13 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
           <textarea id="complaintMsg" rows="3" placeholder="আপনার অভিযোগ / সমস্যা / মতামত লিখুন..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none"></textarea>
           <button onclick="submitSupportTicket()" class="w-full yellow-grad text-slate-900 font-bold py-2.5 rounded-xl text-xs">Submit Complaint / Rating</button>
         </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-cyan-200 space-y-2.5" id="customerSystemSuggestionCard">
+          <div class="flex items-center gap-2"><i class="fas fa-lightbulb text-amber-500"></i><h4 class="font-bold text-sm text-slate-900">অ্যাপ সম্পর্কে মতামত জানান</h4></div>
+          <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">এখানে শুধু অ্যাপ/সিস্টেমের উন্নতির প্রস্তাব বা সমস্যা লিখুন। জরুরি বুকিং/পেমেন্ট অভিযোগের জন্য উপরের Complaint Box ব্যবহার করুন।</p>
+          <textarea id="customerSystemSuggestionText" rows="3" maxlength="5000" placeholder="আপনার মতামত / নতুন ফিচারের প্রস্তাব / সিস্টেমের সমস্যা লিখুন..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-3 text-xs outline-none text-slate-800"></textarea>
+          <button type="button" onclick="pcSubmitSystemSuggestion('Customer')" class="w-full bg-cyan-700 text-white font-bold py-2.5 rounded-xl text-xs"><i class="fas fa-paper-plane mr-2"></i>মতামত Submit করুন</button>
+          <p class="text-[10px] text-gray-500">যে কোনো ভাষায় লিখতে পারবেন। Submit করলে Admin ও Live Panel-এ সঙ্গে সঙ্গে পৌঁছে যাবে।</p>
+        </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <h4 class="font-bold text-xs text-slate-800 mb-2">Terms & Conditions</h4>
           <div id="customerTermsText" class="text-[11px] leading-relaxed text-gray-600 whitespace-pre-wrap">Terms & Conditions will be published by Public Cab administration.</div>
@@ -3131,6 +3138,14 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         <a id="drvWhatsappGroupBtn" href="https://chat.whatsapp.com/" target="_blank" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg">
           <i class="fab fa-whatsapp text-lg"></i> <span id="drvWhatsappGroupLabel">Join Vehicle WhatsApp Group</span>
         </a>
+
+        <div class="bg-[#181B22] rounded-2xl p-4 border border-cyan-400/40 space-y-3 mt-3" id="driverSystemSuggestionCard">
+        <div class="flex items-center gap-2"><i class="fas fa-lightbulb text-yellow-300"></i><h4 class="text-xs font-extrabold text-cyan-200 uppercase">System Feedback / মতামত জানান</h4></div>
+        <p class="text-[11px] text-gray-300">সিস্টেমে নতুন ফিচার, পরিবর্তন বা কোনো সমস্যা থাকলে এখানে লিখে Admin-কে জানান। যে কোনো ভাষায় লিখতে পারবেন।</p>
+        <textarea id="driverSystemSuggestionText" rows="3" maxlength="5000" placeholder="আপনার মতামত / নতুন আপডেটের প্রস্তাব / সমস্যা লিখুন..." class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-xs text-white outline-none"></textarea>
+        <button type="button" onclick="pcSubmitSystemSuggestion('Driver')" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl py-2.5 text-xs font-extrabold"><i class="fas fa-paper-plane mr-2"></i>Submit Suggestion</button>
+        <p class="text-[10px] text-amber-200">নোট: জরুরি রাইড বা পেমেন্ট সমস্যার জন্য Support ব্যবহার করুন। মতামত Admin ও Live Panel-এ দেখা যাবে।</p>
+      </div>
       </div>
 
       <!-- Dedicated Driver Subscription Page (opened only from Profile) -->
@@ -9633,7 +9648,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    let summary=document.getElementById('pcDriver12HourSummary');
    if(!summary){
      summary=document.createElement('div');summary.id='pcDriver12HourSummary';
-     summary.innerHTML='<div class="pc-driver-summary-card"><small>Orders • Last 12 Hours</small><strong id="pcDriver12hOrders">0</strong></div><div class="pc-driver-summary-card"><small>Income • Last 12 Hours</small><strong id="pcDriver12hIncome">₹0.00</strong></div>';
+     summary.innerHTML='<div class="pc-driver-summary-card"><small>1 Day (12h) • Trips</small><strong id="pcDriver12hOrders">0</strong><small>Income</small><strong id="pcDriver12hIncome">₹0.00</strong></div><div class="pc-driver-summary-card"><small>7 Days • Bookings</small><strong id="pcDriver7dOrders">0</strong><small>Income</small><strong id="pcDriver7dIncome">₹0.00</strong></div><div class="pc-driver-summary-card"><small>1 Month • Bookings</small><strong id="pcDriver30dOrders">0</strong><small>Income</small><strong id="pcDriver30dIncome">₹0.00</strong></div>';
      // Place ONLY the two 12-hour summary tiles directly below the Online/Offline toggle.
      // Leave every other Home panel and its original position untouched.
      const offlineButton=document.getElementById('btnDriverOffline');
@@ -9659,10 +9674,17 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    put('pcIncomeToday','₹'+sumSince(startToday.getTime()).toFixed(2));
    put('pcIncomeWeek','₹'+sumSince(now-7*86400000).toFixed(2));
    put('pcIncomeMonth','₹'+sumSince(now-30*86400000).toFixed(2));
-   const recentOrders=Object.values(bookingMap).filter(b=>b&&b.driverId===id&&when(b)>=now-12*3600000);
-   const recentCompleted=recentOrders.filter(b=>b.status==='Completed');
-   put('pcDriver12hOrders',String(recentOrders.length));
-   put('pcDriver12hIncome','₹'+recentCompleted.reduce((t,b)=>t+earning(b),0).toFixed(2));
+   const allMine=Object.values(bookingMap).filter(b=>b&&b.driverId===id);
+   [
+     {ms:12*3600000,orders:'pcDriver12hOrders',income:'pcDriver12hIncome'},
+     {ms:7*86400000,orders:'pcDriver7dOrders',income:'pcDriver7dIncome'},
+     {ms:30*86400000,orders:'pcDriver30dOrders',income:'pcDriver30dIncome'}
+   ].forEach(period=>{
+     const periodBookings=allMine.filter(b=>when(b)>=now-period.ms);
+     const completed=periodBookings.filter(b=>b.status==='Completed');
+     put(period.orders,String(periodBookings.length));
+     put(period.income,'₹'+completed.reduce((total,b)=>total+earning(b),0).toFixed(2));
+   });
  }
  function run(){
    compactDriverSections();
@@ -12007,5 +12029,53 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   setTimeout(refreshWalletLedger,1200);
 })();
 </script>\n
+
+<script id="pc-system-suggestions-v1">
+(function(){
+  function pcSuggestionText(v){return String(v||'').replace(/[<>]/g,'').trim();}
+  window.pcSubmitSystemSuggestion=async function(role){
+    const isDriver=role==='Driver';
+    const box=document.getElementById(isDriver?'driverSystemSuggestionText':'customerSystemSuggestionText');
+    const message=pcSuggestionText(box&&box.value);
+    if(!message){alert('অনুগ্রহ করে আপনার মতামত লিখুন।');return;}
+    const driverId=isDriver?(window.currentDriverId||localStorage.getItem('pc_driver_id')||''):'';
+    const customerPhone=isDriver?'':String(localStorage.getItem('pc_cust_phone')||'').replace(/\D/g,'');
+    if(isDriver&&!driverId){alert('মতামত পাঠানোর আগে Driver ID দিয়ে লগইন করুন।');return;}
+    if(!isDriver&&!customerPhone){alert('মতামত পাঠানোর আগে Customer হিসেবে লগইন/ফোন নম্বর দিন।');return;}
+    const now=new Date();
+    const profileRecord=isDriver?((typeof allDrivers!=='undefined'&&allDrivers[driverId])||{}):((typeof allCustomers!=='undefined'&&allCustomers[customerPhone])||{});
+    const profilePhotoUrl=profileRecord.profilePhotoUrl||profileRecord.profilePhoto||profileRecord.photoURL||profileRecord.photoUrl||profileRecord.photo||profileRecord.avatar||'';
+    const record={role:role,userId:isDriver?String(driverId):customerPhone,driverId:isDriver?String(driverId):'',customerPhone:isDriver?'':customerPhone,name:isDriver?(profileRecord.name||document.getElementById('driverName')?.textContent||'Driver'):(profileRecord.name||localStorage.getItem('pc_cust_name')||'Customer'),profilePhotoUrl:profilePhotoUrl,phone:isDriver?(profileRecord.phone||driverId):customerPhone,address:profileRecord.address||profileRecord.fullAddress||'',message:message,language:(navigator.language||'unknown'),status:'Pending',source:'Customer/Driver App',createdAt:now.toISOString(),createdAtMs:now.getTime()};
+    const btn=box?.parentElement?.querySelector('button');if(btn){btn.disabled=true;btn.textContent='Sending...';}
+    try{const ref=db.ref('appSuggestions').push();record.id=ref.key;await ref.set(record);box.value='';alert('আপনার মতামত Admin ও Live Panel-এ পাঠানো হয়েছে। ধন্যবাদ।');}
+    catch(e){console.error('Suggestion submit failed',e);alert('মতামত পাঠানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');}
+    finally{if(btn){btn.disabled=false;btn.innerHTML=isDriver?'<i class="fas fa-paper-plane mr-2"></i>Submit Suggestion':'<i class="fas fa-paper-plane mr-2"></i>মতামত Submit করুন';}}
+  };
+})();
+</script>
+
+<style id="pc-driver-reference-three-period-summary-final">
+#driverDashboardView #drvTab_home #pcDriver12HourSummary{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;width:100%!important;margin:0!important;flex:0 0 auto!important;
+}
+#driverDashboardView #drvTab_home #pcDriver12HourSummary .pc-driver-summary-card{
+  min-width:0!important;padding:8px 6px!important;border-radius:12px!important;
+  text-align:left!important;overflow-wrap:anywhere!important;
+}
+#driverDashboardView #drvTab_home #pcDriver12HourSummary .pc-driver-summary-card small{
+  display:block!important;font-size:9px!important;line-height:1.15!important;
+}
+#driverDashboardView #drvTab_home #pcDriver12HourSummary .pc-driver-summary-card strong{
+  display:block!important;font-size:14px!important;line-height:1.2!important;margin:2px 0 4px!important;
+}
+@media(max-width:360px){
+ #driverDashboardView #drvTab_home #pcDriver12HourSummary{gap:4px!important}
+ #driverDashboardView #drvTab_home #pcDriver12HourSummary .pc-driver-summary-card{padding:7px 4px!important}
+ #driverDashboardView #drvTab_home #pcDriver12HourSummary .pc-driver-summary-card small{font-size:8px!important}
+ #driverDashboardView #drvTab_home #pcDriver12HourSummary .pc-driver-summary-card strong{font-size:12px!important}
+}
+</style>
+
 </body>
 </html>
