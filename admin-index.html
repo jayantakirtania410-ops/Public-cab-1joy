@@ -2395,7 +2395,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <input id="drvPayAmountInput" type="number" placeholder="Paid Amount (₹)" class="bg-gray-100 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs outline-none" />
-              <input id="drvPayUtrInput" type="text" placeholder="UTR / Ref No." class="bg-gray-100 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+<input id="drvPayUtrInput" type="text" inputmode="text" autocomplete="off" required aria-label="UTR / Transaction ID (Required)" placeholder="UTR / Transaction ID (Required)" class="bg-gray-100 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs outline-none" />
             </div>
             <button onclick="submitDriverWalletPayment()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">Submit Payment & Send WhatsApp</button>
           </div>
@@ -2466,7 +2466,6 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
           </div>
           <div class="flex items-center gap-3 bg-white rounded-xl p-2 text-slate-900"><img id="drvSubQr" class="w-20 h-20 object-contain" alt="UPI QR"><div class="text-xs"><b>UPI Payment</b><p id="drvSubUpi" class="font-bold break-all"></p><p id="drvSubSelected" class="mt-1">Selected: 1 Day</p></div></div>
           <input id="drvSubUtr" class="w-full rounded-lg p-2 text-xs" placeholder="Enter UTR / Transaction ID">
-          
           <button onclick="submitDriverSubscription()" class="w-full rounded-xl bg-emerald-500 text-white py-2.5 text-xs font-extrabold">Submit UTR & Open WhatsApp</button>
           <p id="drvSubPendingText" class="text-[11px] text-amber-200"></p>
         </div>
@@ -2853,7 +2852,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
           <div class="flex flex-wrap gap-2"><input id="pcLocFareSearchInput" class="flex-1 min-w-[180px] border rounded-lg p-2 text-sm" placeholder="Enter location name or 6-digit PIN code" onkeydown="if(event.key==='Enter')pcSearchLocationFareRule()"><button type="button" onclick="pcSearchLocationFareRule()" class="bg-indigo-700 text-white rounded-lg px-4 py-2 text-xs font-bold">Search</button></div>
           <div id="pcLocFareSearchResult" class="text-xs text-slate-600" aria-live="polite">Search a saved location to see its active fare rules.</div>
         </div>
-        <div class="rounded-xl border border-cyan-200 bg-cyan-50 p-3 space-y-2"><h4 class="font-bold text-sm">Add Location Rule</h4><div class="grid grid-cols-1 md:grid-cols-3 gap-2"><input id="pcLocFareName" class="border rounded-lg p-2 text-sm" placeholder="Location / Area (e.g. New Town, Kolkata)"/><input id="pcLocFarePins" class="border rounded-lg p-2 text-sm" placeholder="PIN code(s), comma separated"/><input id="pcLocFareKeywords" class="border rounded-lg p-2 text-sm" placeholder="Match keywords, comma separated (optional)"/></div><button onclick="pcAddLocationFareRule()" class="bg-cyan-700 text-white rounded-lg px-4 py-2 text-xs font-bold">+ Add Location Rate Rule</button><p class="text-[11px] text-slate-600">Each new location gets its own editable page/card for every vehicle category. Rates start from the current global vehicle rates; extra/km starts at ₹0.50. PIN code is the strongest match. Avoid assigning one active PIN to two locations.</p></div>
+        <div class="rounded-xl border border-cyan-200 bg-cyan-50 p-3 space-y-2"><h4 class="font-bold text-sm">Add Location Rule</h4><div class="grid grid-cols-1 md:grid-cols-3 gap-2"><input id="pcLocFareName" class="border rounded-lg p-2 text-sm" placeholder="Location / Area (e.g. New Town, Kolkata)"/><input id="pcLocFarePins" class="border rounded-lg p-2 text-sm" placeholder="PIN code(s), comma separated"/><input id="pcLocFareKeywords" class="border rounded-lg p-2 text-sm" placeholder="Match keywords, comma separated (optional)"/></div><button onclick="pcAddLocationFareRule()" class="bg-cyan-700 text-white rounded-lg px-4 py-2 text-xs font-bold">+ Add Location Rate Rule</button><p class="text-[11px] text-slate-600">Each new location gets its own editable page/card for every vehicle category. Rates start from the current global vehicle rates; extra/km starts at ₹0.10. PIN code is the strongest match. Avoid assigning one active PIN to two locations.</p></div>
         <div id="pcLocationFareRulesGrid" class="space-y-3"><p class="text-xs text-slate-500">Location rate rules loading…</p></div>
       </div>
 
@@ -3984,7 +3983,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       const rules=Array.isArray(appSettings.locationFareRules)?appSettings.locationFareRules:Object.values(appSettings.locationFareRules||{});
       if(!rules.length){grid.innerHTML='<div class="border rounded-xl p-3 text-sm text-slate-500">No location rates saved yet. Add your first location above.</div>';return;}
       const cats=Object.keys(vehicleRates||{}).filter(k=>vehicleRates[k]?.name);
-      grid.innerHTML=rules.map((r,idx)=>{const id=String(r.id||("locfare_"+idx)).replace(/[^a-zA-Z0-9_-]/g,"_");const rates=r.categoryRates||{};return `<div class="border rounded-xl p-3 space-y-3 ${r.enabled===false?"opacity-70":""}"><div class="flex flex-wrap justify-between items-center gap-2"><div><b>${safeText(r.name||"Location")}</b><small class="block text-xs text-slate-500">PIN: ${safeText(pcListValue(r.pincodes).join(", ")||"—")} • Keywords: ${safeText(pcListValue(r.keywords).join(", ")||"—")}</small></div><label class="text-xs font-bold flex items-center gap-1"><input id="pcLoc_${id}_enabled" type="checkbox" ${r.enabled===false?"":"checked"}> Active</label><span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-1">SAVED • EDIT MANUALLY</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-2"><label class="text-xs">Location name<input id="pcLoc_${id}_name" value="${safeText(r.name||"")}" class="w-full border rounded p-2 mt-1"></label><label class="text-xs">PIN code(s)<input id="pcLoc_${id}_pins" value="${safeText((r.pincodes||[]).join(","))}" class="w-full border rounded p-2 mt-1"></label><label class="text-xs md:col-span-2">Match keywords<input id="pcLoc_${id}_keywords" value="${safeText((r.keywords||[]).join(","))}" class="w-full border rounded p-2 mt-1"></label></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${cats.map(k=>{const v=rates[k]||vehicleRates[k]||{},prefix=`pcLoc_${id}_${k}`;return `<div class="bg-slate-50 border rounded-lg p-2 space-y-1"><b class="text-xs">${safeText(vehicleRates[k].name||k)}</b><label class="text-[10px] block">Base fare — first 3 km (₹)<input id="${prefix}_base" type="number" min="0" step="0.5" value="${Number(v.base3km??vehicleRates[k].base3km??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Rate after 3 km — per km (₹)<input id="${prefix}_km" type="number" min="0" step="0.5" value="${Number(v.perKm??vehicleRates[k].perKm??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Platform fee (₹)<input id="${prefix}_fee" type="number" min="0" step="0.5" value="${Number(v.platformFee??vehicleRates[k].platformFee??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Fixed extra charge (₹)<input id="${prefix}_fixed" type="number" min="0" step="0.5" value="${Number(v.extraCharge??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Extra charge — per km (₹)<input id="${prefix}_extraKm" type="number" min="0" step="0.01" value="${Number(v.hiddenExtraPerKm??v.extraPerKm??0.5)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] flex gap-1 items-center"><input id="${prefix}_extraOn" type="checkbox" ${v.extraChargeEnabled===false?"":"checked"}> Extra charges ON</label></div>`}).join("")}</div><button onclick="pcSaveLocationFareRules()" class="bg-blue-700 text-white rounded-lg px-4 py-2 text-xs font-bold">Save This / All Location Rates</button></div>`}).join("");
+      grid.innerHTML=rules.map((r,idx)=>{const id=String(r.id||("locfare_"+idx)).replace(/[^a-zA-Z0-9_-]/g,"_");const rates=r.categoryRates||{};return `<div class="border rounded-xl p-3 space-y-3 ${r.enabled===false?"opacity-70":""}"><div class="flex flex-wrap justify-between items-center gap-2"><div><b>${safeText(r.name||"Location")}</b><small class="block text-xs text-slate-500">PIN: ${safeText(pcListValue(r.pincodes).join(", ")||"—")} • Keywords: ${safeText(pcListValue(r.keywords).join(", ")||"—")}</small></div><label class="text-xs font-bold flex items-center gap-1"><input id="pcLoc_${id}_enabled" type="checkbox" ${r.enabled===false?"":"checked"}> Active</label><span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-1">SAVED • EDIT MANUALLY</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-2"><label class="text-xs">Location name<input id="pcLoc_${id}_name" value="${safeText(r.name||"")}" class="w-full border rounded p-2 mt-1"></label><label class="text-xs">PIN code(s)<input id="pcLoc_${id}_pins" value="${safeText((r.pincodes||[]).join(","))}" class="w-full border rounded p-2 mt-1"></label><label class="text-xs md:col-span-2">Match keywords<input id="pcLoc_${id}_keywords" value="${safeText((r.keywords||[]).join(","))}" class="w-full border rounded p-2 mt-1"></label></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${cats.map(k=>{const v=rates[k]||vehicleRates[k]||{},prefix=`pcLoc_${id}_${k}`;return `<div class="bg-slate-50 border rounded-lg p-2 space-y-1"><b class="text-xs">${safeText(vehicleRates[k].name||k)}</b><label class="text-[10px] block">Base fare — first 3 km (₹)<input id="${prefix}_base" type="number" min="0" step="0.5" value="${Number(v.base3km??vehicleRates[k].base3km??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Rate after 3 km — per km (₹)<input id="${prefix}_km" type="number" min="0" step="0.5" value="${Number(v.perKm??vehicleRates[k].perKm??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Platform fee (₹)<input id="${prefix}_fee" type="number" min="0" step="0.5" value="${Number(v.platformFee??vehicleRates[k].platformFee??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Fixed extra charge (₹)<input id="${prefix}_fixed" type="number" min="0" step="0.5" value="${Number(v.extraCharge??0)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] block">Extra charge — per km (₹)<input id="${prefix}_extraKm" type="number" min="0" step="0.01" value="${Number(v.hiddenExtraPerKm??v.extraPerKm??0.1)}" class="w-full border rounded p-1.5"></label><label class="text-[10px] flex gap-1 items-center"><input id="${prefix}_extraOn" type="checkbox" ${v.extraChargeEnabled===false?"":"checked"}> Extra charges ON</label></div>`}).join("")}</div><button onclick="pcSaveLocationFareRules()" class="bg-blue-700 text-white rounded-lg px-4 py-2 text-xs font-bold">Save This / All Location Rates</button></div>`}).join("");
     }
     function pcParseList(v){return String(v||"").split(/[;,]+/).map(x=>x.trim()).filter(Boolean);}
     function pcCollectLocationFareRules(){const old=Array.isArray(appSettings.locationFareRules)?appSettings.locationFareRules:Object.values(appSettings.locationFareRules||{});const cats=Object.keys(vehicleRates||{}).filter(k=>vehicleRates[k]?.name);return old.map((r,idx)=>{const id=String(r.id||("locfare_"+idx)).replace(/[^a-zA-Z0-9_-]/g,"_");const rates={};cats.forEach(k=>{const prefix=`pcLoc_${id}_${k}`;if(!document.getElementById(prefix+"_base"))return;rates[k]={base3km:Math.max(0,Number(document.getElementById(prefix+"_base").value)||0),perKm:Math.max(0,Number(document.getElementById(prefix+"_km").value)||0),platformFee:Math.max(0,Number(document.getElementById(prefix+"_fee").value)||0),extraCharge:Math.max(0,Number(document.getElementById(prefix+"_fixed").value)||0),hiddenExtraPerKm:Math.max(0,Number(document.getElementById(prefix+"_extraKm").value)||0),extraChargeEnabled:document.getElementById(prefix+"_extraOn").checked};});return {...r,name:document.getElementById(`pcLoc_${id}_name`)?.value.trim()||r.name,pincodes:pcParseList(document.getElementById(`pcLoc_${id}_pins`)?.value),keywords:pcParseList(document.getElementById(`pcLoc_${id}_keywords`)?.value),enabled:document.getElementById(`pcLoc_${id}_enabled`)?.checked!==false,categoryRates:{...(r.categoryRates||{}),...rates}};});}
@@ -4007,7 +4006,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       const cleanPins=[...new Set(pins.map(p=>p.replace(/\D/g,"")))];
       const id="LFR_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
       const categoryRates={};
-      Object.keys(vehicleRates||{}).forEach(k=>{const v=vehicleRates[k]||{};categoryRates[k]={base3km:Number(v.base3km||0),perKm:Number(v.perKm||0),platformFee:Number(v.platformFee||0),extraCharge:0,hiddenExtraPerKm:0.5,extraChargeEnabled:true};});
+      Object.keys(vehicleRates||{}).forEach(k=>{const v=vehicleRates[k]||{};categoryRates[k]={base3km:Number(v.base3km||0),perKm:Number(v.perKm||0),platformFee:Number(v.platformFee||0),extraCharge:0,hiddenExtraPerKm:0.1,extraChargeEnabled:true};});
       const rule={id,name:name||cleanPins.join(", "),pincodes:cleanPins,keywords:[...new Set([...(name?[name]:[]),...keywords])],enabled:true,manualLock:true,createdAt:Date.now(),updatedAt:Date.now(),categoryRates};
       try{
         const ref=db.ref("settings/locationFareRules");
@@ -4050,7 +4049,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
             <label class="block text-[10px]">Rate after 3 km — per km (₹)<input id="${prefix}_km" type="number" min="0" step="0.5" value="${Number(v.perKm??vehicleRates[k].perKm??0)}" class="w-full min-w-0 border rounded p-2 mt-1 text-sm"></label>
             <label class="block text-[10px]">Platform fee (₹)<input id="${prefix}_fee" type="number" min="0" step="0.5" value="${Number(v.platformFee??vehicleRates[k].platformFee??0)}" class="w-full min-w-0 border rounded p-2 mt-1 text-sm"></label>
             <label class="block text-[10px]">Fixed extra charge (₹)<input id="${prefix}_fixed" type="number" min="0" step="0.5" value="${Number(v.extraCharge??0)}" class="w-full min-w-0 border rounded p-2 mt-1 text-sm"></label>
-            <label class="block text-[10px]">Extra charge per km (₹)<input id="${prefix}_extraKm" type="number" min="0" step="0.01" value="${Number(v.hiddenExtraPerKm??v.extraPerKm??0.5)}" class="w-full min-w-0 border rounded p-2 mt-1 text-sm"></label>
+            <label class="block text-[10px]">Extra charge per km (₹)<input id="${prefix}_extraKm" type="number" min="0" step="0.01" value="${Number(v.hiddenExtraPerKm??v.extraPerKm??0.1)}" class="w-full min-w-0 border rounded p-2 mt-1 text-sm"></label>
             <label class="flex items-center gap-2 text-[10px] mt-1"><input id="${prefix}_extraOn" type="checkbox" ${v.extraChargeEnabled===false?"":"checked"}> Extra charges ON</label></div>`;
         }).join("");
         return `<div class="rounded-xl border border-emerald-300 bg-white p-3 mb-3 space-y-3" data-search-rule="${id}">
@@ -6610,7 +6609,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
       await db.ref(`payments/${payId}`).update({status:"Approved",approvedAt:new Date(now).toISOString()});
       if(p.type==="Driver Subscription"){await db.ref(`drivers/${p.userId}`).update({subscriptionActive:true,subscriptionStartedAt:now,subscriptionExpiresAt:expiry,subscriptionPlanDays:days,isOnline:false,subscriptionUpdatedAt:now});}
       else if(String(p.userId).startsWith("SRV_")){await db.ref(`serviceProviders/${p.userId}`).update({isSubscribed:true,subscriptionActive:true,subscriptionStartedAt:now,subscriptionExpiresAt:expiry,subscriptionPlanDays:days,subscriptionUpdatedAt:now});}
-      else if(String(p.userId).startsWith("DRV_")){await db.ref(`drivers/${p.userId}`).update({platformFeeDue:0,extraChargeDue:0});}
+      else if(String(p.type||"").toLowerCase().includes("wallet") || String(p.userId).startsWith("DRV_")){await db.ref(`drivers/${p.userId}`).update({platformFeeDue:0,extraChargeDue:0});}
       showToast("Payment approved. Subscription expiry has been recorded.");
     }
 
@@ -7922,7 +7921,7 @@ function renderAdmin(){
  const working=new Set(Object.values(bookings).filter(b=>["Pending","Accepted","In Progress"].includes(b.status)).map(b=>String(b.customerPhone||b.phone||b.customerId||b.id))).size;
  [["visitors",visitors],["customers",Object.keys(window.allCustomers||{}).length],["working",working],["active",active]].forEach(([k,v])=>{if(el("pcxMetric_"+k))el("pcxMetric_"+k).textContent=v;});
  if(el("pcxStaffAreaRows"))el("pcxStaffAreaRows").innerHTML=`<table class="w-full"><thead><tr><th>Staff</th><th>Role</th><th>Commission %</th><th>Radius KM</th><th>Center Lat</th><th>Center Lng</th><th>Save</th></tr></thead><tbody>${Object.values(partners).map(p=>`<tr class="border-t"><td>${esc(p.name)}<br>${esc(p.id)}</td><td>${esc(p.role)}</td><td><input id="pcx_comm_${esc(p.id)}" type="number" step="0.0001" value="${Number(p.commissionPct??(p.role==="worker"?(settings.workerComm??2):(settings.staffComm??2)))}" class="border p-1 w-20"></td><td><input id="pcx_rad_${esc(p.id)}" type="number" step="0.1" value="${Number(p.radius_km??settings.staffRadiusDefault??100)}" class="border p-1 w-20"></td><td><input id="pcx_lat_${esc(p.id)}" type="number" step="any" value="${esc(p.center_lat??"")}" class="border p-1 w-24"></td><td><input id="pcx_lng_${esc(p.id)}" type="number" step="any" value="${esc(p.center_lng??"")}" class="border p-1 w-24"></td><td><button onclick="pcxSaveStaffArea('${esc(p.id)}')" class="bg-blue-700 text-white p-1 rounded">Save</button></td></tr>`).join("")}</tbody></table>`;
- if(el("pcxPaymentRows"))el("pcxPaymentRows").innerHTML=`<table class="w-full"><thead><tr><th>User</th><th>Type</th><th>UTR</th><th>Status</th><th>Action</th></tr></thead><tbody>${Object.values(payments).map(p=>`<tr class="border-t"><td>${esc(p.userName)}<br>${esc(p.userId)}</td><td>${esc(p.type)}</td><td>${esc(p.utr||"—")}</td><td>${esc(p.status)}</td><td>${p.status==="Pending"?`<button onclick="pcxRejectPayment('${esc(p.id)}')" class="bg-red-600 text-white p-1 rounded">Reject / Release</button>`:"—"}</td></tr>`).join("")}</tbody></table>`;
+ if(el("pcxPaymentRows"))el("pcxPaymentRows").innerHTML=`<table class="w-full"><thead><tr><th>User</th><th>Type</th><th>Amount</th><th>UTR</th><th>Screenshot</th><th>Status</th><th>Action</th></tr></thead><tbody>${Object.values(payments).map(p=>`<tr class="border-t"><td>${esc(p.userName)}<br>${esc(p.userId)}<br>${esc(p.userPhone||"")}</td><td>${esc(p.type)}</td><td>₹${money(p.amount||0)}</td><td>${esc(p.utr||"—")}</td><td>${p.screenshotUrl?`<a href="${esc(p.screenshotUrl)}" target="_blank" rel="noopener" class="text-blue-700 underline">View</a>`:esc(p.screenshotName||p.proofMethod||"Not attached")}</td><td>${esc(p.status)}</td><td>${p.status==="Pending"?`<button onclick="approvePaymentSubmission('${esc(p.id)}')" class="bg-emerald-600 text-white p-1 rounded">${String(p.type||'').toLowerCase().includes('wallet')?'UTR Match & Activate':'Approve'}</button> <button onclick="pcxRejectPayment('${esc(p.id)}')" class="bg-red-600 text-white p-1 rounded">Reject</button>`:"—"}</td></tr>`).join("")}</tbody></table>`;
  const ledger=window.pcxProfitLedger||{};
  if(el("pcxAuditRows"))el("pcxAuditRows").innerHTML=`<table class="w-full"><thead><tr><th>Staff</th><th>Ref</th><th>Area net profit</th><th>%</th><th>Wallet credit</th><th>Date</th></tr></thead><tbody>${Object.values(ledger).map(x=>`<tr class="border-t"><td>${esc(x.staffId)}</td><td>${esc(x.ref)}</td><td>₹${money(x.netProfit)}</td><td>${x.rate}%</td><td>₹${money(x.commission)}</td><td>${esc(x.createdAt)}</td></tr>`).join("")}</tbody></table>`;
  if(el("pcxWithdrawRows"))el("pcxWithdrawRows").innerHTML=`<table class="w-full"><thead><tr><th>Staff</th><th>Amount</th><th>Bank</th><th>Status</th><th>Action</th></tr></thead><tbody>${Object.values(window.pcxWithdrawals||{}).map(w=>`<tr class="border-t"><td>${esc(w.staffName)}<br>${esc(w.staffId)}</td><td>₹${money(w.amount)}</td><td>${esc(w.bankDetails||"Not set")}</td><td>${esc(w.status)}</td><td>${w.status==="Pending"?`<button onclick="pcxCompleteWithdrawal('${esc(w.id)}')" class="bg-emerald-700 text-white p-1 rounded">Approve / Complete</button>`:"—"}</td></tr>`).join("")}</tbody></table>`;
@@ -7935,19 +7934,33 @@ window.pcxSaveWithdrawDay=async()=>{const d=Math.max(1,Math.min(31,Math.floor(Nu
 window.pcxSaveDriverAction=async()=>{const id=$("pcxDriverId").value.trim(),bonus=Math.max(0,Number($("pcxIncentive").value)||0),reason=$("pcxReason").value.trim();if(!id||!window.allDrivers?.[id])return notify("Valid Driver ID required.");const key="DA_"+Date.now();const updates={};updates["driverActions/"+key]={id:key,driverId:id,bonus,reason,createdAt:nowISO(),createdBy:"admin"};if(bonus)updates["drivers/"+id+"/incentiveBalance"]=(Number(window.allDrivers[id].incentiveBalance)||0)+bonus;await root().ref().update(updates);notify("Driver action saved.");};
 window.pcxPostProfit=async()=>{const staffId=$("pcxLedgerStaff").value.trim(),ref=$("pcxLedgerRef").value.trim(),net=money($("pcxLedgerProfit").value),note=$("pcxLedgerNote").value.trim(),lat=Number($("pcxLedgerLat").value),lng=Number($("pcxLedgerLng").value),p=window.allPartners?.[staffId];if(!p||!ref||!(net>=0)||!Number.isFinite(lat)||!Number.isFinite(lng))return notify("Enter valid staff, reference, net profit and service coordinates.");const areaMatch=window.pcxFindStaffForLocation(lat,lng).find(x=>x.staffId===staffId);if(!areaMatch)return notify("This service location is outside the selected staff member’s configured radius.");const rate=Number(p.commissionPct??(p.role==="worker"?(window.appSettings.workerComm??2):(window.appSettings.staffComm??2))),commission=money(net*rate/100),id="AREA_PROFIT_"+Date.now();const ledger={id,staffId,ref,netProfit:net,rate,commission,note,latitude:lat,longitude:lng,distanceKm:areaMatch.distanceKm,radiusKm:areaMatch.radiusKm,createdAt:nowISO(),role:p.role};await txn("partners/"+staffId+"/walletBalance",v=>money(Number(v||0)+commission));await get("areaProfitLedger/"+id).set(ledger);await get("partners/"+staffId+"/incomeHistory/"+id).set(ledger);notify("Area net profit posted; commission credited to staff wallet.");};
 window.pcxCompleteWithdrawal=async id=>{const w=window.pcxWithdrawals?.[id];if(!w||w.status!=="Pending")return notify("Withdrawal is not pending.");const staffId=w.staffId;try{const claimed=await txn("staffWithdrawals/"+id+"/status",v=>v==="Pending"?"Processing":undefined);if(claimed!=="Processing")return notify("Withdrawal is already being processed.");await txn("partners/"+staffId+"/walletBalance",v=>{const bal=money(v||0);if(money(w.amount)>bal)throw Error("Insufficient wallet balance.");return money(bal-money(w.amount));});await get("staffWithdrawals/"+id).update({status:"Completed",completedAt:nowISO(),completedBy:"admin"});await get("partners/"+staffId+"/withdrawalMonths/"+w.month).set(id);notify("Withdrawal completed and wallet debited.");}catch(e){await get("staffWithdrawals/"+id+"/status").set("Pending").catch(()=>{});notify(e.message||"Withdrawal failed.");}};
-window.pcxRejectPayment=async id=>{const p=window.allPayments?.[id];if(!p||p.status!=="Pending")return;await get("payments/"+id).update({status:"Rejected",rejectedAt:nowISO(),rejectedBy:"admin"});if(p.utr){const k=String(p.utr).replace(/[.#$[\]/]/g,"_");await get("paymentUtrIndex/"+k).remove();}const lk=String(p.userId||"").replace(/[.#$[\]/]/g,"_");await get("paymentRequestLocks/"+lk).remove();notify("Payment request rejected; UTR can be reused.");};
+window.pcxRejectPayment=async id=>{const p=window.allPayments?.[id];if(!p||p.status!=="Pending")return;await get("payments/"+id).update({status:"Rejected",rejectedAt:nowISO(),rejectedBy:"admin"});if(p.utr){const k=String(p.utr).trim().toUpperCase().replace(/\s+/g,"").replace(/[.#$[\]/]/g,"_");await get("paymentUtrIndex/"+k).update({status:"Rejected",permanentlyReserved:true,rejectedAt:nowISO()});}const lk=String(p.userId||"").replace(/[.#$[\]/]/g,"_");await get("paymentRequestLocks/"+lk).remove();notify("Payment rejected. This UTR remains reserved and cannot be reused.");};
 async function submitLockedPayment(data){
- const uid=String(data.userId||"").replace(/[.#$[\]/]/g,"_"),utr=String(data.utr||"").trim(),utrKey=utr.replace(/[.#$[\]/]/g,"_");
- if(!uid||!utrKey)throw Error("User and UTR are required.");
- const legacyDuplicate=Object.values(window.allPayments||{}).find(p=>String(p.userId||"").replace(/[.#$[\]/]/g,"_")===uid&&String(p.utr||"").trim()===utr&&["Pending","Approved"].includes(String(p.status||"")));
- if(legacyDuplicate)throw Error("A payment request is already pending/approved for this user or UTR. Please wait.");
- const lock=await txn("paymentRequestLocks/"+uid,old=>{if(old&&old.status==="Pending")return;return {status:"Pending",requestId:data.id,createdAt:nowISO()};});
- if(!lock||lock.requestId!==data.id)throw Error("A payment request is already pending. Please wait until it is approved, rejected or cancelled.");
+ const uid=String(data.userId||"").replace(/[.#$[\]/]/g,"_");
+ const utr=String(data.utr||"").trim().toUpperCase().replace(/\s+/g,"");
+ const utrKey=utr.replace(/[.#$[\]/]/g,"_");
+ if(!uid||!utr||!utrKey)throw Error("User ID এবং UTR Number দুটোই দিতে হবে।");
+ if(!data.amount||Number(data.amount)<=0)throw Error("সঠিক payment amount দিন।");
+ const legacyDuplicate=Object.values(window.allPayments||{}).find(p=>
+   String(p.utr||"").trim().toUpperCase().replace(/\s+/g,"")===utr
+ );
+ if(legacyDuplicate)throw Error("এই UTR Number আগে ব্যবহার করা হয়েছে। অন্য UTR Number দিন।");
+ const lock=await txn("paymentRequestLocks/"+uid,old=>{
+   if(old&&old.status==="Pending")return;
+   return {status:"Pending",requestId:data.id,createdAt:nowISO()};
+ });
+ if(!lock||lock.requestId!==data.id)throw Error("আপনার একটি payment request ইতিমধ্যে Pending আছে। Admin সিদ্ধান্ত না দেওয়া পর্যন্ত অপেক্ষা করুন।");
  try{
-  const idx=await txn("paymentUtrIndex/"+utrKey,old=>{if(old&&["Pending","Approved"].includes(old.status))return;return {paymentId:data.id,status:"Pending",utr,createdAt:nowISO()};});
-  if(!idx||idx.paymentId!==data.id)throw Error("This UTR is already in use by an active or approved request.");
-  await get("payments/"+data.id).set({...data,status:"Pending",createdAt:nowISO(),lockUid:uid});
- }catch(e){await get("paymentRequestLocks/"+uid).remove();throw e;}
+   const idx=await txn("paymentUtrIndex/"+utrKey,old=>{
+     if(old)return;
+     return {paymentId:data.id,status:"Pending",utr,createdAt:nowISO(),permanentlyReserved:true};
+   });
+   if(!idx||idx.paymentId!==data.id)throw Error("এই UTR Number ইতিমধ্যে ব্যবহার করা হয়েছে বা আগে Submit করা হয়েছে। একই UTR দ্বিতীয়বার গ্রহণ করা যাবে না।");
+   await get("payments/"+data.id).set({...data,utr,status:"Pending",createdAt:nowISO(),lockUid:uid});
+ }catch(e){
+   await get("paymentRequestLocks/"+uid).remove();
+   throw e;
+ }
 }
 function installPaymentOverrides(){
  window.pcxSubmitLockedPayment=submitLockedPayment;
@@ -8429,6 +8442,930 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #driverDashboardView #drvTab_home #btnDriverOnline span,
 #driverDashboardView #drvTab_home #btnDriverOffline span{background:#fff!important;}
 </style>
+
+<script id="pc-realtime-control-fix-v1">
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const safe=(v)=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function notify(msg){if(typeof window.showToast==='function')window.showToast(msg);else console.info('[PublicCab]',msg);}
+  // Do not overwrite a field while the administrator is actively editing it.
+  document.addEventListener('focusin',e=>{if(e.target&&e.target.matches('input,textarea,select'))e.target.dataset.pcEditing='1';},true);
+  document.addEventListener('focusout',e=>{if(e.target&&e.target.dataset)e.target.dataset.pcEditing='';},true);
+  const nativeSet=HTMLInputElement.prototype.value;
+  // Keep this marker available to panel renderers without changing their input values.
+  window.pcIsAdminFieldBeingEdited=el=>!!(el&&el.dataset&&el.dataset.pcEditing==='1');
+
+  // Emergency actions: 112 direct call; WhatsApp opens a prefilled help message
+  // with the sender's current GPS coordinates. User chooses recipient and sends.
+  function activeRole(){
+    const driver=!!(window.currentDriverId&&window.allDrivers&&window.allDrivers[window.currentDriverId]);
+    const customer=!!(window.activeCustomerBookingId&&window.allBookings&&window.allBookings[window.activeCustomerBookingId]);
+    return driver?{role:'Driver',record:window.allDrivers[window.currentDriverId],driver:true}:customer?{role:'Customer',record:window.allBookings[window.activeCustomerBookingId],driver:false}:null;
+  }
+  function gpsMessage(done){
+    const ctx=activeRole(); if(!ctx){done('Emergency help needed.');return;}
+    const b=ctx.record||{}; const name=ctx.driver?(b.name||b.fullName||'Driver'):(b.customerName||b.name||'Customer');
+    const phone=ctx.driver?(b.phone||b.mobile||''):(b.customerPhone||b.phone||'');
+    const base=`HELP NEEDED\nName: ${name}\nRole: ${ctx.role}\nPhone: ${phone}`;
+    if(!navigator.geolocation){done(base+'\nLive location unavailable on this device.');return;}
+    navigator.geolocation.getCurrentPosition(p=>done(base+`\nCurrent location: https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`),()=>done(base+'\nCould not access current GPS location.'),{enableHighAccuracy:true,timeout:7000,maximumAge:5000});
+  }
+  function emergencyBar(ctx){
+    let el=$('pcEmergencyQuickActions'); if(!el){el=document.createElement('div');el.id='pcEmergencyQuickActions';el.style.cssText='position:relative;z-index:30;display:flex;gap:8px;align-items:center;justify-content:center;padding:7px;margin:8px 0;border:1px solid #ef4444;border-radius:12px;background:#fff7ed';}
+    el.innerHTML=`<a href="tel:112" aria-label="Call emergency number 112" style="flex:1;text-align:center;background:#b91c1c;color:white;font-weight:800;padding:9px 6px;border-radius:9px;text-decoration:none;font-size:13px">☎ SOS 112</a><button type="button" id="pcEmergencyWhatsapp" style="flex:1;background:#15803d;color:white;font-weight:800;padding:9px 6px;border:0;border-radius:9px;font-size:13px">WhatsApp Help + Location</button>`;
+    $('pcEmergencyWhatsapp').onclick=()=>gpsMessage(msg=>{const url='https://wa.me/?text='+encodeURIComponent(msg);window.open(url,'_blank','noopener');});
+    return el;
+  }
+  function injectEmergency(){
+    let ctx=activeRole(); const existing=$('pcEmergencyQuickActions');
+    if(!ctx&&!window.currentDriverId&&lastCustomerRide&&Date.now()-lastCustomerRide<300000&&lastCustomerRecord)ctx={role:'Customer',record:lastCustomerRecord,driver:false};
+    if(ctx&&ctx.driver){const target=$('driverProfileView')||$('driverHomeView')||$('driverProfileSection')||document.querySelector('#driverProfileView,#driverHomeView');if(target){const bar=emergencyBar(ctx);if(bar.parentNode!==target)target.prepend(bar);}return;}
+    if(ctx&&!ctx.driver){const live=$('liveRideContent');if(live){const bar=emergencyBar(ctx);if(bar.parentNode!==live)live.prepend(bar);return;}}
+    if(existing)existing.remove();
+  }
+  // Driver SOS stays available throughout login. Customer SOS appears only for
+  // a live ride and remains for five minutes after completion/cancellation.
+  let lastCustomerRide=0,lastCustomerRecord=null;
+  function tick(){
+    const ctx=activeRole();
+    if(ctx&&!ctx.driver){const st=String(ctx.record.status||'').toLowerCase();if(!['completed','cancelled'].includes(st)){lastCustomerRide=Date.now();lastCustomerRecord=ctx.record;try{sessionStorage.setItem('pc_last_customer_ride',String(lastCustomerRide));sessionStorage.setItem('pc_last_customer_record',JSON.stringify(lastCustomerRecord));}catch(e){}}}
+    if(!ctx&&!window.currentDriverId){try{lastCustomerRide=Number(sessionStorage.getItem('pc_last_customer_ride')||0);lastCustomerRecord=JSON.parse(sessionStorage.getItem('pc_last_customer_record')||'null');}catch(e){}}
+    injectEmergency();
+  }
+  setInterval(tick,1000); document.addEventListener('visibilitychange',tick);
+
+  // Refresh visible driver subscription controls immediately when settings change.
+  function applySubscriptionVisibility(){
+    try{
+      const d=window.currentDriverId&&window.allDrivers&&window.allDrivers[window.currentDriverId];
+      const settings=window.appSettings||{};
+      if(d){const key=typeof window.pcDriverCategoryKey==='function'?window.pcDriverCategoryKey(d.category):d.category;const fleet=(settings.vehicleControls||{})[key]||(settings.vehicleControls||{})[d.category]||{};
+        const enabled=settings.requireDriverSub!==false&&settings.showDriverSubscriptionPanel!==false&&fleet.subscriptionEnabled!==false;
+        ['driverSubscriptionCard','driverSubscriptionMini'].forEach(id=>{const el=$(id);if(el)el.classList.toggle('hidden',!enabled);});
+      }
+      if(typeof window.renderDriverDashboard==='function'&&d)window.renderDriverDashboard();
+      if(typeof window.renderServiceProvidersList==='function')window.renderServiceProvidersList();
+    }catch(e){console.warn('Subscription visibility refresh:',e);}
+  }
+  // Wrap the existing category save so ON/OFF is committed atomically with prices.
+  window.saveServiceCategorySubscriptions=async function(){
+    try{
+      if(!window.db||!window.appSettings)throw new Error('Database is not ready.');
+      const cats=window.__pcServiceSubCategoryKeys||[];
+      const controls={...(window.appSettings.serviceCategoryControls||{})};
+      for(let i=0;i<cats.length;i++){
+        const cat=cats[i],key='srvPlan'+i;
+        const read=id=>{const el=$(id);return el?Math.max(0,Number(el.value)||0):0;};
+        controls[cat]={...(controls[cat]||{}),enabled:!!($(key+'_on')&&$(key+'_on').checked),plans:{1:read(key+'_1'),7:read(key+'_7'),30:read(key+'_30')}};
+      }
+      await window.db.ref('settings/serviceCategoryControls').set(controls);
+      window.appSettings.serviceCategoryControls=controls;
+      if(typeof window.renderServiceProvidersList==='function')window.renderServiceProvidersList();
+      notify('Service-provider subscription ON/OFF and prices saved.');
+    }catch(e){notify('Save failed: '+(e.message||e));}
+  };
+  // Ensure the driver master OFF setting removes both subscription cards instantly.
+  const priorSave=window.saveWalletAndSubSettings;
+  if(typeof priorSave==='function'){
+    window.saveWalletAndSubSettings=async function(){await priorSave.apply(this,arguments);setTimeout(applySubscriptionVisibility,0);};
+  }
+  // Live Firebase listener supplements the existing settings listener; no polling delay.
+  function attachSettingsListener(){
+    if(window.db&&window.db.ref&&!window.__pcEmergencySettingsListener){
+      window.__pcEmergencySettingsListener=true;
+      window.db.ref('settings').on('value',snap=>{const v=snap.val();if(v&&window.appSettings){Object.assign(window.appSettings,v);applySubscriptionVisibility();}});
+    }
+  }
+  let tries=0;const ready=setInterval(()=>{tries++;attachSettingsListener();if(window.__pcEmergencySettingsListener||tries>40)clearInterval(ready);},250);
+})();
+</script>
+
+<script id="pcxCentralSettingsAndFeeFix">
+(function(){
+  if (window.__pcxCentralSettingsPatchLoaded) return;
+  window.__pcxCentralSettingsPatchLoaded = true;
+
+  function el(id){ return document.getElementById(id); }
+  function toast(msg){ if(typeof window.showToast === "function") window.showToast(msg); else console.info(msg); }
+  function num(v, fallback){ var n=Number(v); return Number.isFinite(n) ? n : fallback; }
+
+  // Use the same global platform fee in both customer fare calculation and driver wallet ledger.
+  if (typeof appSettings !== "undefined" && appSettings.platformFeeAmount == null) appSettings.platformFeeAmount = 1;
+  if (typeof window.calculateDistanceAndFare === "function" && !window.calculateDistanceAndFare.__pcxWrapped) {
+    var originalFare = window.calculateDistanceAndFare;
+    var wrappedFare = function(){
+      var result = originalFare.apply(this, arguments) || {};
+      if (!result || !Number.isFinite(Number(result.total)) || Number(result.total) <= 0) return result;
+      var walletOn = appSettings.showDriverFeeWallet !== false;
+      var enabled = appSettings.platformFeesEnabled !== false;
+      var configuredFee = Math.max(0, num(appSettings.platformFeeAmount, 1));
+      var newFee = walletOn && enabled ? configuredFee : 0;
+      var oldFee = Math.max(0, num(result.pFee, 0));
+      var delta = newFee - oldFee;
+      var preTax = Math.max(0, num(result.preTaxTotal, result.total) + delta);
+      var gstEnabled = appSettings.gstEnabled === true;
+      var gstType = appSettings.gstType === "fixed" ? "fixed" : "percent";
+      var gstValue = gstEnabled ? Math.max(0, num(appSettings.gstValue, 0)) : 0;
+      var gstAmount = gstEnabled ? (gstType === "fixed" ? gstValue : preTax * gstValue / 100) : 0;
+      gstAmount = Math.round(gstAmount * 100) / 100;
+      var gstPayer = appSettings.gstPayer === "driver" ? "driver" : "customer";
+      var total = Math.round((preTax + (gstPayer === "customer" ? gstAmount : 0)) * 100) / 100;
+      result.pFee = newFee;
+      result.preTaxTotal = Math.round(preTax * 100) / 100;
+      result.gstEnabled = gstEnabled;
+      result.gstType = gstType;
+      result.gstValue = gstValue;
+      result.gstAmount = gstAmount;
+      result.gstPayer = gstPayer;
+      result.total = total;
+      var feeEl = el("calcFeeBreakdown");
+      var totalEl = el("calcTotalFareText");
+      if (feeEl) feeEl.textContent = "₹" + newFee.toFixed(2).replace(/\.00$/,"");
+      if (totalEl) totalEl.textContent = "₹" + Math.max(0,total-newFee).toFixed(2).replace(/\.00$/,"");
+      return result;
+    };
+    wrappedFare.__pcxWrapped = true;
+    window.calculateDistanceAndFare = wrappedFare;
+  }
+
+  // Keep wallet/subscription visibility authoritative even if older CSS rules force display.
+  window.pcApplyGlobalPaymentSettings = function(){
+    if (typeof appSettings === "undefined") return;
+    var subscriptionOn = appSettings.requireDriverSub !== false && appSettings.showDriverSubscriptionPanel !== false;
+    ["driverSubscriptionCard","driverSubscriptionMini"].forEach(function(id){
+      var node=el(id); if(!node)return;
+      node.classList.toggle("hidden", !subscriptionOn);
+      if(!subscriptionOn) node.style.setProperty("display","none","important");
+      else node.style.removeProperty("display");
+    });
+    var walletOn = appSettings.showDriverFeeWallet !== false;
+    ["driverFeeWalletCard","driverWalletBlockBanner"].forEach(function(id){
+      var node=el(id); if(!node)return;
+      node.classList.toggle("hidden", !walletOn);
+      if(!walletOn) node.style.setProperty("display","none","important");
+      else node.style.removeProperty("display");
+    });
+    var limitEl=el("drvWalletLimitBadge");
+    if(limitEl) limitEl.textContent="Limit: ₹"+num(appSettings.driverWalletLimit,29);
+  };
+
+  // Driver profile refresh and settings visibility are re-applied after each live RTDB render.
+  if(typeof window.renderDriverDashboard === "function" && !window.renderDriverDashboard.__pcxWrapped){
+    var originalRender=window.renderDriverDashboard;
+    var wrappedRender=function(){
+      var result=originalRender.apply(this,arguments);
+      window.pcApplyGlobalPaymentSettings();
+      return result;
+    };
+    wrappedRender.__pcxWrapped=true;
+    window.renderDriverDashboard=wrappedRender;
+  }
+
+  // Admin Save: persist explicit OFF values (false must never be replaced by defaults).
+  window.saveWalletAndSubSettings = async function(){
+    try{
+      var showWallet = el("admShowWalletToggle") ? el("admShowWalletToggle").checked : true;
+      var driverPanel = el("admShowDriverSubscriptionPanelToggle") ? el("admShowDriverSubscriptionPanelToggle").checked : true;
+      var requireDriver = el("admDriverSubToggle") ? el("admDriverSubToggle").checked : true;
+      var data = {
+        driverWalletLimit: Math.max(0,num(el("admWalletLimitInput") && el("admWalletLimitInput").value,29)),
+        showDriverFeeWallet: showWallet,
+        platformFeesEnabled: !!(el("admPlatformFeeToggle") && el("admPlatformFeeToggle").checked),
+        platformFeeAmount: Math.max(0,num(el("admPlatformFeeAmountInput") && el("admPlatformFeeAmountInput").value,1)),
+        extraChargesEnabled: !!(el("admExtraChargeToggle") && el("admExtraChargeToggle").checked),
+        showDriverSubscriptionPanel: driverPanel,
+        requireDriverSub: driverPanel && requireDriver,
+        requireServiceSub: !!(el("admServiceSubToggle") && el("admServiceSubToggle").checked),
+        sub1Day: Math.max(0,num(el("admSub1Day") && el("admSub1Day").value,49)),
+        sub7Day: Math.max(0,num(el("admSub7Day") && el("admSub7Day").value,199)),
+        sub30Day: Math.max(0,num(el("admSub30Day") && el("admSub30Day").value,499))
+      };
+      await db.ref("settings").update(data);
+      Object.assign(appSettings,data);
+      if(typeof window.renderDriverDashboard==="function" && typeof currentDriverId!=="undefined" && currentDriverId) window.renderDriverDashboard();
+      window.pcApplyGlobalPaymentSettings();
+      toast("Wallet, subscription and platform fee settings saved and synced.");
+    }catch(e){ toast("Settings save failed: "+(e && e.message ? e.message : e)); }
+  };
+
+  // Save category-level provider subscription flags and plans to the same canonical settings path.
+  window.saveServiceCategorySubscriptions = async function(){
+    try{
+      var cats=window.__pcServiceSubCategoryKeys||[];
+      var controls=Object.assign({},appSettings.serviceCategoryControls||{});
+      cats.forEach(function(cat,index){
+        var key="srvPlan"+index;
+        controls[cat]={
+          enabled: !!(el(key+"_on") && el(key+"_on").checked),
+          plans:{
+            1:Math.max(0,num(el(key+"_1") && el(key+"_1").value,0)),
+            7:Math.max(0,num(el(key+"_7") && el(key+"_7").value,0)),
+            30:Math.max(0,num(el(key+"_30") && el(key+"_30").value,0))
+          }
+        };
+      });
+      await db.ref("settings/serviceCategoryControls").set(controls);
+      appSettings.serviceCategoryControls=controls;
+      if(typeof window.renderServiceProvidersList==="function") window.renderServiceProvidersList();
+      toast("Service provider subscription plans saved and synced.");
+    }catch(e){toast("Category plans save failed: "+(e && e.message ? e.message : e));}
+  };
+
+  // Add the separately editable default platform-fee amount to the existing admin settings card.
+  function installPlatformFeeInput(){
+    var toggle=el("admPlatformFeeToggle");
+    if(!toggle || el("admPlatformFeeAmountInput")) return;
+    var row=toggle.closest(".flex.items-center.justify-between");
+    if(!row || !row.parentElement) return;
+    var box=document.createElement("label");
+    box.className="block rounded-lg bg-gray-50 p-3 text-xs font-bold text-slate-800";
+    box.innerHTML='Default Platform Fee (₹) <input id="admPlatformFeeAmountInput" type="number" min="0" step="0.01" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm" value="1">';
+    row.insertAdjacentElement("afterend",box);
+    var input=el("admPlatformFeeAmountInput");
+    if(input) input.value=String(num(appSettings.platformFeeAmount,1));
+  }
+  installPlatformFeeInput();
+  if(typeof window.MutationObserver==="function"){
+    var observer=new MutationObserver(installPlatformFeeInput);
+    observer.observe(document.documentElement,{childList:true,subtree:true});
+  }
+  if(typeof window.pcApplyGlobalPaymentSettings==="function") window.pcApplyGlobalPaymentSettings();
+})();
+</script>
+
+<script id="pc-emergency-fare-dispatch-live-20261206">
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const dbRef = path => {
+    try { return window.firebase && firebase.database ? firebase.database().ref(path || '') : null; }
+    catch(e){ return null; }
+  };
+  const nowISO = () => new Date().toISOString();
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const bookingMap = () => window.allBookings || {};
+  const driverId = () => window.currentDriverId || null;
+  const currentCustomerBooking = () => {
+    const id = window.activeCustomerBookingId;
+    return id && bookingMap()[id] ? {id, b:bookingMap()[id]} : null;
+  };
+  const activeDriverBooking = () => {
+    const id=driverId(); if(!id) return null;
+    const b=Object.values(bookingMap()).find(x=>x && String(x.driverId)===String(id) &&
+      !['Completed','Cancelled','Rejected'].includes(String(x.status||'')));
+    return b ? {id:b.id || Object.keys(bookingMap()).find(k=>bookingMap()[k]===b),b} : null;
+  };
+  const timeValue = v => {
+    if(!v) return NaN;
+    if(typeof v==='number') return v;
+    const n=Date.parse(v); return Number.isFinite(n)?n:NaN;
+  };
+  const customerRideWindow = () => {
+    const c=currentCustomerBooking();
+    if(c && !['Completed','Cancelled','Canceled','Rejected'].includes(String(c.b.status||''))) return true;
+    const b=c&&c.b;
+    const stamp=timeValue(b&&(b.completedAt||b.dropAt||b.updatedAt));
+    if(b && ['Completed','Cancelled','Canceled'].includes(String(b.status||'')) && Number.isFinite(stamp)) return Date.now()-stamp<=300000;
+    try{
+      const t=Number(sessionStorage.getItem('pc_last_customer_ride')||0);
+      return t>0 && Date.now()-t<=300000;
+    }catch(e){return false;}
+  };
+  function profileDetails(){
+    const c=currentCustomerBooking(), b=c&&c.b;
+    const name=b&&(b.customerName||b.name) || $('hubUserName')?.textContent || localStorage.getItem('customerName') || 'Public Cab Customer';
+    const phone=b&&(b.customerPhone||b.phone) || $('hubUserPhone')?.textContent || localStorage.getItem('customerPhone') || '';
+    return {name:String(name).trim(),phone:String(phone).trim(),bookingId:c&&c.id};
+  }
+  function locationText(done){
+    const u=profileDetails();
+    const base=`PUBLIC CAB EMERGENCY\nName: ${u.name}\nPhone: ${u.phone || 'Not available'}${u.bookingId?'\nBooking ID: '+u.bookingId:''}`;
+    if(!navigator.geolocation){done(base+'\nCurrent location: unavailable');return;}
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const lat=pos.coords.latitude, lon=pos.coords.longitude;
+      done(base+`\nCurrent location: https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`);
+    },()=>done(base+'\nCurrent location: GPS permission/location unavailable'),{enableHighAccuracy:true,timeout:12000,maximumAge:5000});
+  }
+  function makeEmergencyCard(){
+    let el=$('pcEmergencyQuickActions') || $('custAlwaysOnSOS');
+    if(!el){
+      const host=$('profileHubView') || $('customerProfileView') || $('customerHomeView');
+      if(!host) return;
+      el=document.createElement('section'); el.id='pcEmergencyQuickActions';
+      const profileCard=host.querySelector('.p-4.space-y-4 > .bg-white.rounded-2xl');
+      (profileCard?.parentNode || host).insertBefore(el,profileCard || host.firstChild);
+    }
+    el.id='pcEmergencyQuickActions';
+    el.className='pc-emergency-bar';
+    el.setAttribute('aria-label','Public Cab emergency assistance');
+    el.innerHTML=`<div class="pc-emergency-heading">🚨 Emergency Help & Police Warning 🚨</div>
+      <div class="pc-emergency-actions">
+       <a id="pcEmergency112" href="tel:112" class="pc-emergency-call">☎ SOS 112</a>
+       <button type="button" id="pcEmergencySMS" class="pc-emergency-sms">✉ SMS</button>
+       <button type="button" id="pcEmergencyWhatsApp" class="pc-emergency-wa">☏ WhatsApp</button>
+      </div><p id="pcEmergencyStatus" class="pc-emergency-note"></p>`;
+    const enabled=customerRideWindow();
+    const call=$('pcEmergency112'), sms=$('pcEmergencySMS'), status=$('pcEmergencyStatus');
+    [call,sms].forEach(a=>{
+      if(!a)return;
+      a.style.opacity=enabled?'1':'.45';
+      a.style.pointerEvents=enabled?'auto':'none';
+      a.setAttribute('aria-disabled',String(!enabled));
+      if(!enabled && a===call) a.removeAttribute('href');
+      if(enabled && a===call) a.href='tel:112';
+    });
+    if(status) status.textContent=enabled?'112 ও SMS: বুকিং চলাকালীন এবং শেষের ৫ মিনিট পর্যন্ত সক্রিয়':'112 ও SMS বুকিং চলাকালীন সক্রিয় হবে • WhatsApp ২৪ ঘণ্টা চালু';
+    $('pcEmergencyWhatsApp').onclick=()=>locationText(msg=>{
+      const url='https://wa.me/?text='+encodeURIComponent(msg);
+      window.open(url,'_blank','noopener,noreferrer');
+    });
+    $('pcEmergencySMS').onclick=()=>{
+      if(!customerRideWindow()) return;
+      locationText(msg=>{const body=encodeURIComponent(msg);window.location.href='sms:?body='+body;});
+    };
+    // Keep original customer SOS elements visually consistent and route them through
+    // the same guarded actions, without removing their existing profile placement.
+    const oldWA=$('custSOSWhatsApp'), old112=$('custSOS112');
+    if(oldWA && oldWA!==$('pcEmergencyWhatsApp')) oldWA.onclick=()=>locationText(msg=>window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer'));
+    if(old112 && old112!==call){
+      old112.style.opacity=enabled?'1':'.45';
+      if(enabled) old112.href='tel:112'; else old112.removeAttribute('href');
+      old112.setAttribute('aria-disabled',String(!enabled));
+      old112.onclick=e=>{if(!customerRideWindow()){e.preventDefault();}};
+    }
+  }
+  function addEmergencyStyles(){
+    if($('pcEmergencyPatchStyle'))return;
+    const st=document.createElement('style');st.id='pcEmergencyPatchStyle';
+    st.textContent=`
+      #pcEmergencyQuickActions,.pc-emergency-bar{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;border:1px solid #334155;border-radius:18px;padding:12px;background:linear-gradient(135deg,#101d34,#13233d);color:#fff;box-shadow:0 8px 22px #0003;margin:10px 0}
+      #pcEmergencyQuickActions .pc-emergency-heading{font-size:clamp(13px,3.7vw,17px);font-weight:950;text-align:center;color:#ff7777;margin:0 0 12px;line-height:1.25}
+      #pcEmergencyQuickActions .pc-emergency-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+      #pcEmergencyQuickActions .pc-emergency-actions>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:8px 4px;border:0;border-radius:12px;text-decoration:none;text-align:center;font-weight:900;font-size:clamp(10px,2.8vw,13px);box-sizing:border-box;white-space:normal}
+      #pcEmergency112{background:#d92735;color:#fff}#pcEmergencySMS{background:#2563eb;color:#fff}#pcEmergencyWhatsApp{background:#159b60;color:#fff}
+      #pcEmergencyQuickActions .pc-emergency-note{font-size:10px;line-height:1.35;text-align:center;color:#cbd5e1;margin:9px 0 0}
+      #pcExtraFareDriverAction{width:100%;min-height:48px;border-radius:12px;background:#f59e0b;color:#251400;font-weight:900;padding:10px;margin-top:8px}
+      #drvPickupLiveEta{display:block!important;min-height:58px!important;padding:12px!important;margin:8px 0!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important}
+      #drvActiveCustCall{display:inline-flex!important;align-items:center;justify-content:center;min-width:82px;min-height:40px;padding:8px 12px!important;font-size:12px!important}
+      @media(max-width:360px){#pcEmergencyQuickActions .pc-emergency-actions{gap:5px}#pcEmergencyQuickActions .pc-emergency-actions>*{font-size:10px;padding:7px 2px}}
+    `;
+    document.head.appendChild(st);
+  }
+  // Customer request is a dispute only. Driver must confirm before reassignment.
+  window.pcxReportExtra = async function(){
+    const c=currentCustomerBooking(); if(!c)return;
+    const {id,b}=c;
+    if(!['Accepted','Arrived','Driver Arrived','Pending'].includes(String(b.status||''))){
+      (window.showToast||alert)('এই বুকিংয়ে Extra Fare Demand রিপোর্ট করা যাচ্ছে না।');
+      return;
+    }
+    if(b.extraFareDispute && ['CustomerRequested','DriverConfirmed'].includes(b.extraFareDispute.status)){
+      (window.showToast||alert)('এই রিপোর্টটি ইতিমধ্যে পাঠানো হয়েছে।');
+      return;
+    }
+    const report={status:'CustomerRequested',reason:'Driver asking extra fare',requestedAt:nowISO(),
+      customerId:b.customerId||'',customerPhone:b.customerPhone||b.phone||'',
+      driverId:b.driverId||'',driverName:b.driverName||'',driverPhone:b.driverPhone||''};
+    try{
+      await dbRef('bookings/'+id+'/extraFareDispute').set(report);
+      await dbRef('bookings/'+id+'/driverAlert').set({type:'EXTRA_FARE_DISPUTE',status:'Unread',message:'Customer reported extra fare demand. Confirm cancellation to release this booking.',createdAt:nowISO()});
+      (window.showToast||alert)('রিপোর্ট ড্রাইভারের কাছে পাঠানো হয়েছে। ড্রাইভার নিশ্চিত করলে বুকিংটি অন্য ড্রাইভারের কাছে যাবে।');
+    }catch(e){console.error(e);(window.showToast||alert)('রিপোর্ট পাঠানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');}
+  };
+  window.pcxDriverConfirmExtraFareCancel = async function(){
+    const active=activeDriverBooking(); if(!active)return;
+    const {id,b}=active, dispute=b.extraFareDispute;
+    if(!dispute || dispute.status!=='CustomerRequested' || String(b.driverId)!==String(driverId())){
+      (window.showToast||alert)('এই বুকিংয়ের Extra Fare cancellation আর pending নেই।');return;
+    }
+    if(String(b.status)==='In Progress'){
+      (window.showToast||alert)('যাত্রা শুরু হয়ে গেছে। নিরাপত্তার জন্য এটি স্বয়ংক্রিয়ভাবে অন্য ড্রাইভারের কাছে পাঠানো যাবে না; Admin review প্রয়োজন।');return;
+    }
+    try{
+      const ref=dbRef('bookings/'+id);
+      const result=await ref.transaction(cur=>{
+        if(!cur || String(cur.driverId)!==String(driverId()) || cur.extraFareDispute?.status!=='CustomerRequested' || cur.status==='In Progress') return;
+        const excluded=Array.isArray(cur.excludedDriverIds)?cur.excludedDriverIds.slice():[];
+        if(cur.driverId && !excluded.includes(cur.driverId))excluded.push(cur.driverId);
+        return {...cur,status:'Pending',driverId:null,driverName:null,driverPhone:null,
+          excludedDriverIds:excluded,rematchRequestedAt:nowISO(),cancelledBy:'driver_confirmed_customer_extra_fare',
+          extraFareDispute:{...cur.extraFareDispute,status:'DriverConfirmed',confirmedAt:nowISO()},
+          customerAlert:{type:'BOOKING_REMATCHED',status:'Unread',message:'Driver confirmed the extra-fare complaint. Your booking is being matched with another driver.',createdAt:nowISO()},
+          driverAlert:{type:'EXTRA_FARE_DISPUTE',status:'Resolved',message:'Driver confirmed release; booking returned to matching queue.',updatedAt:nowISO()}};
+      });
+      if(result.committed)(window.showToast||alert)('বুকিংটি বাতিল করে অন্য ড্রাইভারের জন্য পাঠানো হয়েছে।');
+      else (window.showToast||alert)('বুকিংয়ের অবস্থা বদলে গেছে। আবার পরীক্ষা করুন।');
+    }catch(e){console.error(e);(window.showToast||alert)('বুকিং আপডেট হয়নি। সংযোগ পরীক্ষা করুন।');}
+  };
+  function addDriverDisputeAction(){
+    const a=activeDriverBooking(); if(!a)return;
+    const anchor=$('drvPickupArrivedBtn') || $('drvPickupNavigateBtn');
+    if(!anchor)return;
+    let btn=$('pcExtraFareDriverAction');
+    if(!btn){btn=document.createElement('button');btn.id='pcExtraFareDriverAction';btn.type='button';anchor.insertAdjacentElement('afterend',btn);}
+    const pending=a.b.extraFareDispute?.status==='CustomerRequested';
+    btn.textContent=pending?'⚠ Customer reported extra fare — Confirm booking cancellation':'Extra fare dispute: no pending request';
+    btn.disabled=!pending;
+    btn.style.opacity=pending?'1':'.55';
+    btn.style.display='block';
+  }
+  function haversine(a,b){
+    const rad=x=>x*Math.PI/180,R=6371;
+    const dLat=rad(b.lat-a.lat),dLon=rad(b.lng-a.lng);
+    const q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+    return 2*R*Math.asin(Math.sqrt(q));
+  }
+  function coords(obj){
+    if(!obj)return null;
+    const lat=Number(obj.lat??obj.latitude??obj.coords?.latitude);
+    const lng=Number(obj.lng??obj.lon??obj.longitude??obj.coords?.longitude);
+    return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null;
+  }
+  function refreshDriverPickup(){
+    const a=activeDriverBooking(); if(!a)return;
+    const b=a.b, phone=b.customerPhone||b.phone||b.customer?.phone||'';
+    const call=$('drvActiveCustCall'); if(call){call.href=phone?'tel:'+String(phone).replace(/[^\d+]/g,''):'tel:';call.style.display='inline-flex';}
+    const name=$('drvActiveCustName'); if(name)name.textContent=(b.customerName||b.name||'Customer')+(phone?' • '+phone:' • Phone unavailable');
+    const eta=$('drvPickupLiveEta');
+    if(eta){
+      const driver=window.allDrivers?.[driverId()]||{};
+      const from=coords(driver.location||driver.liveLocation||driver.currentLocation||driver);
+      const to=coords(b.pickupLocation||b.pickupCoordinates||{lat:b.pickupLat??b.pickupLatitude,lng:b.pickupLng??b.pickupLongitude});
+      if(from&&to){
+        const km=haversine(from,to), minutes=Math.max(1,Math.round((km/20)*60));
+        eta.innerHTML=`<strong>Pickup distance: ${km.toFixed(1)} km</strong><br>Estimated arrival: ${minutes} min <span style="font-weight:500">(approx. at 20 km/h; actual traffic/road route may differ)</span>`;
+      }else eta.textContent='GPS location পাওয়া গেলে pickup-এর আনুমানিক দূরত্ব ও পৌঁছানোর সময় এখানে দেখাবে। GPS চালু করুন।';
+    }
+    const nav=$('drvPickupNavigateBtn');
+    if(nav && b.pickup){const dest=toStringSafe(b.pickup);nav.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode=driving';}
+    addDriverDisputeAction();
+  }
+  function toStringSafe(v){return String(v||'').trim();}
+  document.addEventListener('click',e=>{
+    if(e.target?.id==='pcExtraFareDriverAction'){e.preventDefault();window.pcxDriverConfirmExtraFareCancel();}
+  },true);
+  let lastDriverDisputeNotified='';
+  function tick(){
+    const live=activeDriverBooking();
+    if(live && live.b.extraFareDispute?.status==='CustomerRequested' && lastDriverDisputeNotified!==live.id){
+      lastDriverDisputeNotified=live.id;
+      (window.showToast||console.info)('Customer reported extra fare demand. Review and confirm cancellation below.');
+    }
+    addEmergencyStyles();
+    makeEmergencyCard();
+    refreshDriverPickup();
+    const a=activeDriverBooking();
+    const btn=$('pcExtraFareDriverAction');
+    if(!a && btn)btn.remove();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick,{once:true});else tick();
+  setInterval(tick,1000);
+  document.addEventListener('visibilitychange',tick);
+})();
+</script>
+
+<style id="pc-otp-layout-and-universal-theme-contrast-v2">
+/* Public Cab: stable pickup OTP layout and readable active-trip information in every driver theme. */
+#driverDashboardView #driverActiveRideCard #driverOtpStage,
+#driverDashboardView.pc-driver-has-active-ride #driverActiveRideCard #driverOtpStage {
+  box-sizing:border-box!important; width:100%!important; max-width:100%!important;
+  min-width:0!important; grid-column:1/-1!important; align-self:stretch!important;
+  display:flex!important; flex-direction:column!important; align-items:stretch!important;
+  justify-content:flex-start!important; flex-wrap:nowrap!important; gap:10px!important;
+  margin:10px 0!important; padding:14px!important; overflow:visible!important;
+  border:1px solid #0f9f86!important; border-radius:16px!important;
+  background:linear-gradient(145deg,#e9fff8 0%,#d9f4ff 100%)!important;
+  color:#102a3a!important; box-shadow:0 7px 18px rgba(8,70,75,.14)!important;
+}
+#driverDashboardView #driverActiveRideCard #driverOtpStage.hidden,
+#driverDashboardView.pc-driver-has-active-ride #driverActiveRideCard #driverOtpStage.hidden {
+  display:none!important;
+}
+#driverDashboardView #driverActiveRideCard #driverOtpStage label {
+  display:block!important; width:100%!important; margin:0!important; padding:0!important;
+  color:#12364a!important; font-size:clamp(13px,3.4vw,15px)!important;
+  line-height:1.35!important; font-weight:900!important; overflow-wrap:anywhere!important;
+}
+#driverDashboardView #driverActiveRideCard #driverRideOtpInput {
+  display:block!important; box-sizing:border-box!important; width:100%!important;
+  min-width:0!important; max-width:100%!important; min-height:52px!important;
+  margin:0!important; padding:10px 14px!important; border:2px solid #138b83!important;
+  border-radius:12px!important; background:#fff!important; color:#102a3a!important;
+  -webkit-text-fill-color:#102a3a!important; font-size:clamp(20px,5vw,24px)!important;
+  line-height:1.2!important; font-weight:900!important; letter-spacing:.28em!important;
+  text-align:center!important; opacity:1!important; box-shadow:inset 0 1px 3px rgba(0,0,0,.08)!important;
+}
+#driverDashboardView #driverActiveRideCard #driverRideOtpInput::placeholder {
+  color:#607789!important; -webkit-text-fill-color:#607789!important; opacity:1!important;
+  font-size:14px!important; letter-spacing:.04em!important; font-weight:650!important;
+}
+#driverDashboardView #driverActiveRideCard #driverRideOtpInput:focus {
+  outline:3px solid rgba(14,165,150,.25)!important; outline-offset:2px!important;
+  border-color:#087f72!important;
+}
+#driverDashboardView #driverActiveRideCard #drvStartTripBtn {
+  display:block!important; box-sizing:border-box!important; width:100%!important;
+  min-width:0!important; max-width:100%!important; min-height:50px!important;
+  margin:0!important; padding:12px 14px!important; border:0!important; border-radius:12px!important;
+  background:linear-gradient(110deg,#087f5b,#0ca678)!important; color:#fff!important;
+  -webkit-text-fill-color:#fff!important; font-size:14px!important; line-height:1.25!important;
+  font-weight:900!important; white-space:normal!important; overflow-wrap:anywhere!important;
+  box-shadow:0 5px 13px rgba(5,120,85,.24)!important;
+}
+#driverDashboardView #driverActiveRideCard #drvStartTripBtn:active {transform:translateY(1px)!important;}
+#driverDashboardView #driverActiveRideCard #drvPickupArrivedBtn,
+#driverDashboardView #driverActiveRideCard #drvDropNavigateBtn,
+#driverDashboardView #driverActiveRideCard #drvDropArrivedBtn {
+  box-sizing:border-box!important; width:100%!important; max-width:100%!important;
+  min-width:0!important; min-height:46px!important; padding:11px 12px!important;
+  border-radius:12px!important; font-size:13px!important; line-height:1.25!important;
+  font-weight:850!important; white-space:normal!important; overflow-wrap:anywhere!important;
+}
+/* Active fare and labels: consistent contrast, independent of light/night mode. */
+#driverDashboardView #driverActiveRideCard #drvActiveFare {
+  color:#087b5b!important; -webkit-text-fill-color:#087b5b!important;
+  font-weight:950!important; text-shadow:none!important; opacity:1!important;
+}
+#driverDashboardView #driverActiveRideCard .pc-driver-trip-details,
+#driverDashboardView #driverActiveRideCard .pc-driver-trip-details * {
+  text-shadow:none!important;
+}
+#driverDashboardView #driverActiveRideCard .pc-driver-trip-details p.pc-driver-location {
+  box-sizing:border-box!important; width:100%!important; min-width:0!important;
+  background:linear-gradient(135deg,#102a40,#183f55)!important;
+  color:#fff!important; border:1px solid #416b82!important;
+}
+#driverDashboardView #driverActiveRideCard .pc-driver-trip-details p.pc-driver-location span {
+  color:#fff!important; -webkit-text-fill-color:#fff!important; font-weight:750!important;
+  overflow-wrap:anywhere!important; word-break:break-word!important;
+}
+#driverDashboardView #driverActiveRideCard .pc-driver-trip-details .text-gray-400,
+#driverDashboardView #driverActiveRideCard .pc-driver-trip-details .text-gray-500,
+#driverDashboardView #driverActiveRideCard .pc-driver-trip-details .text-slate-400,
+#driverDashboardView #driverActiveRideCard .pc-driver-trip-details .text-slate-500 {
+  color:#d6e6f2!important; -webkit-text-fill-color:#d6e6f2!important; opacity:1!important;
+}
+/* In night mode the OTP card remains bright for legibility; all controls keep clear contrast. */
+#driverDashboardView.pc-driver-theme-night #driverActiveRideCard #driverOtpStage {
+  background:linear-gradient(145deg,#e5fff7,#d8f2ff)!important;
+  border-color:#14b8a6!important; color:#102a3a!important;
+}
+#driverDashboardView.pc-driver-theme-night #driverActiveRideCard #driverOtpStage label {color:#12364a!important;}
+#driverDashboardView.pc-driver-theme-night #driverActiveRideCard #driverRideOtpInput {
+  background:#fff!important; color:#102a3a!important; -webkit-text-fill-color:#102a3a!important;
+}
+#driverDashboardView.pc-driver-theme-day #driverActiveRideCard #driverOtpStage {
+  background:linear-gradient(145deg,#e9fff8,#d9f4ff)!important;
+  border-color:#0f9f86!important; color:#102a3a!important;
+}
+#driverDashboardView.pc-driver-theme-day #driverActiveRideCard #driverRideOtpInput {
+  background:#fff!important; color:#102a3a!important; -webkit-text-fill-color:#102a3a!important;
+}
+@media(max-width:380px){
+  #driverDashboardView #driverActiveRideCard #driverOtpStage {padding:11px!important;gap:8px!important;}
+  #driverDashboardView #driverActiveRideCard #driverRideOtpInput {min-height:48px!important;letter-spacing:.2em!important;}
+  #driverDashboardView #driverActiveRideCard #drvStartTripBtn {min-height:48px!important;font-size:13px!important;}
+}
+</style>
+
+\n<script id="pc-admin-driver-wallet-payment-approval-repair-v2">
+(function(){
+ const oldApprove=window.approvePaymentSubmission;
+ if(typeof oldApprove==='function'&&!oldApprove.__pcWalletRepair){
+  const wrapped=async function(payId){
+   const dbx=window.db||(typeof db!=='undefined'?db:null);
+   const snap=await dbx.ref('payments/'+payId).once('value');const p=snap.val();if(!p||String(p.status||'')!=='Pending')return;
+   await oldApprove(payId);
+   if(String(p.type||'').toLowerCase().includes('driver wallet')||String(p.type||'').toLowerCase().includes('wallet due')){
+    await dbx.ref('drivers/'+p.userId).update({platformFeeDue:0,extraChargeDue:0,platformWalletDue:0,walletDue:0,lastWalletPaymentApprovedAt:new Date().toISOString(),lastWalletPaymentId:payId});
+    await dbx.ref('payments/'+payId).update({walletCleared:true,walletClearedAt:new Date().toISOString()});
+   }
+  };wrapped.__pcWalletRepair=true;window.approvePaymentSubmission=wrapped;
+ }
+})();
+</script>\n
+
+<script id="pc-admin-wallet-utr-approval-v3">
+(function(){
+  const original=window.approvePaymentSubmission;
+  if(typeof original!=='function')return;
+  window.approvePaymentSubmission=async function(payId){
+    const dbx=window.db||(typeof db!=='undefined'?db:null);
+    if(!dbx)throw new Error('Firebase database connection পাওয়া যায়নি।');
+    const snap=await dbx.ref('payments/'+payId).once('value');
+    const p=snap.val();
+    if(!p||String(p.status||'')!=='Pending'){
+      if(typeof window.showToast==='function')window.showToast('এই পেমেন্টটি আর Pending নেই।');
+      return;
+    }
+    const isWallet=String(p.type||'').toLowerCase().includes('wallet');
+    if(isWallet){
+      // Approve the exact payment request, then clear every supported due field on that driver.
+      await dbx.ref('payments/'+payId).update({status:'Approved',approvedAt:new Date().toISOString(),approvedBy:'admin',utrVerified:true,walletCleared:true});
+      await dbx.ref('drivers/'+p.userId).update({platformFeeDue:0,extraChargeDue:0,platformWalletDue:0,walletDue:0,walletPaymentPending:false,walletPaymentApproved:true,walletBlocked:false,isWalletBlocked:false,lastWalletPaymentApprovedAt:new Date().toISOString(),lastWalletPaymentId:payId});
+      if(typeof window.showToast==='function')window.showToast('UTR যাচাই করে পেমেন্ট Approve হয়েছে। Driver Wallet Due শূন্য করা হয়েছে; এখন Driver Online হতে পারবে।');
+      return;
+    }
+    return original(payId);
+  };
+})();
+</script>
+
+<!-- PUBLIC CAB PAYMENT RELIABILITY PATCH -->
+<script>
+/* Public Cab reliability patch: payment proof upload, persistent payment queue and admin search. */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const root=()=>window.db || (typeof db!=="undefined"?db:null);
+const toast=m=>{if(typeof window.showToast==="function")window.showToast(m);else alert(m);};
+const digits=v=>String(v||"").replace(/\D/g,"");
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const waUrl=(phone,msg)=>"https://wa.me/"+digits(phone)+"?text="+encodeURIComponent(msg);
+const time=v=>{const d=new Date(v||0);return isNaN(d)?String(v||"—"):d.toLocaleString();};
+let paymentCache={};
+let activeTab="Pending";
+let query="";
+let paymentsReady=false;
+
+async function uploadProof(inputId,folder,userId){
+ const file=$(inputId)?.files?.[0];
+ if(!file)return "";
+ if(!file.type.startsWith("image/"))throw Error("Please choose a JPG, PNG or WEBP screenshot.");
+ if(file.size>20*1024*1024)throw Error("Image must be smaller than 20 MB.");
+ let blob=file;
+ if(typeof window.pcCompressImageUnder64KB==="function"){
+   try{const packed=await window.pcCompressImageUnder64KB(file,{maxSide:1800});if(packed?.blob)blob=packed.blob;}catch(e){console.warn("Image compression skipped",e);}
+ }
+ const storage=window.firebase?.storage?.();
+ if(!storage)throw Error("Firebase Storage is not initialized.");
+ const uid=String(userId||"user").replace(/[^a-z0-9_-]/gi,"_");
+ const ref=storage.ref("paymentScreenshots/"+folder+"/"+uid+"_"+Date.now()+".jpg");
+ const snap=await ref.put(blob,{contentType:blob.type||"image/jpeg"});
+ return await snap.ref.getDownloadURL();
+}
+async function savePayment(data){
+ const database=root();if(!database)throw Error("Firebase Realtime Database is not initialized.");
+ const uid=String(data.userId||"").replace(/[.#$[\]/]/g,"_");
+ const utr=String(data.utr||"").trim();
+ if(!uid||!utr)throw Error("Driver and UTR are required.");
+ const id=data.id||("PAY_"+Date.now()+"_"+Math.random().toString(36).slice(2,7));
+ const payload={...data,id,status:"Pending",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),approvalRequired:true};
+ await database.ref("payments/"+id).set(payload);
+ // Best-effort searchable UTR index; the payment record remains the source of truth.
+ const key=utr.replace(/[.#$[\]/]/g,"_");
+ await database.ref("paymentUtrIndex/"+key).set({paymentId:id,status:"Pending",utr,createdAt:payload.createdAt}).catch(()=>{});
+ return id;
+}
+function openWhatsApp(message,preopened){
+ const phone=(window.appSettings?.whatsappNumber||window.appSettings?.supportPhone||"").toString();
+ const url=waUrl(phone,message);
+ if(digits(phone).length<10){if(preopened)preopened.close();toast("Admin WhatsApp number is missing. Payment is saved; contact Admin manually.");return;}
+ if(preopened)preopened.location.href=url;else window.open(url,"_blank","noopener");
+}
+async function submitWallet(){
+ const d=window.allDrivers?.[window.currentDriverId] || (typeof allDrivers!=="undefined"&&typeof currentDriverId!=="undefined"?allDrivers[currentDriverId]:null);
+ const amount=Number($("drvPayAmountInput")?.value||0),utr=$("drvPayUtrInput")?.value.trim();
+ if(!d){toast("Please log in to your Driver account.");return;}
+ if(!(amount>0)||!utr){toast("Enter paid amount and UTR / Transaction ID.");return;}
+ const pre=window.open("about:blank","_blank");
+ try{
+   const screenshotUrl=await uploadProof("drvWalletScreenshot","driver-wallet",d.id);
+   if(!screenshotUrl)throw Error("Please attach the payment screenshot before submitting.");
+   const id=await savePayment({type:"Driver Wallet Due",userId:d.id,userName:d.name||d.fullName||"",userPhone:d.phone||"",amount,utr,screenshotUrl,proofMethod:screenshotUrl?"Firebase Storage screenshot":"UTR"});
+   openWhatsApp("PUBLIC CAB — DRIVER WALLET PAYMENT\nPayment ID: "+id+"\nDriver: "+(d.name||"")+"\nDriver ID: "+d.id+"\nPhone: "+(d.phone||"")+"\nAmount: ₹"+amount+"\nUTR: "+utr+"\nScreenshot: "+(screenshotUrl||"Saved UTR; screenshot not attached"),pre);
+   if($("drvPayAmountInput"))$("drvPayAmountInput").value="";
+   if($("drvPayUtrInput"))$("drvPayUtrInput").value="";
+   if($("drvWalletScreenshot"))$("drvWalletScreenshot").value="";
+   toast("Payment saved to Firebase and sent to Admin approval queue.");
+ }catch(e){if(pre)pre.close();console.error(e);toast("Payment could not be saved: "+(e.message||e));}
+}
+async function submitSubscription(){
+ const d=window.allDrivers?.[window.currentDriverId] || (typeof allDrivers!=="undefined"&&typeof currentDriverId!=="undefined"?allDrivers[currentDriverId]:null);
+ const utr=$("drvSubUtr")?.value.trim();
+ if(!d||!utr){toast("Login and enter UTR / Transaction ID.");return;}
+ const days=Number(window.selectedDriverSubDays||1);
+ const cat=d.category||"";
+ const c=window.appSettings?.vehicleControls?.[window.pcDriverCategoryKey?.(cat)||cat]||window.appSettings?.vehicleControls?.[cat]||{};
+ const fallback=days===1?window.appSettings?.sub1Day:days===7?window.appSettings?.sub7Day:window.appSettings?.sub30Day;
+ const amount=Number(c.plans?.[days]??fallback);
+ if(![1,7,30].includes(days)||!(amount>0)){toast("Selected subscription plan is not configured.");return;}
+ const pre=window.open("about:blank","_blank");
+ try{
+  const screenshotUrl=await uploadProof("drvSubScreenshot","driver-subscription",d.id);
+  if(!screenshotUrl)throw Error("Please attach the payment screenshot before submitting.");
+  const id=await savePayment({type:"Driver Subscription",userId:d.id,userName:d.name||"",userPhone:d.phone||"",category:cat,planDays:days,amount,utr,screenshotUrl,proofMethod:screenshotUrl?"Firebase Storage screenshot":"UTR"});
+  openWhatsApp("PUBLIC CAB — DRIVER SUBSCRIPTION PAYMENT\nPayment ID: "+id+"\nDriver: "+(d.name||"")+"\nPhone: "+(d.phone||"")+"\nPlan: "+days+" days\nAmount: ₹"+amount+"\nUTR: "+utr+"\nScreenshot: "+(screenshotUrl||"Not attached"),pre);
+  if($("drvSubPendingText"))$("drvSubPendingText").textContent="Payment saved. Status: Pending Admin Approval.";
+  toast("Subscription payment saved and sent for Admin approval.");
+ }catch(e){if(pre)pre.close();console.error(e);toast("Payment could not be saved: "+(e.message||e));}
+}
+window.submitDriverWalletPayment=submitWallet;
+window.submitDriverSubscription=submitSubscription;
+window.pcUploadPaymentScreenshot=uploadProof;
+
+function ensureAdminPaymentsUI(){
+ const wrapper=$("adminPanelWrapper");
+ if(!wrapper||$("pcPaymentAdminQueue"))return;
+ const host=wrapper.querySelector("main")||wrapper;
+ const section=document.createElement("section");
+ section.id="pcPaymentAdminQueue";
+ section.className="bg-white text-slate-900 rounded-2xl border border-slate-200 shadow p-4 my-4";
+ section.innerHTML=`
+ <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+  <div><h2 class="text-lg font-extrabold">Payment Approval Center</h2><p class="text-xs text-slate-500">All payment types • Search by UTR number / driver, shopkeeper or service-provider phone / name / payment ID</p></div>
+  <button id="pcPayRefresh" class="rounded-lg bg-slate-900 text-white px-3 py-2 text-xs font-bold">Refresh</button>
+ </div>
+ <input id="pcPaySearch" class="w-full border rounded-xl p-3 text-sm mb-3" placeholder="Search any UTR number, driver / shopkeeper / service-provider phone, name or payment ID…">
+ <div class="grid grid-cols-3 gap-2 mb-3">
+  <button data-status="Pending" class="pc-pay-tab rounded-xl p-3 bg-amber-100 text-amber-900 font-bold text-sm">Pending <b id="pcPayPendingCount">0</b><small id="pcPayNew" class="block text-[10px]">NEW</small></button>
+  <button data-status="Approved" class="pc-pay-tab rounded-xl p-3 bg-emerald-100 text-emerald-900 font-bold text-sm">Complete <b id="pcPayApprovedCount">0</b></button>
+  <button data-status="Rejected" class="pc-pay-tab rounded-xl p-3 bg-rose-100 text-rose-900 font-bold text-sm">Cancelled <b id="pcPayRejectedCount">0</b></button>
+ </div>
+ <div id="pcPayRows" class="space-y-3"><p class="text-sm text-slate-500">Connecting to Firebase…</p></div>`;
+ host.prepend(section);
+ $("pcPaySearch").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderQueue();});
+ section.querySelectorAll(".pc-pay-tab").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.status;renderQueue();section.querySelectorAll(".pc-pay-tab").forEach(x=>x.classList.remove("ring-2","ring-slate-900"));b.classList.add("ring-2","ring-slate-900");}));
+ $("pcPayRefresh").addEventListener("click",()=>root()?.ref("payments").once("value").then(s=>{paymentCache=s.val()||{};paymentsReady=true;renderQueue();}).catch(e=>toast("Refresh failed: "+e.message)));
+ const db=root();if(db){db.ref("payments").on("value",snap=>{paymentCache=snap.val()||{};paymentsReady=true;renderQueue();},err=>{$("pcPayRows").innerHTML='<p class="text-rose-700 text-sm">Firebase read failed: '+safe(err.message)+'</p>';});}
+}
+function renderQueue(){
+ if(!$("pcPayRows"))return;
+ const all=Object.values(paymentCache||{}).filter(Boolean);
+ const count=s=>all.filter(p=>String(p.status||"Pending").toLowerCase()===s.toLowerCase()).length;
+ $("pcPayPendingCount").textContent=count("Pending");$("pcPayApprovedCount").textContent=count("Approved");$("pcPayRejectedCount").textContent=count("Rejected")+count("Cancelled");
+ const rows=all.filter(p=>(String(p.status||"Pending").toLowerCase()===(activeTab==="Rejected"?"rejected":activeTab.toLowerCase())||(activeTab==="Rejected"&&String(p.status).toLowerCase()==="cancelled"))).filter(p=>[p.userPhone,p.userName,p.utr,p.id,p.userId,p.type].join(" ").toLowerCase().includes(query)).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+ $("pcPayNew").textContent=count("Pending")+" NEW";
+ if(!rows.length){$("pcPayRows").innerHTML='<p class="text-sm text-slate-500 p-3">No '+safe(activeTab.toLowerCase())+' payment records found.</p>';return;}
+ $("pcPayRows").innerHTML=rows.map(p=>`<article class="border rounded-xl p-3 space-y-2">
+ <div class="flex flex-wrap justify-between gap-2"><div><b>${safe(p.userName||"Driver / User")}</b><p class="text-xs text-slate-500">${safe(p.userPhone||"No phone")} • ${safe(p.userId||"")}</p></div><div class="text-right"><b>₹${Number(p.amount||0).toFixed(2)}</b><p class="text-xs font-bold">${safe(p.status||"Pending")}</p></div></div>
+ <div class="grid grid-cols-2 gap-2 text-xs"><div><span class="text-slate-500">Type</span><p>${safe(p.type||"Payment")}</p></div><div><span class="text-slate-500">UTR</span><p class="font-bold break-all">${safe(p.utr||"—")}</p></div><div><span class="text-slate-500">Payment ID</span><p class="break-all">${safe(p.id||"")}</p></div><div><span class="text-slate-500">Submitted</span><p>${safe(time(p.createdAt))}</p></div></div>
+ ${p.screenshotUrl?`<a href="${safe(p.screenshotUrl)}" target="_blank" rel="noopener" class="inline-block text-blue-700 underline text-xs font-bold">View payment screenshot</a>`:'<p class="text-xs text-amber-700">No screenshot URL stored. Verify UTR / WhatsApp proof.</p>'}
+ ${String(p.status||"Pending")==="Pending"?`<div class="flex gap-2 pt-1"><button data-approve="${safe(p.id)}" class="flex-1 bg-emerald-600 text-white rounded-lg p-2 text-xs font-bold">Approve & Clear Due</button><button data-reject="${safe(p.id)}" class="flex-1 bg-rose-600 text-white rounded-lg p-2 text-xs font-bold">Cancel / Reject</button></div>`:""}
+ </article>`).join("");
+ $("pcPayRows").querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>approvePayment(b.dataset.approve)));
+ $("pcPayRows").querySelectorAll("[data-reject]").forEach(b=>b.addEventListener("click",()=>rejectPayment(b.dataset.reject)));
+}
+async function approvePayment(id){
+ const db=root(),p=paymentCache[id];if(!db||!p)return;
+ if(!confirm("Approve this payment? Driver due balances will be cleared where applicable."))return;
+ try{
+  const snap=await db.ref("payments/"+id).once("value"),fresh=snap.val();
+  if(!fresh||fresh.status!=="Pending")throw Error("This payment is no longer pending. Refresh the list.");
+  const updates={};updates["payments/"+id+"/status"]="Approved";updates["payments/"+id+"/approvedAt"]=new Date().toISOString();updates["payments/"+id+"/approvedBy"]="admin";
+  if(fresh.type==="Driver Wallet Due"||String(fresh.type||"").toLowerCase().includes("wallet")){
+   const driverSnap=await db.ref("drivers/"+fresh.userId).once("value"),d=driverSnap.val()||{};
+   updates["drivers/"+fresh.userId+"/platformFeeDue"]=0;
+   updates["drivers/"+fresh.userId+"/extraChargeDue"]=0;
+  }else if(fresh.type==="Driver Subscription"){
+   const now=Date.now(),days=Math.max(1,Number(fresh.planDays||30));
+   updates["drivers/"+fresh.userId+"/subscriptionActive"]=true;
+   updates["drivers/"+fresh.userId+"/subscriptionStartedAt"]=now;
+   updates["drivers/"+fresh.userId+"/subscriptionExpiresAt"]=now+days*86400000;
+   updates["drivers/"+fresh.userId+"/subscriptionPlanDays"]=days;
+   updates["drivers/"+fresh.userId+"/isOnline"]=false;
+  }else if(String(fresh.userId||"").startsWith("SRV_")){
+   const now=Date.now(),days=Math.max(1,Number(fresh.planDays||30));
+   updates["serviceProviders/"+fresh.userId+"/isSubscribed"]=true;
+   updates["serviceProviders/"+fresh.userId+"/subscriptionActive"]=true;
+   updates["serviceProviders/"+fresh.userId+"/subscriptionStartedAt"]=now;
+   updates["serviceProviders/"+fresh.userId+"/subscriptionExpiresAt"]=now+days*86400000;
+  }
+  const utrKey=String(fresh.utr||"").trim().toUpperCase().replace(/\s+/g,"").replace(/[.#$[\]/]/g,"_");
+  if(utrKey){updates["paymentUtrIndex/"+utrKey+"/status"]="Approved";updates["paymentUtrIndex/"+utrKey+"/paymentId"]=id;}
+  const uid=String(fresh.userId||"").replace(/[.#$[\]/]/g,"_");if(uid)updates["paymentRequestLocks/"+uid]=null;
+  await db.ref().update(updates);toast("Payment approved. Firebase record updated.");
+ }catch(e){console.error(e);toast("Approval failed: "+(e.message||e));}
+}
+async function rejectPayment(id){
+ const db=root(),p=paymentCache[id];if(!db||!p||!confirm("Cancel / reject this payment request?"))return;
+ try{
+  const updates={};updates["payments/"+id+"/status"]="Rejected";updates["payments/"+id+"/rejectedAt"]=new Date().toISOString();
+  const key=String(p.utr||"").trim().toUpperCase().replace(/\s+/g,"").replace(/[.#$[\]/]/g,"_"),uid=String(p.userId||"").replace(/[.#$[\]/]/g,"_");
+  if(key)updates["paymentUtrIndex/"+key+"/status"]="Rejected";if(key)updates["paymentUtrIndex/"+key+"/permanentlyReserved"]=true;if(uid)updates["paymentRequestLocks/"+uid]=null;
+  await db.ref().update(updates);toast("Payment request cancelled.");
+ }catch(e){toast("Could not cancel payment: "+e.message);}
+}
+function start(){
+ if(!root())return;
+ const observer=new MutationObserver(()=>ensureAdminPaymentsUI());
+ observer.observe(document.body,{childList:true,subtree:true});
+ ensureAdminPaymentsUI();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+
+<!-- PUBLIC CAB V4: SINGLE AMOUNT + UTR PAYMENT HANDLER; SCREENSHOT ONLY IN WHATSAPP -->
+<script>
+(function () {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const toast = message => {
+    try { if (typeof window.showToast === "function") window.showToast(message); else alert(message); }
+    catch (_) { alert(message); }
+  };
+  const getDriver = () => {
+    try {
+      const list = typeof allDrivers !== "undefined" ? allDrivers : window.allDrivers;
+      const id = typeof currentDriverId !== "undefined" ? currentDriverId : window.currentDriverId;
+      return list && id ? (list[id] || null) : null;
+    } catch (_) { return null; }
+  };
+  const getSettings = () => {
+    try { return typeof appSettings !== "undefined" ? appSettings : (window.appSettings || {}); }
+    catch (_) { return window.appSettings || {}; }
+  };
+  const cleanPhone = value => {
+    let phone = String(value || "").replace(/\D/g, "");
+    if (phone.length === 10) phone = "91" + phone;
+    return phone;
+  };
+
+  async function submitWalletPaymentV4() {
+    const driver = getDriver();
+    const amountEl = byId("drvPayAmountInput");
+    const utrEl = byId("drvPayUtrInput");
+    const amountText = String(amountEl && amountEl.value || "").trim().replace(/,/g, "");
+    const amount = Number(amountText);
+    const utr = String(utrEl && utrEl.value || "").trim();
+
+    if (!driver || !driver.id) {
+      toast("Driver login session পাওয়া যায়নি। আবার Login করুন।");
+      return;
+    }
+    if (!amountText || !Number.isFinite(amount) || amount <= 0) {
+      toast("সঠিক পেমেন্টের টাকার অংক লিখুন।");
+      amountEl && amountEl.focus();
+      return;
+    }
+    if (!utr) {
+      toast("UTR / Transaction ID লিখুন।");
+      utrEl && utrEl.focus();
+      return;
+    }
+    const settings = getSettings();
+    const phone = cleanPhone(settings.whatsappNumber || settings.supportPhone);
+    if (phone.length < 10) {
+      toast("Admin WhatsApp নম্বর সেট করা নেই। Admin Settings-এ নম্বর দিন।");
+      return;
+    }
+    if (typeof window.pcxSubmitLockedPayment !== "function") {
+      toast("Payment security module লোড হয়নি। পেজ Refresh করে আবার চেষ্টা করুন।");
+      console.error("pcxSubmitLockedPayment is unavailable");
+      return;
+    }
+
+    const id = "PAY_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    const record = {
+      id, type: "Driver Wallet Due", userId: String(driver.id),
+      userName: driver.name || driver.fullName || "",
+      userPhone: driver.phone || driver.mobile || "",
+      amount, utr, status: "Pending", approvalRequired: true,
+      proofMethod: "Screenshot sent manually in WhatsApp; no website upload",
+      createdAt: new Date().toISOString()
+    };
+    const message = [
+      "PUBLIC CAB — DRIVER WALLET PAYMENT",
+      "Payment ID: " + id,
+      "Driver: " + record.userName,
+      "Driver ID: " + record.userId,
+      "Phone: " + record.userPhone,
+      "Amount: ₹" + amount,
+      "UTR / Transaction ID: " + utr,
+      "",
+      "Payment submitted on website. I will attach the payment screenshot manually in this WhatsApp chat. Please verify and approve."
+    ].join("\n");
+
+    let waTab = null;
+    try { waTab = window.open("about:blank", "_blank"); } catch (_) {}
+    try {
+      await window.pcxSubmitLockedPayment(record);
+      if (amountEl) amountEl.value = "";
+      if (utrEl) utrEl.value = "";
+      const waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+      if (waTab && !waTab.closed) waTab.location.href = waUrl;
+      else window.location.href = waUrl;
+      toast("Payment Firebase-এ Pending Approval হিসেবে জমা হয়েছে। WhatsApp-এ Screenshot Gallery থেকে attach করে Send করুন।");
+    } catch (error) {
+      if (waTab && !waTab.closed) waTab.close();
+      console.error("Public Cab wallet payment submit failed:", error);
+      toast("Payment Admin-এ জমা হয়নি: " + (error && error.message ? error.message : String(error)));
+    }
+  }
+
+  window.submitDriverWalletPayment = submitWalletPaymentV4;
+  document.addEventListener("click", function (event) {
+    const button = event.target && event.target.closest
+      ? event.target.closest('button[onclick*="submitDriverWalletPayment"]') : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    submitWalletPaymentV4();
+  }, true);
+})();
+</script>
 
 </body>
 </html>
