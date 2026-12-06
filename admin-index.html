@@ -4277,7 +4277,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
         distanceKm: calculatedKm, category: driverCategory,
         categoryName: serviceType === "ride" ? vConfig.name : serviceType === "parcel" ? "Parcel • " + (driverConfig?.name || driverCategory) : serviceType === "lorry" ? "Lorry / Goods Transport" : "Ambulance",
         serviceType, requestedServiceCategory: selectedCategory, ...specialDetails,
-        fare: fareObj.total, gstAmount: Number(fareObj.gstAmount||0), gstEnabled: !!fareObj.gstEnabled, driverEarnings: Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)-(fareObj.gstPayer==="driver"?Number(fareObj.gstAmount||0):0)), driverPerKmEarnings: Number(calculatedKm||0)>0?Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)-(fareObj.gstPayer==="driver"?Number(fareObj.gstAmount||0):0))/Number(calculatedKm):0, platformFee: Number(fareObj.pFee||0), extraCharge: Number(fareObj.eCharge||0), fixedExtraCharge: Number(fareObj.fixedExtraCharge||0), hiddenExtraPerKm: Number(fareObj.hiddenExtraPerKm||0), hiddenExtraTotal: Number(fareObj.hiddenExtraTotal||0), extraKmFare: Number(fareObj.extraKmFare||0), base3kmFare: Number(fareObj.base3kmFare??fareObj.appliedBase3km??0), appliedPerKm: fareObj.appliedPerKm, appliedBase3km: fareObj.appliedBase3km, farePayer: "Customer", driverCommission: 0, commissionRate: 0, fareBreakdownSnapshot: { totalFare: Number(fareObj.total||0), base3kmFare: Number(fareObj.base3kmFare??fareObj.appliedBase3km??0), extraKmFare: Number(fareObj.extraKmFare||0), extraKmRate: Number(fareObj.appliedPerKm||0), platformFee: Number(fareObj.pFee||0), fixedExtraCharge: Number(fareObj.fixedExtraCharge||0), extraPerKmRate: Number(fareObj.hiddenExtraPerKm||0), extraPerKmTotal: Number(fareObj.hiddenExtraTotal||0), gstEnabled: !!fareObj.gstEnabled, gstType: fareObj.gstType||"percent", gstValue: Number(fareObj.gstValue||0), gstAmount: Number(fareObj.gstAmount||0), gstPayer: fareObj.gstPayer==="driver"?"driver":"customer", preTaxTotal: Number(fareObj.preTaxTotal??fareObj.total??0), feePayer: "Customer", farePayer: "Customer", driverCommission: 0, commissionRate: 0, driverEarnings: Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)), driverPerKmEarnings: Number(calculatedKm||0)>0?Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0))/Number(calculatedKm):0, driverPayoutFormula: "base3kmFare + extraKmFare - driverCommission (platform/extra fees and GST are customer-paid charges)", walletFeeLedgerEnabled: appSettings.showDriverFeeWallet!==false, walletFeeLedgerAmount: (appSettings.showDriverFeeWallet!==false ? Number(fareObj.pFee||0)+Number(fareObj.eCharge||0) : 0), distanceKm: Number(calculatedKm||0), vehicleCategory: driverCategory, locationName: pickupCoords.name||pickupCoords.city||"", locationPin: pickupCoords.postcode||"", savedAt: Date.now() }, locationFareRuleId: fareObj.locationFareRuleId, locationFareRuleName: fareObj.locationFareRuleName, fareLocationBasis: "pickup", fareLocationName: pickupCoords.name||pickupCoords.city||"", pickupPostcode: pickupCoords.postcode||"", pickupCity: pickupCoords.city||"", pickupDistrict: pickupCoords.district||"", fareSnapshotAt: Date.now(),
+        fare: fareObj.total, gstAmount: Number(fareObj.gstAmount||0), gstEnabled: !!fareObj.gstEnabled, driverEarnings: Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)-(fareObj.gstPayer==="driver"?Number(fareObj.gstAmount||0):0)), driverPerKmEarnings: Number(calculatedKm||0)>0?Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)-(fareObj.gstPayer==="driver"?Number(fareObj.gstAmount||0):0))/Number(calculatedKm):0, platformFee: Number(fareObj.pFee||0), extraCharge: Number(fareObj.eCharge||0), fixedExtraCharge: Number(fareObj.fixedExtraCharge||0), hiddenExtraPerKm: Number(fareObj.hiddenExtraPerKm||0), hiddenExtraTotal: Number(fareObj.hiddenExtraTotal||0), extraKmFare: Number(fareObj.extraKmFare||0), base3kmFare: Number(fareObj.base3kmFare??fareObj.appliedBase3km??0), appliedPerKm: fareObj.appliedPerKm, appliedBase3km: fareObj.appliedBase3km, farePayer: "Customer", driverCommission: 0, commissionRate: 0, fareBreakdownSnapshot: { totalFare: Number(fareObj.total||0), base3kmFare: Number(fareObj.base3kmFare??fareObj.appliedBase3km??0), extraKmFare: Number(fareObj.extraKmFare||0), extraKmRate: Number(fareObj.appliedPerKm||0), platformFee: Number(fareObj.pFee||0), fixedExtraCharge: Number(fareObj.fixedExtraCharge||0), extraPerKmRate: Number(fareObj.hiddenExtraPerKm||0), extraPerKmTotal: Number(fareObj.hiddenExtraTotal||0), gstEnabled: !!fareObj.gstEnabled, gstType: fareObj.gstType||"percent", gstValue: Number(fareObj.gstValue||0), gstAmount: Number(fareObj.gstAmount||0), gstPayer: fareObj.gstPayer==="driver"?"driver":"customer", preTaxTotal: Number(fareObj.preTaxTotal??fareObj.total??0), feePayer: "Customer", farePayer: "Customer", driverCommission: 0, commissionRate: 0, driverEarnings: Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0)), driverPerKmEarnings: Number(calculatedKm||0)>0?Math.max(0,Number(fareObj.base3kmFare??0)+Number(fareObj.extraKmFare||0))/Number(calculatedKm):0, driverPayoutFormula: "base3kmFare + extraKmFare - driverCommission (platform/extra fees and GST are customer-paid charges)", walletFeeLedgerEnabled: appSettings.showDriverFeeWallet!==false, walletFeeLedgerAmount: (appSettings.showDriverFeeWallet!==false ? Number(fareObj.pFee||0)+Number(fareObj.eCharge||0)+Number(fareObj.hiddenExtraTotal||0) : 0), distanceKm: Number(calculatedKm||0), vehicleCategory: driverCategory, locationName: pickupCoords.name||pickupCoords.city||"", locationPin: pickupCoords.postcode||"", savedAt: Date.now() }, locationFareRuleId: fareObj.locationFareRuleId, locationFareRuleName: fareObj.locationFareRuleName, fareLocationBasis: "pickup", fareLocationName: pickupCoords.name||pickupCoords.city||"", pickupPostcode: pickupCoords.postcode||"", pickupCity: pickupCoords.city||"", pickupDistrict: pickupCoords.district||"", fareSnapshotAt: Date.now(),
         status: "Pending", driverId: "", driverName: "", driverPhone: "", driverPlate: "", createdAt: new Date().toISOString()
       };
       localStorage.setItem("pc_cust_name", custName); localStorage.setItem("pc_cust_phone", custPhone);
@@ -4575,8 +4575,20 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
     // resize each selected image in-browser, convert to a JPEG data URL capped at 100 KB,
     // then save the data URLs directly in the existing Realtime Database record.
     async function readAndCompressDriverImage(file) {
-      const packed=await pcCompressImageUnder100KB(file,{maxSide:1600});
-      return packed.dataUrl;
+      if(!file || !String(file.type||"").startsWith("image/")) throw new Error("Please select a valid image file.");
+      const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error("Could not read selected image."));reader.onload=e=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Invalid image file."));img.src=e.target.result;};reader.readAsDataURL(file);});
+      const scale=Math.min(1,1000/Math.max(image.naturalWidth||image.width,image.naturalHeight||image.height));
+      const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round((image.naturalWidth||image.width)*scale));canvas.height=Math.max(1,Math.round((image.naturalHeight||image.height)*scale));
+      const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("Canvas image compression is unavailable.");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Image compression failed.")),"image/jpeg",0.70));
+      const store=window.firebase?.storage?.();if(!store)throw new Error("Firebase Storage is not initialized.");
+      const phone=(document.getElementById("drvRegPhone")?.value||"registration").replace(/[^0-9]/g,"");
+      const filename=(file.name||"document").replace(/[^A-Za-z0-9_-]/g,"_").slice(0,40);
+      const ref=store.ref(`driverRegistrations/DRV_${phone}/${Date.now()}_${filename}.jpg`);
+      const progress=document.getElementById("driverUploadProgress");
+      const task=ref.put(blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});
+      const url=await new Promise((resolve,reject)=>task.on("state_changed",snap=>{if(progress){progress.classList.remove("hidden");progress.textContent="Uploading documents… "+Math.round(100*snap.bytesTransferred/Math.max(1,snap.totalBytes))+"%";}},reject,async()=>{try{resolve(await ref.getDownloadURL());}catch(err){reject(err);}}));
+      return url;
     }
 
     async function registerDriver() {
@@ -4650,7 +4662,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
         }));
 
         const totalKB = Math.round(prepared.reduce((n,x)=>n+x.dataUrl.length*0.75,0)/1024);
-        setProgress("ডকুমেন্ট প্রস্তুত — এখন Public Cab সিস্টেমে সেভ হচ্ছে… (প্রায় " + totalKB + " KB)");
+        setProgress("✓ সব ছবি Firebase Storage-এ আপলোড সম্পূর্ণ — এখন রেজিস্ট্রেশন সেভ হচ্ছে…");
         if (submitBtn) submitBtn.textContent = "Saving registration…";
 
         const docs = Object.fromEntries(prepared.map(x => [x.key, x.dataUrl]));
@@ -5116,7 +5128,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
                   <div class="flex justify-between gap-2"><span class="text-gray-200">Driver earning per km (${distance.toFixed(1)} km)</span><b class="text-emerald-300">₹${driverPerKmActual.toFixed(2)}/km</b></div>
                   <p class="text-[9px] text-emerald-100">এই ট্রিপের হিসাব: (Base fare + extra-distance fare − lifetime-zero commission${gstActive&&gstPayer==="driver"?" − driver GST":""}) ÷ recorded trip distance.</p>
                 </div>
-                ${snap.walletFeeLedgerEnabled ? `<p class="text-[10px] text-amber-200">Platform / extra fee wallet ledger: ₹${Number(snap.walletFeeLedgerAmount??(platform+extraTotal)).toFixed(2)} — এটি কমিশন নয়; বর্তমান Driver Wallet fee হিসাব আলাদা করে দেখানো হলো।</p>` : `<p class="text-[10px] text-gray-400">Driver Wallet fee ledger বন্ধ ছিল এই বুকিংয়ের সময়।</p>`}
+                ${snap.walletFeeLedgerEnabled ? `<p class="text-[10px] text-amber-200">Customer-paid company charges (not deducted from driver earning): ₹${Number(snap.walletFeeLedgerAmount??(platform+extraTotal)).toFixed(2)} — এটি কমিশন নয়; বর্তমান Driver Wallet fee হিসাব আলাদা করে দেখানো হলো।</p>` : `<p class="text-[10px] text-gray-400">Driver Wallet fee ledger বন্ধ ছিল এই বুকিংয়ের সময়।</p>`}
               </div>
               </div>
             </details>`;
@@ -5386,7 +5398,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
         return;
       }
       container.innerHTML=list.map(s=>{
-        const catSub=appSettings.serviceCategoryControls?.[s._displayCategory]||{};
+        const catSub=(window.pcGetServiceCategoryControl?window.pcGetServiceCategoryControl(s._displayCategory):(appSettings.serviceCategoryControls?.[s._displayCategory]||{}));
         const categoryRequiresSub=catSub.enabled!==false;
         const accountEnabled=!["Suspended","Blocked","Deactivated","Pending","Unverified","Rejected"].includes(String(s.status||"Pending"));
         const subscribed=(s.isSubscribed===true || s.subscriptionActive===true) && Number(s.subscriptionExpiresAt||0)>Date.now();
@@ -5444,7 +5456,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
 
     function openServiceSubscriptionModal() {
       const cat=allServices[currentServiceId]?.category||"";
-      const plans=appSettings.serviceCategoryControls?.[cat]?.plans||{};
+      const plans=(window.pcGetServiceCategoryControl?window.pcGetServiceCategoryControl(cat):(appSettings.serviceCategoryControls?.[cat]||{})).plans||{};
       const p1=Number(plans[1]??appSettings.sub1Day),p7=Number(plans[7]??appSettings.sub7Day),p30=Number(plans[30]??appSettings.sub30Day);
       document.getElementById("subPrice1").innerText = `₹${p1}`;
       document.getElementById("subPrice7").innerText = `₹${p7}`;
@@ -5458,7 +5470,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
 
     function selectSubPlan(name, price) {
       const srvCategory=allServices[currentServiceId]?.category||"";
-      const servicePlans=appSettings.serviceCategoryControls?.[srvCategory]?.plans||{};
+      const servicePlans=(window.pcGetServiceCategoryControl?window.pcGetServiceCategoryControl(srvCategory):(appSettings.serviceCategoryControls?.[srvCategory]||{})).plans||{};
       const actualPrice = Number(servicePlans[name==="1 Day"?1:name==="7 Days"?7:30] ??
         (name === "1 Day" ? appSettings.sub1Day : name === "7 Days" ? appSettings.sub7Day : appSettings.sub30Day));
       selectedSubPlanObj = { name, price: actualPrice };
@@ -5658,13 +5670,13 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       }).catch(e=>showToast("Category save failed: "+e.message));
     }
     function pcRenderServiceCategorySubscriptionAdmin(){
-      const grid=document.getElementById("admServiceCategorySubGrid");if(!grid)return;
+      const grid=document.getElementById("admServiceCategorySubGrid");if(!grid||grid.contains(document.activeElement))return;
       const categories=["Shop","Mechanic","Hotel / Guest House","Others"];
       const actual=Object.values(allServices||{}).map(x=>x?.category||x?.categoryName).filter(Boolean);
       const cats=[...new Set([...categories,...actual])].filter(x=>x!=="Parcel");
       window.__pcServiceSubCategoryKeys=cats;
       grid.innerHTML=cats.map((cat,i)=>{
-        const cfg=appSettings.serviceCategoryControls?.[cat]||{},p=cfg.plans||{},id="srvPlan"+i;
+        const cfg=(window.pcGetServiceCategoryControl?window.pcGetServiceCategoryControl(cat):(appSettings.serviceCategoryControls?.[cat]||{})),p=cfg.plans||{},id="srvPlan"+i;
         return `<div class="rounded-xl border-2 border-slate-200 bg-white p-3 space-y-3">
           <strong class="block text-sm text-slate-900">${safeText(cat)}</strong>
           <label class="flex items-center justify-between text-xs font-extrabold text-emerald-800">Subscription ON / OFF<input type="checkbox" id="${id}_on" ${cfg.enabled===false?"":"checked"}/></label>
@@ -6017,8 +6029,8 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       // Per-category Service Provider subscription plans (Parcel is intentionally excluded).
       const serviceCats=[...new Set(["Shop","Mechanic","Hotel / Guest House","Others",...Object.values(allServices||{}).map(x=>x.category).filter(Boolean)])].filter(x=>x!=="Parcel");
       const srvGrid=document.getElementById("admServiceCategorySubGrid");
-      if(srvGrid)srvGrid.innerHTML=serviceCats.map((cat,index)=>{
-        const cfg=appSettings.serviceCategoryControls?.[cat]||{};
+      if(srvGrid&&!srvGrid.contains(document.activeElement))srvGrid.innerHTML=serviceCats.map((cat,index)=>{
+        const cfg=(window.pcGetServiceCategoryControl?window.pcGetServiceCategoryControl(cat):(appSettings.serviceCategoryControls?.[cat]||{}));
         const plans=cfg.plans||{};
         const key="srvPlan"+index;
         return `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
@@ -7525,7 +7537,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
         // Firebase settings listener applies the same selected theme on every connected device.
         applyPublicCabTheme(Number(appSettings.themeIndex)||0);
         startPcThemeRotation();
-        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
+        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden") && !document.querySelector("#adminPanelWrapper [data-pc-editing=\"1\"]") && !(document.activeElement && document.activeElement.matches("input,textarea,select") && document.activeElement.closest("#adminPanelWrapper"))) renderAdminDashboard();
       });
 
       // Authoritative global theme channel: direct listener avoids stale/local-only theme state.
@@ -7563,14 +7575,14 @@ Note: Pickup OTP / PIN is not included in this message.`;
       db.ref("customers").on("value", snap => {
         allCustomers = snap.val() || {};
         renderCustomerReferralWallet();
-        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
+        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden") && !document.querySelector("#adminPanelWrapper [data-pc-editing=\"1\"]") && !(document.activeElement && document.activeElement.matches("input,textarea,select") && document.activeElement.closest("#adminPanelWrapper"))) renderAdminDashboard();
       });
 
       // Drivers Sync
       db.ref("drivers").on("value", snap => {
         allDrivers = snap.val() || {};
         if (currentDriverId) { renderDriverDashboard(); pcRefreshDriverGroupLink(); if(allDrivers[currentDriverId]?.isOnline && allDrivers[currentDriverId]?.status === "Verified") startDriverLocationTracking(); }
-        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
+        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden") && !document.querySelector("#adminPanelWrapper [data-pc-editing=\"1\"]") && !(document.activeElement && document.activeElement.matches("input,textarea,select") && document.activeElement.closest("#adminPanelWrapper"))) renderAdminDashboard();
       });
 
       // Bookings Sync (Triggers Loud Sound for Online Driver when new booking arrives)
@@ -7595,7 +7607,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
         }
         renderLiveCustomerRide();
         if (currentDriverId) renderDriverDashboard();
-        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
+        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden") && !document.querySelector("#adminPanelWrapper [data-pc-editing=\"1\"]") && !(document.activeElement && document.activeElement.matches("input,textarea,select") && document.activeElement.closest("#adminPanelWrapper"))) renderAdminDashboard();
       });
 
       // Service Providers Sync
@@ -7605,14 +7617,14 @@ Note: Pickup OTP / PIN is not included in this message.`;
         allServices = snap.val() || {};
         pcCleanupExplicitDemoServiceRecords(allServices);
         renderServiceProvidersList();
-        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
+        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden") && !document.querySelector("#adminPanelWrapper [data-pc-editing=\"1\"]") && !(document.activeElement && document.activeElement.matches("input,textarea,select") && document.activeElement.closest("#adminPanelWrapper"))) renderAdminDashboard();
       });
 
       // Partners Sync
       db.ref("partners").on("value", snap => {
         allPartners = snap.val() || {};
         if (currentPartnerId) renderPartnerDashboard();
-        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
+        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden") && !document.querySelector("#adminPanelWrapper [data-pc-editing=\"1\"]") && !(document.activeElement && document.activeElement.matches("input,textarea,select") && document.activeElement.closest("#adminPanelWrapper"))) renderAdminDashboard();
       });
 
       // Payments Sync
@@ -7620,7 +7632,7 @@ Note: Pickup OTP / PIN is not included in this message.`;
         allPayments = snap.val() || {};
         renderReferralPayoutHistory("driver", currentDriverId);
         renderCustomerReferralWallet();
-        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden")) renderAdminDashboard();
+        if (!document.getElementById("adminPanelWrapper").classList.contains("hidden") && !document.querySelector("#adminPanelWrapper [data-pc-editing=\"1\"]") && !(document.activeElement && document.activeElement.matches("input,textarea,select") && document.activeElement.closest("#adminPanelWrapper"))) renderAdminDashboard();
       });
     }
 
@@ -8464,12 +8476,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     return driver?{role:'Driver',record:window.allDrivers[window.currentDriverId],driver:true}:customer?{role:'Customer',record:window.allBookings[window.activeCustomerBookingId],driver:false}:null;
   }
   function gpsMessage(done){
-    const ctx=activeRole(); if(!ctx){done('Emergency help needed.');return;}
-    const b=ctx.record||{}; const name=ctx.driver?(b.name||b.fullName||'Driver'):(b.customerName||b.name||'Customer');
-    const phone=ctx.driver?(b.phone||b.mobile||''):(b.customerPhone||b.phone||'');
-    const base=`HELP NEEDED\nName: ${name}\nRole: ${ctx.role}\nPhone: ${phone}`;
-    if(!navigator.geolocation){done(base+'\nLive location unavailable on this device.');return;}
-    navigator.geolocation.getCurrentPosition(p=>done(base+`\nCurrent location: https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`),()=>done(base+'\nCould not access current GPS location.'),{enableHighAccuracy:true,timeout:7000,maximumAge:5000});
+    const ctx=activeRole();
+    const b=ctx?.record||{};
+    const name=ctx?(ctx.driver?(b.name||b.fullName||"Driver"):(b.customerName||b.name||"Customer")):"User";
+    const phone=ctx?(ctx.driver?(b.phone||b.mobile||""):(b.customerPhone||b.phone||"")):"";
+    const base=`🚨 জরুরি সাহায্য প্রয়োজন / EMERGENCY HELP / आपातकालीन सहायता\nনাম / Name / नाम: ${name}\nফোন / Phone / फ़ोन: ${phone||"উপলব্ধ নয় / Not available / उपलब्ध नहीं"}\nভূমিকা / Role / भूमिका: ${ctx?.role||"User"}`;
+    if(!navigator.geolocation){done(base+"\nলোকেশন পাওয়া যায়নি / Location unavailable / स्थान उपलब्ध नहीं");return;}
+    navigator.geolocation.getCurrentPosition(p=>{const map=`https://www.google.com/maps/search/?api=1&query=${p.coords.latitude},${p.coords.longitude}`;done(base+`\nবর্তমান লোকেশন / Current location / वर्तमान स्थान: ${map}\nদয়া করে দ্রুত সাহায্য করুন / Please help immediately / कृपया तुरंत सहायता करें`);},()=>done(base+"\nGPS অনুমতি/লোকেশন পাওয়া যায়নি / GPS permission or location unavailable / GPS अनुमति या स्थान उपलब्ध नहीं"),{enableHighAccuracy:true,timeout:12000,maximumAge:0});
   }
   function emergencyBar(ctx){
     let el=$('pcEmergencyQuickActions'); if(!el){el=document.createElement('div');el.id='pcEmergencyQuickActions';el.style.cssText='position:relative;z-index:30;display:flex;gap:8px;align-items:center;justify-content:center;padding:7px;margin:8px 0;border:1px solid #ef4444;border-radius:12px;background:#fff7ed';}
@@ -8582,7 +8595,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       var feeEl = el("calcFeeBreakdown");
       var totalEl = el("calcTotalFareText");
       if (feeEl) feeEl.textContent = "₹" + newFee.toFixed(2).replace(/\.00$/,"");
-      if (totalEl) totalEl.textContent = "₹" + Math.max(0,total-newFee).toFixed(2).replace(/\.00$/,"");
+      if (totalEl) totalEl.textContent = "₹" + Math.max(0,total).toFixed(2).replace(/\.00$/,"");
       return result;
     };
     wrappedFare.__pcxWrapped = true;
@@ -8740,12 +8753,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   function locationText(done){
     const u=profileDetails();
-    const base=`PUBLIC CAB EMERGENCY\nName: ${u.name}\nPhone: ${u.phone || 'Not available'}${u.bookingId?'\nBooking ID: '+u.bookingId:''}`;
-    if(!navigator.geolocation){done(base+'\nCurrent location: unavailable');return;}
-    navigator.geolocation.getCurrentPosition(pos=>{
-      const lat=pos.coords.latitude, lon=pos.coords.longitude;
-      done(base+`\nCurrent location: https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`);
-    },()=>done(base+'\nCurrent location: GPS permission/location unavailable'),{enableHighAccuracy:true,timeout:12000,maximumAge:5000});
+    const base=`🚨 জরুরি সাহায্য প্রয়োজন / EMERGENCY HELP / आपातकालीन सहायता\nনাম / Name / नाम: ${u.name}\nফোন / Phone / फ़ोन: ${u.phone||"উপলব্ধ নয় / Not available / उपलब्ध नहीं"}${u.bookingId?"\nরাইড আইডি / Ride ID / राइड आईडी: "+u.bookingId:""}`;
+    if(!navigator.geolocation){done(base+"\nলোকেশন পাওয়া যায়নি / Location unavailable / स्थान उपलब्ध नहीं");return;}
+    navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude,map=`https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;done(base+`\nবর্তমান লোকেশন / Current location / वर्तमान स्थान: ${map}\nদয়া করে দ্রুত সাহায্য করুন / Please help immediately / कृपया तुरंत सहायता करें`);},()=>done(base+"\nGPS অনুমতি/লোকেশন পাওয়া যায়নি / GPS permission or location unavailable / GPS अनुमति या स्थान उपलब्ध नहीं"),{enableHighAccuracy:true,timeout:12000,maximumAge:0});
   }
   function makeEmergencyCard(){
     let el=$('pcEmergencyQuickActions') || $('custAlwaysOnSOS');
@@ -9364,6 +9374,161 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     event.stopImmediatePropagation();
     submitWalletPaymentV4();
   }, true);
+})();
+</script>
+
+<script id="pcSafeCategoryUploadEmergencyPatchV1">
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const dbx=()=>window.db||(typeof db!=="undefined"?db:null);
+  const toast=m=>{if(typeof window.showToast==="function")window.showToast(m);else if(typeof window.notify==="function")window.notify(m);else alert(m);};
+  // Keep human-readable category labels in the UI; only Firebase object keys are normalized.
+  window.pcServiceCategoryStorageKey=function(label){
+    return String(label??"").normalize("NFKC").trim().replace(/[.#$\/\[\]]/g,"_").replace(/\s+/g,"_").replace(/[^A-Za-z0-9_-]/g,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,"")||"category";
+  };
+  window.pcGetServiceCategoryControl=function(label){
+    const all=window.appSettings?.serviceCategoryControls||{};
+    const safe=window.pcServiceCategoryStorageKey(label);
+    return all[label]||all[safe]||{};
+  };
+  window.saveServiceCategorySubscriptions=async function(){
+    const database=dbx(); if(!database)throw new Error("Firebase database is not ready.");
+    const cats=window.__pcServiceSubCategoryKeys||[];
+    const existing=window.appSettings?.serviceCategoryControls||{};
+    const controls={};
+    // Migrate any legacy safe entries and preserve unrelated category plans.
+    Object.entries(existing).forEach(([k,v])=>{const key=window.pcServiceCategoryStorageKey(k);controls[key]=v;});
+    cats.forEach((cat,index)=>{
+      const id="srvPlan"+index, old=window.pcGetServiceCategoryControl(cat)||{};
+      const read=suffix=>{const e=$(id+"_"+suffix);return e?Math.max(0,Number(e.value)||0):Math.max(0,Number(old.plans?.[suffix])||0);};
+      controls[window.pcServiceCategoryStorageKey(cat)]={...old,displayName:String(cat),enabled:!!($(id+"_on")&&$(id+"_on").checked),plans:{1:read("1"),7:read("7"),30:read("30")}};
+    });
+    await database.ref("settings/serviceCategoryControls").set(controls);
+    window.appSettings=window.appSettings||{};window.appSettings.serviceCategoryControls=controls;
+    if(typeof window.renderServiceProvidersList==="function")window.renderServiceProvidersList();
+    toast("Service provider category plans saved successfully.");
+  };
+  // Canvas compression + Firebase Storage upload. The existing registration flow stores the returned
+  // download URL in its established profilePhotoUrl/documents fields before writing the DB record.
+  window.readAndCompressDriverImage=async function(file,_maxSide=1000,_quality=.7){
+    if(!file)throw new Error("A registration image is missing.");
+    if(!String(file.type||"").startsWith("image/"))throw new Error("Please select an image file.");
+    const image=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(u);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(u);reject(new Error("Could not read selected image."));};img.src=u;});
+    const scale=Math.min(1,1000/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("Image compression is unavailable in this browser.");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Image compression failed.")),"image/jpeg",.70));
+    const storage=window.firebase?.storage?.();if(!storage)throw new Error("Firebase Storage is not initialized.");
+    const driverId=String(window.currentRegistrationDriverId||$("drvRegPhone")?.value||"registration").replace(/[^A-Za-z0-9_-]/g,"_");
+    const field=(file.name||"document").replace(/[^A-Za-z0-9_-]/g,"_").slice(0,40);
+    const ref=storage.ref("driverRegistrations/"+driverId+"/"+Date.now()+"_"+field+".jpg");
+    const progress=$("driverUploadProgress");
+    const task=ref.put(blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});
+    const url=await new Promise((resolve,reject)=>task.on("state_changed",s=>{if(progress){progress.classList.remove("hidden");progress.textContent="Uploading registration documents… "+Math.round(100*s.bytesTransferred/Math.max(1,s.totalBytes))+"%";}},reject,async()=>{try{resolve(await ref.getDownloadURL());}catch(e){reject(e);}}));
+    return url;
+  };
+  // Driver ledger wording: fees are customer-paid company charges, never driver deductions.
+  function renderDriverWalletRideLedger(){
+    const wallet=$("drvTab_wallet");if(!wallet)return;
+    let card=$("pcDriverWalletRideLedger");
+    if(!card){card=document.createElement("section");card.id="pcDriverWalletRideLedger";card.className="rounded-2xl border border-sky-300 bg-slate-900 text-white p-3 space-y-2";const fee=$("driverFeeWalletCard");if(fee&&fee.parentNode===wallet)fee.insertAdjacentElement("afterend",card);else wallet.appendChild(card);}
+    const id=window.currentDriverId||(typeof currentDriverId!=="undefined"?currentDriverId:"");
+    const bookings=window.allBookings||(typeof allBookings!=="undefined"?allBookings:{});
+    const rows=Object.entries(bookings||{}).filter(([key,b])=>b&&String(b.driverId||"")===String(id)&&String(b.status||"").toLowerCase()==="completed").sort((a,b)=>String(b[1].completedAt||b[1].createdAt||"").localeCompare(String(a[1].completedAt||a[1].createdAt||""))).slice(0,20);
+    const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    card.innerHTML=`<h4 class="font-extrabold text-sm text-emerald-300">প্রতি রাইডের হিসাব / Ride-wise company charge record</h4><p class="text-[10px] text-slate-300">নিচের Platform Fee ও Extra Charge কাস্টমারের ভাড়ার অংশ। এগুলো ড্রাইভারের Ride Earning থেকে কাটা হয়নি।</p>${rows.length?rows.map(([key,b])=>{const f=b.fareBreakdownSnapshot||{},platform=Number(f.platformFee??b.platformFee??0),fixed=Number(f.fixedExtraCharge??b.fixedExtraCharge??0),perKm=Number(f.extraPerKmTotal??b.hiddenExtraTotal??0),total=platform+fixed+perKm;return `<div class="border-t border-white/15 pt-2 text-xs space-y-1"><div class="flex justify-between gap-2"><b>${esc(b.pickup||"Pickup")} → ${esc(b.drop||"Drop")}</b><b>₹${Number(b.finalFare??b.fare??f.totalFare??0).toFixed(2)}</b></div><div class="flex justify-between"><span>Customer-paid Platform Fee</span><b>₹${platform.toFixed(2)}</b></div><div class="flex justify-between"><span>Customer-paid Fixed Extra</span><b>₹${fixed.toFixed(2)}</b></div><div class="flex justify-between"><span>Customer-paid Extra / km (${Number(f.extraPerKmRate??b.hiddenExtraPerKm??0).toFixed(2)} × ${Number(f.distanceKm??b.distanceKm??0).toFixed(1)} km)</span><b>₹${perKm.toFixed(2)}</b></div><div class="flex justify-between text-amber-200"><span>Company charge record (not driver deduction)</span><b>₹${total.toFixed(2)}</b></div><div class="text-[10px] text-emerald-200">Driver commission: 0% • Driver earning remains separate</div></div>`;}).join(""):'<p class="text-xs text-slate-300">Completed ride records will appear here.</p>'}`;
+  }
+  function refreshWalletLedger(){renderDriverWalletRideLedger();}
+  document.addEventListener("DOMContentLoaded",()=>{
+    refreshWalletLedger();
+    const root=$("driverDashboardView");if(root&&window.MutationObserver){new MutationObserver(ms=>{const ledger=$("pcDriverWalletRideLedger");if(ms.some(m=>!ledger||!(ledger===m.target||ledger.contains(m.target))))refreshWalletLedger();}).observe(root,{childList:true,subtree:true});}
+  });
+  window.addEventListener("load",refreshWalletLedger);
+  setTimeout(refreshWalletLedger,1200);
+})();
+</script>\n
+
+<script id="pcFinalSafeServiceCategorySaveV2">
+(function () {
+  "use strict";
+  function settingsRef() {
+    try { if (typeof appSettings !== "undefined" && appSettings) return appSettings; } catch (_) {}
+    window.appSettings = window.appSettings || {};
+    return window.appSettings;
+  }
+  function databaseRef() {
+    try { if (typeof db !== "undefined" && db) return db; } catch (_) {}
+    return window.db || null;
+  }
+  function categoryKey(label) {
+    // Firebase Realtime Database forbids . # $ / [ ]; keep readable label separately.
+    var key = String(label == null ? "" : label).normalize("NFKC").trim()
+      .replace(/[.#$\/\[\]]/g, "_")
+      .replace(/\s+/g, "_")
+      .replace(/[^A-Za-z0-9_-]/g, "_")
+      .replace(/_+/g, "_").replace(/^_+|_+$/g, "");
+    return key || "category";
+  }
+  function getCategoryControl(label) {
+    var controls = settingsRef().serviceCategoryControls || {};
+    var safe = categoryKey(label);
+    return controls[label] || controls[safe] || {};
+  }
+  window.pcServiceCategoryStorageKey = categoryKey;
+  window.pcGetServiceCategoryControl = getCategoryControl;
+  window.saveServiceCategorySubscriptions = async function () {
+    var database = databaseRef();
+    if (!database || typeof database.ref !== "function") {
+      var msg = "Firebase Database is not ready. Please reload and try again.";
+      if (typeof window.showToast === "function") window.showToast(msg); else alert(msg);
+      return;
+    }
+    var settings = settingsRef();
+    var cats = Array.isArray(window.__pcServiceSubCategoryKeys) ? window.__pcServiceSubCategoryKeys : [];
+    var existing = settings.serviceCategoryControls || {};
+    var controls = {};
+    // Preserve existing entries while migrating every category key to Firebase-safe form.
+    Object.keys(existing).forEach(function (oldKey) {
+      var safe = categoryKey(oldKey);
+      if (!Object.prototype.hasOwnProperty.call(controls, safe)) controls[safe] = existing[oldKey];
+    });
+    cats.forEach(function (label, index) {
+      var id = "srvPlan" + index;
+      var previous = getCategoryControl(label) || {};
+      function read(suffix) {
+        var input = document.getElementById(id + "_" + suffix);
+        var fallback = previous.plans && previous.plans[suffix] != null ? previous.plans[suffix] : 0;
+        var value = input ? Number(input.value) : Number(fallback);
+        return Number.isFinite(value) ? Math.max(0, value) : 0;
+      }
+      var checkbox = document.getElementById(id + "_on");
+      controls[categoryKey(label)] = {
+        displayName: String(label),
+        enabled: checkbox ? checkbox.checked === true : previous.enabled !== false,
+        plans: { "1": read("1"), "7": read("7"), "30": read("30") }
+      };
+    });
+    try {
+      await database.ref("settings/serviceCategoryControls").set(controls);
+      settings.serviceCategoryControls = controls;
+      window.appSettings = settings;
+      if (typeof window.showToast === "function") window.showToast("Service Provider Category Plans saved successfully.");
+      else if (typeof window.notify === "function") window.notify("Service Provider Category Plans saved successfully.");
+      // Do not rebuild the grid while an input inside it has focus; this protects in-progress edits.
+      var grid = document.getElementById("admServiceCategorySubGrid");
+      if (grid && !grid.contains(document.activeElement) && typeof window.renderServiceProvidersList === "function") {
+        window.renderServiceProvidersList();
+      }
+    } catch (error) {
+      console.error("Service category plans save failed:", error);
+      var errorMessage = "Category plans save failed: " + (error && error.message ? error.message : String(error));
+      if (typeof window.showToast === "function") window.showToast(errorMessage);
+      else if (typeof window.notify === "function") window.notify(errorMessage);
+      else alert(errorMessage);
+    }
+  };
 })();
 </script>
 
