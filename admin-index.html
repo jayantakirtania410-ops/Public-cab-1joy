@@ -6986,7 +6986,12 @@ Note: Pickup OTP / PIN is not included in this message.`;
       await db.ref(`payments/${payId}`).update({status:"Approved",approvedAt:new Date(now).toISOString()});
       if(p.type==="Driver Subscription"){await db.ref(`drivers/${p.userId}`).update({subscriptionActive:true,subscriptionStartedAt:now,subscriptionExpiresAt:expiry,subscriptionPlanDays:days,isOnline:false,subscriptionUpdatedAt:now});}
       else if(String(p.userId).startsWith("SRV_")){await db.ref(`serviceProviders/${p.userId}`).update({isSubscribed:true,subscriptionActive:true,subscriptionStartedAt:now,subscriptionExpiresAt:expiry,subscriptionPlanDays:days,subscriptionUpdatedAt:now});}
-      else if(String(p.type||"").toLowerCase().includes("wallet") || String(p.userId).startsWith("DRV_")){await db.ref(`drivers/${p.userId}`).update({platformFeeDue:0,extraChargeDue:0,driverCommissionDue:0});}
+      else if(String(p.type||"").toLowerCase().includes("wallet") || String(p.userId).startsWith("DRV_")){
+        const ds=await db.ref(`drivers/${p.userId}`).once('value'),d=ds.val()||{};
+        const due=Math.max(0,Number(d.platformFeeDue||0)+Number(d.extraChargeDue||0)+Number(d.driverCommissionDue||0)-Number(d.driverWalletPayoutCredit||0));
+        if(Number(p.amount||0)+0.005<due)throw new Error('সম্পূর্ণ Total Payable Due পরিশোধ হয়নি। বাকি ₹'+due.toFixed(2)+'; পূর্ণ পেমেন্টের পরেই Wallet Zero হবে।');
+        await db.ref(`drivers/${p.userId}`).update({platformFeeDue:0,extraChargeDue:0,driverCommissionDue:0,driverWalletPayoutCredit:0,isOnline:false,online:false,walletLimitReachedAt:null});
+      }
       showToast("Payment approved. Subscription expiry has been recorded.");
     }
 
@@ -9604,8 +9609,15 @@ async function approvePayment(id){
   const updates={};updates["payments/"+id+"/status"]="Approved";updates["payments/"+id+"/approvedAt"]=new Date().toISOString();updates["payments/"+id+"/approvedBy"]="admin";
   if(fresh.type==="Driver Wallet Due"||String(fresh.type||"").toLowerCase().includes("wallet")){
    const driverSnap=await db.ref("drivers/"+fresh.userId).once("value"),d=driverSnap.val()||{};
+   const due=Math.max(0,Number(d.platformFeeDue||0)+Number(d.extraChargeDue||0)+Number(d.driverCommissionDue||0)-Number(d.driverWalletPayoutCredit||0));
+   if(Number(fresh.amount||0)+0.005<due)throw Error("সম্পূর্ণ Total Payable Due পরিশোধ হয়নি। বাকি ₹"+due.toFixed(2)+"; পূর্ণ পেমেন্টের পরেই Wallet Zero হবে।");
    updates["drivers/"+fresh.userId+"/platformFeeDue"]=0;
    updates["drivers/"+fresh.userId+"/extraChargeDue"]=0;
+   updates["drivers/"+fresh.userId+"/driverCommissionDue"]=0;
+   updates["drivers/"+fresh.userId+"/driverWalletPayoutCredit"]=0;
+   updates["drivers/"+fresh.userId+"/isOnline"]=false;
+   updates["drivers/"+fresh.userId+"/online"]=false;
+   updates["drivers/"+fresh.userId+"/walletLimitReachedAt"]=null;
   }else if(fresh.type==="Driver Subscription"){
    const now=Date.now(),days=Math.max(1,Number(fresh.planDays||30));
    updates["drivers/"+fresh.userId+"/subscriptionActive"]=true;
@@ -9933,7 +9945,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 
 
-</head><body><h2>Public Cab — Driver & Customer Suggestions</h2><table><thead><tr><th>Photo</th><th>Role</th><th>Name</th><th>Phone / Address</th><th>Message</th><th>Date</th><th>Status</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);};
+</head><body><h2>Public Cab — Driver & Customer Suggestions</h2><table><thead><tr><th>Photo</th><th>Role</th><th>Name</th><th>Phone / Address</th><th>Message</th><th>Date</th><th>Status</th></tr></thead><tbody>${body}</tbody></table><script>window.onload=()=>window.print()<\/script>
+<style id="pc-admin-finance-contrast-fix-v1">
+#admTab_driverFinance{color:#183247}#admTab_driverFinance .bg-white,#admTab_driverFinance .bg-slate-50{color:#183247!important}#admTab_driverFinance input,#admTab_driverFinance textarea,#admTab_driverFinance select{background:#fff!important;color:#172b3a!important;border-color:#94a3b8!important}#admTab_driverFinance label,#admTab_driverFinance p,#admTab_driverFinance span{color:inherit}#admTab_driverFinance button{color:inherit} @media(prefers-color-scheme:dark){#admTab_driverFinance .bg-white,#admTab_driverFinance .bg-slate-50{background:#fff!important;color:#183247!important}}
+</style>
+</body></html>`);};
 })();
 </script>
 
@@ -10116,7 +10132,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(action==='verify'){if(type==='claim'&&!r.whatsappHandoffStarted&&!r.proofUrl)throw Error('WhatsApp claim record পাওয়া যায়নি।');await ref.update({status:'Verified',verifiedAt:new Date().toISOString(),updatedAt:new Date().toISOString(),timeline:addStatus(r,'Verified',adminId)});toast(type==='claim'?'Claim marked verified. Confirm documents received in WhatsApp before approval.':'Documents verified.');}
     else if(action==='approve'){if(r.status!=='Verified')throw Error('প্রথমে PDF ও ডকুমেন্ট Verify করুন।');const amount=Number($('pcAdminAmt_'+id)?.value||0);if(!(amount>0))throw Error('Approved amount লিখুন।');if(type==='withdraw'&&amount>Number(r.amount||0))throw Error('Approved amount requested amount-এর বেশি হতে পারবে না।');await ref.update({status:'Approved',approvedAmount:amount,approvedAt:new Date().toISOString(),updatedAt:new Date().toISOString(),timeline:addStatus(r,'Approved',adminId)});toast('Request approved with amount '+money(amount));}
     else if(action==='paid'){if(r.status!=='Approved')throw Error('প্রথমে Request Approve করুন।');const amount=Number(r.approvedAmount||0);if(!(amount>0))throw Error('আগে Verify করে Approved Amount দিন।');if(type==='withdraw'){
-      const dr=db.ref('drivers/'+r.driverId);const tx=await dr.transaction(d=>{if(!d)return;if(d.paidEmergencyWithdrawals&&d.paidEmergencyWithdrawals[id])return;const bal=Number(d.emergencySavingsBalance||0);if(bal<amount)return;const paidAt=new Date().toISOString();d.emergencySavingsBalance=Math.round((bal-amount)*100)/100;d.driverWalletPayoutCredit=Math.round((Number(d.driverWalletPayoutCredit||0)+amount)*100)/100;d.paidEmergencyWithdrawals=d.paidEmergencyWithdrawals||{};d.paidEmergencyWithdrawals[id]={amount,walletCredit:amount,paidAt};return d;});if(!tx.committed){const cur=(tx.snapshot&&tx.snapshot.val())||{};if(!(cur.paidEmergencyWithdrawals&&cur.paidEmergencyWithdrawals[id]))throw Error('Emergency Fund balance অপর্যাপ্ত অথবা payment update হয়নি।');}
+      const dr=db.ref('drivers/'+r.driverId);const tx=await dr.transaction(d=>{if(!d)return;if(d.paidEmergencyWithdrawals&&d.paidEmergencyWithdrawals[id])return;const bal=Number(d.emergencySavingsBalance||0);if(bal<amount)return;const paidAt=new Date().toISOString();d.emergencySavingsBalance=Math.round((bal-amount)*100)/100;d.totalEarned=Math.max(0,Math.round((Number(d.totalEarned||0)-amount)*100)/100);d.driverWalletPayoutCredit=Math.round((Number(d.driverWalletPayoutCredit||0)+amount)*100)/100;d.paidEmergencyWithdrawals=d.paidEmergencyWithdrawals||{};d.paidEmergencyWithdrawals[id]={amount,walletCredit:amount,totalEarnedDebited:amount,paidAt};return d;});if(!tx.committed){const cur=(tx.snapshot&&tx.snapshot.val())||{};if(!(cur.paidEmergencyWithdrawals&&cur.paidEmergencyWithdrawals[id]))throw Error('Emergency Fund balance অপর্যাপ্ত অথবা payment update হয়নি।');}
     }
     const fresh=(await ref.once('value')).val()||r;await ref.update({status:'Paid',paidAmount:amount,paidAt:new Date().toISOString(),updatedAt:new Date().toISOString(),timeline:addStatus(fresh,'Paid',adminId)});toast('Marked Paid. Driver status updated.');}
     else if(action==='reject'){const reason=prompt('Rejection reason (optional):')||'';await ref.update({status:'Rejected',rejectionReason:reason,rejectedAt:new Date().toISOString(),updatedAt:new Date().toISOString(),timeline:addStatus(r,'Rejected',adminId)});toast('Request rejected.');}
