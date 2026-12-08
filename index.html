@@ -12357,21 +12357,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     const lim=Math.max(0,Number(settings().driverWalletLimit||29));
     const heading=fee.querySelector('h4'); if(heading)heading.textContent=`${lim} Taka Wallet`;
     const badge=$('drvWalletLimitBadge'); if(badge)badge.textContent=`Limit: ${money(lim)}`;
-    let commission=$('pcDriverCommissionDue');
-    if(!commission){
-      const grid=fee.querySelector('.grid.grid-cols-2');
-      if(grid){ commission=document.createElement('div'); commission.id='pcDriverCommissionDue'; commission.className='rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-3 py-2 flex items-center justify-between gap-2 text-xs'; commission.innerHTML='<span class="text-gray-300">Driver Commission Due</span><strong class="text-emerald-300">₹0.00</strong>'; grid.insertAdjacentElement('afterend',commission); }
-    }
-    let payoutCredit=$('pcDriverWalletPayoutCredit');
-    if(!payoutCredit){
-      payoutCredit=document.createElement('div');
-      payoutCredit.id='pcDriverWalletPayoutCredit';
-      payoutCredit.className='rounded-xl border border-sky-300/40 bg-sky-500/10 px-3 py-2 flex items-center justify-between gap-2 text-xs';
-      payoutCredit.innerHTML='<span class="text-gray-300">Emergency Fund Payout Credit</span><strong class="text-sky-300">₹0.00</strong>';
-      const commissionNode=$('pcDriverCommissionDue');
-      if(commissionNode)commissionNode.insertAdjacentElement('afterend',payoutCredit);
-      else fee.appendChild(payoutCredit);
-    }
+    // Commission and emergency payout adjustments are included in Total Payable Due only.
+    $('pcDriverCommissionDue')?.remove();
+    $('pcDriverWalletPayoutCredit')?.remove();
     let cards=$('pcDriverEmergencyClaimCards');
     if(!cards){
       cards=document.createElement('div'); cards.id='pcDriverEmergencyClaimCards'; cards.className='grid grid-cols-1 md:grid-cols-2 gap-3 mt-3';
@@ -12379,14 +12367,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
        <section class="pc-finance-card pc-savings-card">
         <div class="pc-finance-head"><div class="pc-finance-title"><span class="pc-finance-icon">🛡️</span><h4>Driver Emergency Savings Wallet</h4></div><span class="pc-finance-tag pc-tag-mint">Commission Savings</span></div>
         <p class="pc-finance-label">Savings Balance</p>
-        <div class="pc-finance-balance-row"><strong id="pcEmergencyBalance" class="pc-finance-balance">₹0.00</strong><button type="button" onclick="pcOpenEmergencyWithdraw()" class="pc-finance-action pc-withdraw-action"><i class="fas fa-wallet mr-1"></i> Withdraw Request</button></div>
+        <div class="pc-finance-balance-row"><strong id="pcEmergencyBalance" class="pc-finance-balance">₹0.00</strong><div class="flex items-center gap-1.5"><button type="button" onclick="pcOpenEmergencyWithdraw()" class="pc-finance-action pc-withdraw-action"><i class="fas fa-wallet mr-1"></i> Withdraw</button><button type="button" onclick="pcOpenFinanceWhatsApp('withdrawal')" aria-label="WhatsApp withdrawal proof" title="WhatsApp" class="rounded-xl bg-[#25D366] px-3 py-2.5 text-white text-sm font-bold"><i class="fab fa-whatsapp"></i></button></div></div>
         <p class="pc-finance-description">প্রতিটি Completed Ride-এর কমিশন এখানে জমা হবে। Withdraw করতে কারণ লিখুন। প্রয়োজনীয় প্রমাণপত্র WhatsApp Fund Withdrawal Group-এ সরাসরি পাঠান; সিস্টেমে ফাইল আপলোড হবে না। Admin যাচাই করে পেমেন্ট করবে।</p>
         <div class="pc-status-panel"><h5><i class="fas fa-list-check mr-1"></i> Withdrawal Status</h5><div id="pcEmergencyWithdrawStatus" class="pc-status-list"><p class="pc-empty-status">কোনো Withdrawal Request নেই।</p></div></div>
        </section>
        <section class="pc-finance-card pc-claim-card">
         <div class="pc-finance-head"><div class="pc-finance-title"><span class="pc-finance-icon">🚑</span><h4>Public Cab Fund Support</h4></div><span class="pc-finance-tag pc-tag-peach">Public Cab Fund</span></div>
         <p class="pc-finance-description pc-claim-description">প্রয়োজনীয় প্রমাণ WhatsApp-এ সরাসরি পাঠান। কোনো PDF/ফাইল সিস্টেমে আপলোড হবে না; WhatsApp-এ নিজে ডকুমেন্ট সংযুক্ত করে Send করুন।</p>
-        <button type="button" onclick="pcOpenAccidentClaim()" class="pc-finance-action pc-claim-action"><i class="fab fa-whatsapp mr-1"></i> Send Claim via WhatsApp</button>
+        <div class="flex items-center gap-2"><button type="button" onclick="pcOpenAccidentClaim()" class="pc-finance-action pc-claim-action flex-1"><i class="fab fa-whatsapp mr-1"></i> Send Claim via WhatsApp</button><button type="button" onclick="pcOpenFinanceWhatsApp('claim')" aria-label="WhatsApp claim" title="WhatsApp" class="rounded-xl bg-[#25D366] px-4 py-3 text-white"><i class="fab fa-whatsapp"></i></button></div><p class="mt-2 text-[11px] font-semibold text-amber-800">এটি Public Cab কোম্পানির তহবিল থেকে সহায়তা; কোনো Insurance নয়।</p>
         <div class="pc-status-panel pc-claim-status-panel"><h5><i class="fas fa-list-check mr-1"></i> Claim Status</h5><div id="pcAccidentClaimStatus" class="pc-status-list"><p class="pc-empty-status">কোনো Claim জমা নেই।</p></div></div>
        </section>`;
       fee.insertAdjacentElement('afterend',cards);
@@ -12394,6 +12382,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     renderDriverFinancialStatus();
   }
 
+  window.pcOpenFinanceWhatsApp=function(kind){
+    const db=dbx(),id=driverId();if(!db||!id)return notify('Driver login পাওয়া যায়নি।');
+    const key=kind==='claim'?'claim':'withdrawal';
+    const msg=key==='claim'?'PUBLIC CAB FUND SUPPORT CLAIM\nDriver ID: '+id+'\nName: '+(allDrivers?.[id]?.name||'')+'\nপ্রয়োজনীয় প্রমাণপত্র সংযুক্ত করছি।': 'PUBLIC CAB EMERGENCY FUND WITHDRAWAL PROOF\nDriver ID: '+id+'\nName: '+(allDrivers?.[id]?.name||'')+'\nপ্রয়োজনীয় প্রমাণপত্র সংযুক্ত করছি।';
+    const wa=window.open('about:blank','_blank');
+    Promise.resolve(window.pcOpenConfiguredWhatsAppGroup(key==='claim'?'claim':'withdrawal',msg,wa)).catch(e=>{if(wa)wa.close();notify('WhatsApp Group খুলতে পারেনি: '+(e.message||e));});
+  };
   function ensureDriverFinanceModal(){
     if($('pcDriverFinanceModal'))return;
     const m=document.createElement('div');m.id='pcDriverFinanceModal';m.className='hidden fixed inset-0 z-[10000] bg-slate-950/70 p-3 flex items-center justify-center';
@@ -12475,7 +12470,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     const id=driverId(),db=dbx();if(!id||!db)return;
     try{const [d,w,c]=await Promise.all([db.ref('drivers/'+id).once('value'),db.ref('driverEmergencyWithdrawals').orderByChild('driverId').equalTo(id).once('value'),db.ref('driverAccidentClaims').orderByChild('driverId').equalTo(id).once('value')]);
       const driver=d.val()||{};const notice=driver.lastFinanceNotice;if(notice&&notice.id&&window.__pcSeenFinanceNoticeId!==notice.id){window.__pcSeenFinanceNoticeId=notice.id;const noteText=notice.message||'আপনার সম্পূর্ণ Finance Request PDF হিসেবে ডাউনলোড করা হয়েছে এবং সক্রিয় তালিকা থেকে সরানো হয়েছে।';if(typeof window.notify==='function')window.notify(noteText);else if('Notification' in window&&Notification.permission==='granted')try{new Notification('Public Cab Finance Update',{body:noteText});}catch(_){}}const bal=Number(driver.emergencySavingsBalance||0);const balance=$('pcEmergencyBalance');if(balance)balance.textContent=money(bal);
-      const comm=$('pcDriverCommissionDue');if(comm){const strong=comm.querySelector('strong');if(strong)strong.textContent=money(driver.driverCommissionDue||0);}const payoutCredit=Math.max(0,Number(driver.driverWalletPayoutCredit||0));const creditNode=$('pcDriverWalletPayoutCredit');if(creditNode){const strong=creditNode.querySelector('strong');if(strong)strong.textContent='−'+money(payoutCredit);}const totalDue=Math.max(0,Number(driver.platformFeeDue||0)+Number(driver.extraChargeDue||0)+Number(driver.driverCommissionDue||0)-payoutCredit);const dueEl=$('drvTotalPayableDue');if(dueEl)dueEl.textContent=money(totalDue);const lim=Number(settings().driverWalletLimit||29);const badge=$('drvWalletLimitBadge');if(badge)badge.textContent='Limit: '+money(lim);
+      const payoutCredit=Math.max(0,Number(driver.driverWalletPayoutCredit||0));const totalDue=Math.max(0,Number(driver.platformFeeDue||0)+Number(driver.extraChargeDue||0)+Number(driver.driverCommissionDue||0)-payoutCredit);const dueEl=$('drvTotalPayableDue');if(dueEl)dueEl.textContent=money(totalDue);const lim=Number(settings().driverWalletLimit||29);const badge=$('drvWalletLimitBadge');if(badge)badge.textContent='Limit: '+money(lim);
       const wd=Object.values(w.val()||{}).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,4),cl=Object.values(c.val()||{}).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,4);
       const renderStatusRows=(items,kind)=>items.length?items.map(r=>{const st=String(r.status||'Pending'),tone=st==='Paid'?'paid':(st==='Approved'||st==='Verified')?'approved':st==='Rejected'?'rejected':'pending';const ref=kind==='withdrawal'?money(r.amount):('Claim '+esc(r.id||'—'));const done=['Paid','Rejected'].includes(st);const buttons=done?`<div class="mt-2 grid grid-cols-2 gap-2"><button type="button" onclick="pcDriverFinalizeFinance('${kind}','${esc(r.id)}','download')" class="rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-extrabold text-white">Download Full PDF & Clear</button><button type="button" onclick="pcDriverFinalizeFinance('${kind}','${esc(r.id)}','skip')" class="rounded-lg bg-slate-600 px-3 py-2 text-[11px] font-extrabold text-white">Skip & Clear</button></div><small class="mt-1 block text-[10px] text-slate-500">PDF download বা Skip করলে Driver Wallet-এর সক্রিয় তালিকা থেকে সরবে।</small>`:'';return `<article class="pc-status-item"><div class="pc-status-item-main"><strong>${ref}</strong><span class="pc-status-pill ${tone}">${esc(statusLabel(st))}</span></div>${r.approvedAmount!=null?`<small>Approved Amount: ${money(r.approvedAmount)}</small>`:''}${timelineHtml(r)}${buttons}</article>`;}).join(''):`<p class="pc-empty-status">কোনো ${kind==='withdrawal'?'Withdrawal Request':'Claim'} জমা নেই।</p>`;
       const we=$('pcEmergencyWithdrawStatus');if(we)we.innerHTML=renderStatusRows(wd,'withdrawal');
@@ -13181,5 +13176,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 }
 </style>
 
+
+<style id="pc-finance-contrast-fix-v1">
+.pc-finance-card,.pc-status-panel,.pc-claim-card,.pc-savings-card{color:#183247!important} .pc-finance-card p,.pc-finance-card span,.pc-finance-card small,.pc-status-panel p,.pc-status-panel span{color:#334155} .pc-finance-card h4,.pc-finance-card h5,.pc-status-panel h5{color:#12324a!important} .pc-finance-card button{color:#fff} .pc-finance-card input,.pc-finance-card textarea{background:#fff!important;color:#172b3a!important;border-color:#94a3b8!important} #drvTab_profile .text-black,#drvTab_profile [class*=text-gray-900],#drvTab_profile [class*=text-slate-900]{color:#eaf2ff!important} #drvTab_profile [class*=text-gray-500],#drvTab_profile [class*=text-slate-500]{color:#cbd5e1!important} #drvTab_profile [class*=bg-black],#drvTab_profile [class*=bg-slate-950]{background:#172b40!important} @media(prefers-color-scheme:dark){.pc-finance-card,.pc-status-panel{color:#183247!important;background:#fff!important}.pc-finance-card p,.pc-finance-card span,.pc-status-panel p{color:#334155!important}}
+</style>
 </body>
 </html>
