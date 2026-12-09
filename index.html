@@ -5402,52 +5402,58 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     // Compress every selected image on-device before upload/save. Hard limit: 64 KiB.
     // PDFs and other non-image documents are intentionally kept in their original format.
     async function pcCompressImageUnder64KB(file, options={}) {
-      if (!file || !file.type || !file.type.startsWith("image/")) throw new Error("Please choose an image file.");
-      const maxBytes = 64 * 1024;
-      const maxSide = Number(options.maxSide || 1280);
-      const bitmap = await new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onerror=()=>reject(new Error("Could not read the selected image."));
-        reader.onload=ev=>{const img=new Image();img.onerror=()=>reject(new Error("Invalid or unsupported image."));img.onload=()=>resolve(img);img.src=ev.target.result;};
-        reader.readAsDataURL(file);
-      });
-      let w=bitmap.naturalWidth||bitmap.width, h=bitmap.naturalHeight||bitmap.height;
-      const scale=Math.min(1,maxSide/Math.max(w,h)); w=Math.max(1,Math.round(w*scale)); h=Math.max(1,Math.round(h*scale));
-      const qualities=[0.84,0.70,0.56,0.44,0.34,0.26];
-      for (let pass=0; pass<8; pass++) {
-        const canvas=document.createElement("canvas"); canvas.width=w; canvas.height=h;
-        const ctx=canvas.getContext("2d",{alpha:false}); if(!ctx) throw new Error("Image compression is not supported on this device.");
-        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);ctx.drawImage(bitmap,0,0,w,h);
-        for (const q of qualities) {
-          const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",q));
-          if(blob && blob.size<=maxBytes) {
-            const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error("Could not prepare compressed image."));r.readAsDataURL(blob);});
-            canvas.width=1;canvas.height=1;
-            return {blob,dataUrl,size:blob.size,width:w,height:h,mime:"image/jpeg"};
-          }
-        }
-        canvas.width=1;canvas.height=1;
-        w=Math.max(180,Math.round(w*0.78));h=Math.max(180,Math.round(h*0.78));
+      if (!file || !String(file.type||'').startsWith('image/')) throw new Error('একটি JPG, PNG, WEBP বা ছবির ফাইল নির্বাচন করুন।');
+      // Keep the complete base64 data URL below 64 KiB so the value itself fits the DB limit.
+      const maxBytes = 46 * 1024;
+      const maxSide = Math.max(320, Number(options.maxSide || 1600));
+      let bitmap;
+      if (typeof createImageBitmap === 'function') {
+        try { bitmap = await createImageBitmap(file, {imageOrientation:'from-image'}); }
+        catch (_) { try { bitmap = await createImageBitmap(file); } catch (_) {} }
       }
-      throw new Error("ছবিটি ৬৪ KB-এর মধ্যে আনা যায়নি। অনুগ্রহ করে অন্য ছবি নির্বাচন করুন।");
+      if (!bitmap) bitmap = await new Promise((resolve,reject)=>{
+        const url=URL.createObjectURL(file), img=new Image();
+        img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};
+        img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('ছবিটি পড়া যাচ্ছে না। অন্য ছবি নির্বাচন করুন।'));};
+        img.src=url;
+      });
+      let w=bitmap.width||bitmap.naturalWidth||1, h=bitmap.height||bitmap.naturalHeight||1;
+      const initialScale=Math.min(1,maxSide/Math.max(w,h));
+      w=Math.max(1,Math.round(w*initialScale)); h=Math.max(1,Math.round(h*initialScale));
+      const qualities=[0.82,0.70,0.58,0.48,0.38,0.30,0.24,0.18];
+      try {
+        for(let pass=0;pass<14;pass++) {
+          const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+          const ctx=canvas.getContext('2d',{alpha:false});
+          if(!ctx) throw new Error('এই ফোনে image compression সমর্থিত নয়।');
+          ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(bitmap,0,0,w,h);
+          for(const q of qualities) {
+            const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));
+            if(blob && blob.size<=maxBytes) {
+              const dataUrl=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(new Error('Compressed image read failed'));fr.readAsDataURL(blob);});
+              if(String(dataUrl).length>64*1024) continue;
+              canvas.width=1; canvas.height=1;
+              return {blob,dataUrl,size:blob.size,width:w,height:h,mime:'image/jpeg',dataUrlBytes:String(dataUrl).length};
+            }
+          }
+          canvas.width=1; canvas.height=1;
+          w=Math.max(96,Math.floor(w*0.78)); h=Math.max(96,Math.floor(h*0.78));
+        }
+      } finally { if(bitmap && typeof bitmap.close==='function') bitmap.close(); }
+      throw new Error('ছবিটি ৬৪ KB-এর মধ্যে কমপ্রেস করা যায়নি। পরিষ্কার ছবি বা কম রেজোলিউশনের ছবি দিন।');
     }
 
-    // Proven upload approach copied from the working PublicCab_updated-12 site:
-    // resize each selected image in-browser, convert to a JPEG data URL capped at 64 KB,
-    // then save the data URLs directly in the existing Realtime Database record.
+    window.pcCompressImageUnder64KB=pcCompressImageUnder64KB;
+
+    // Driver registration stores the compressed data URL in the existing drivers node.
+    // No Firebase Storage dependency: Admin receives the same record through its RTDB listener.
     async function readAndCompressDriverImage(file) {
-      // All driver registration images are compressed to <=64 KiB before Storage upload.
-      const packed=await pcCompressImageUnder64KB(file,{maxSide:1600});
-      const store=window.firebase?.storage?.();if(!store)throw new Error("Firebase Storage is not initialized.");
-      const phone=(document.getElementById("drvRegPhone")?.value||"registration").replace(/[^0-9]/g,"");
-      const filename=(file.name||"document").replace(/[^A-Za-z0-9_-]/g,"_").slice(0,40);
-      const ref=store.ref(`driverRegistrations/DRV_${phone}/${Date.now()}_${filename}.jpg`);
+      const packed = await pcCompressImageUnder64KB(file,{maxSide:1600});
+      if (!packed.dataUrl || packed.size > 46*1024 || packed.dataUrl.length > 64*1024) throw new Error("ডকুমেন্ট ৬৪ KB সীমার মধ্যে তৈরি হয়নি।");
       const progress=document.getElementById("driverUploadProgress");
-      const task=ref.put(packed.blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});
-      const url=await new Promise((resolve,reject)=>task.on("state_changed",snap=>{if(progress){progress.classList.remove("hidden");progress.textContent="Uploading compressed image… "+Math.round(100*snap.bytesTransferred/Math.max(1,snap.totalBytes))+"%";}},reject,async()=>{try{const meta=await ref.getMetadata();if(Number(meta.size)>64*1024)throw new Error("Uploaded image exceeded 64 KB.");resolve(await ref.getDownloadURL());}catch(err){reject(err);}}));
-      return url;
+      if(progress){progress.classList.remove("hidden");progress.textContent="✓ ছবি কমপ্রেস সম্পূর্ণ — Firebase Database-এ সেভের জন্য প্রস্তুত";}
+      return packed.dataUrl;
     }
-
 
     // Public Cab identity checks. Format checks are preliminary only; they do not prove that a document is genuine.
     function pcNormalizeDL(value){return String(value||"").toUpperCase().replace(/[\s\-\/]/g,"").trim();}
@@ -5539,12 +5545,6 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         showToast("Profile Photo, License, ID ও Vehicle Document—চারটি ছবিই দিন");
         return;
       }
-      for (const item of selected) {
-        if (item.file.size > 20 * 1024 * 1024) {
-          showToast(item.label + " ২০ MB-এর বেশি। ছোট ছবি নির্বাচন করুন।");
-          return;
-        }
-      }
       if (!navigator.onLine) {
         showToast("ইন্টারনেট সংযোগ নেই। নেট চালু করে আবার Submit করুন");
         return;
@@ -5590,7 +5590,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
         }));
 
         const totalKB = Math.round(prepared.reduce((n,x)=>n+x.dataUrl.length*0.75,0)/1024);
-        setProgress("✓ সব ছবি Firebase Storage-এ আপলোড সম্পূর্ণ — এখন রেজিস্ট্রেশন সেভ হচ্ছে…");
+        setProgress("✓ চারটি ছবি ৬৪ KB সীমায় কমপ্রেস — Firebase Database-এ রেজিস্ট্রেশন সেভ হচ্ছে…");
         if (submitBtn) submitBtn.textContent = "Saving registration…";
 
         const docs = Object.fromEntries(prepared.map(x => [x.key, x.dataUrl]));
@@ -6421,28 +6421,17 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     }
 
     async function registerServiceProvider() {
-      const shopName=document.getElementById("srvRegShopName").value.trim(), category=document.getElementById("srvRegCat").value, phone=document.getElementById("srvRegPhone").value.trim(), password=document.getElementById("srvRegPass").value.trim(), address=document.getElementById("srvRegAddress").value.trim(), timing=document.getElementById("srvRegTiming").value.trim()||"Open 24 Hours", photo=document.getElementById("srvRegPhoto")?.files[0], lat=document.getElementById("srvRegLat").value, lng=document.getElementById("srvRegLng").value;
-      const ownerName=document.getElementById("srvRegOwnerName")?.value.trim()||"", startingPrice=document.getElementById("srvRegStartingPrice")?.value.trim()||"", workDetails=document.getElementById("srvRegWorkDetails")?.value.trim()||"";
-      if(!shopName || !/^\d{10}$/.test(phone) || !password || !address){showToast("Fill all required business details");return;}
-      if(!photo){showToast("Please take or choose one business photo from Camera or Gallery.");return;}
-      const id="SRV_"+phone, button=document.querySelector('button[onclick="registerServiceProvider()"]');
-      if(button?.disabled)return;
-      if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent="Compressing & submitting…";}
-      try {
-        const packed=await pcCompressImageUnder64KB(photo,{maxSide:1280});
-        if(packed.size>64*1024)throw new Error("Photo size must be 64 KB or less.");
-        const createdAt=new Date().toISOString();
-        const ref=storage.ref(`serviceProviders/${id}/profile_${Date.now()}.jpg`);
-        await ref.put(packed.blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});
-        const photoUrl=await ref.getDownloadURL();
-        const record={id,shopName,category,phone,password,address,timing,photoUrl,photoGenerated:false,photoSizeBytes:packed.size,ownerName,startingPrice,workDetails,lat:lat||null,lng:lng||null,isSubscribed:false,status:"Pending",approvalStatus:"Pending",isActive:false,verified:false,createdAt};
-        await db.ref(`serviceProviders/${id}`).set(record);
-        currentServiceId=id;localStorage.setItem("pc_service_id",id);
-        document.getElementById("serviceAuthModal")?.classList.add("hidden");
-        showToast(`Registration Successful. Photo ${(packed.size/1024).toFixed(1)} KB. Status: Pending Admin Approval.`);
-        renderServiceProvidersList();
-      } catch(e){console.error("Service provider registration failed:",e);showToast("Registration failed: "+(e.message||"Check Firebase Storage and Database permissions."));}
-      finally{if(button){button.disabled=false;button.textContent=button.dataset.oldText||"Register Business";delete button.dataset.oldText;}}
+      const shopName=document.getElementById("srvRegShopName")?.value.trim()||"",category=document.getElementById("srvRegCat")?.value||"",phone=(document.getElementById("srvRegPhone")?.value||"").replace(/\D/g,""),password=document.getElementById("srvRegPass")?.value||"",address=document.getElementById("srvRegAddress")?.value.trim()||"",timing=document.getElementById("srvRegTiming")?.value.trim()||"Open 24 Hours",photo=document.getElementById("srvRegPhoto")?.files?.[0],lat=document.getElementById("srvRegLat")?.value||"",lng=document.getElementById("srvRegLng")?.value||"";
+      const ownerName=document.getElementById("srvRegOwnerName")?.value.trim()||"",startingPrice=document.getElementById("srvRegStartingPrice")?.value.trim()||"",workDetails=document.getElementById("srvRegWorkDetails")?.value.trim()||"";
+      if(!shopName||!category||!/^[0-9]{10}$/.test(phone)||!password||!address||!photo){showToast("ব্যবসার নাম, ক্যাটাগরি, ১০ ডিজিট ফোন, পাসওয়ার্ড, ঠিকানা ও ছবি দিন।");return;}
+      const id="SRV_"+phone;
+      try{
+        const existing=await db.ref("serviceProviders/"+id).once("value");if(existing.exists())throw new Error("এই নম্বরে আগে থেকেই Business Registration রয়েছে। Login করুন।");
+        const packed=await pcCompressImageUnder64KB(photo,{maxSide:1600});if(!packed?.dataUrl||packed.dataUrl.length>64*1024)throw new Error("ছবি ৬৪ KB-এর মধ্যে তৈরি হয়নি।");
+        const now=new Date().toISOString();
+        const record={id,shopName,businessName:shopName,category,phone,password,address,timing,photoUrl:packed.dataUrl,photoBase64:packed.dataUrl,photoGenerated:false,photoSizeBytes:packed.size,photoMimeType:"image/jpeg",ownerName,startingPrice,workDetails,lat:lat!==""&&Number.isFinite(Number(lat))?Number(lat):null,lng:lng!==""&&Number.isFinite(Number(lng))?Number(lng):null,isSubscribed:false,subscriptionActive:false,status:"Pending",approvalStatus:"Pending",isActive:false,verified:false,createdAt:now,registeredAt:now,submittedAt:Date.now()};
+        await db.ref("serviceProviders/"+id).set(record);currentServiceId=id;localStorage.setItem("pc_service_id",id);document.getElementById("serviceAuthModal")?.classList.add("hidden");showToast("Registration Successful. Photo saved under 64 KB. Pending Admin Approval.");renderServiceProvidersList();
+      }catch(e){console.error("Service provider registration failed:",e);showToast("Registration failed: "+(e.message||"Firebase Database connection / rules পরীক্ষা করুন।"));}
     }
 
     function loginServiceProvider() {
@@ -6914,7 +6903,7 @@ html,body{max-width:100%;overflow-x:hidden!important}*,*::before,*::after{box-si
     }
 
     function saveFleetControls(){const controls={},groups={...(appSettings.waGroups||{})};PC_VEHICLE_KEYS.forEach(k=>{const plans={1:Number(document.getElementById(`fleetPrice1_${k}`).value)||0,7:Number(document.getElementById(`fleetPrice7_${k}`).value)||0,30:Number(document.getElementById(`fleetPrice30_${k}`).value)||0};controls[k]={enabled:document.getElementById(`fleetOn_${k}`).checked,subscriptionEnabled:document.getElementById(`fleetSubOn_${k}`).checked,plans,subscriptionPrice:plans[30],subscriptionDays:30};groups[k]=document.getElementById(`fleetGroup_${k}`).value.trim();});db.ref("settings").update({requireDriverSub:document.getElementById("admDriverSubMaster").checked,vehicleControls:controls,waGroups:groups}).then(()=>showToast("Driver subscription master switch, category plans and WhatsApp groups saved."));}
-    async function handleAdminBannerUpload(event,index){const file=event.target.files?.[0];if(!file)return;try{if(file.size>20*1024*1024)throw new Error("Choose an image under 20 MB.");const packed=await pcCompressImageUnder64KB(file,{maxSide:1800});await db.ref(`settings/adBanners/${index}`).update({imageUrl:packed.dataUrl,enabled:true,imageSizeBytes:packed.size});const input=document.getElementById(`adImage_${index}`);if(input)input.value=packed.dataUrl;showToast(`Poster ${index+1} uploaded and compressed to ${(packed.size/1024).toFixed(1)} KB`);}catch(err){showToast(err.message||"Advertisement image upload failed.");event.target.value="";}}
+    async function handleAdminBannerUpload(event,index){const file=event.target.files?.[0];if(!file)return;try{const packed=await pcCompressImageUnder64KB(file,{maxSide:1800});await db.ref(`settings/adBanners/${index}`).update({imageUrl:packed.dataUrl,enabled:true,imageSizeBytes:packed.size});const input=document.getElementById(`adImage_${index}`);if(input)input.value=packed.dataUrl;showToast(`Poster ${index+1} uploaded and compressed to ${(packed.size/1024).toFixed(1)} KB`);}catch(err){showToast(err.message||"Advertisement image upload failed.");event.target.value="";}}
     function saveAdBanners(){const ads=[0,1,2,3].map(i=>({imageUrl:document.getElementById(`adImage_${i}`).value.trim(),linkUrl:document.getElementById(`adLink_${i}`).value.trim(),label:document.getElementById(`adLabel_${i}`).value.trim(),enabled:!!document.getElementById(`adImage_${i}`).value.trim()}));db.ref("settings/adBanners").set(ads).then(()=>showToast("Four banner slots saved."));}
     function applyPublicCabTheme(index){
       const t=PC_THEMES[((Number(index)%50)+50)%50];
@@ -7857,45 +7846,55 @@ Note: Pickup OTP / PIN is not included in this message.`;
 
     async function handleCompanyDocumentUpload(event, key, label) {
       const file=event.target.files&&event.target.files[0]; if(!file)return;
-      if(file.size>10*1024*1024){showToast("Document must be 10 MB or smaller");event.target.value="";return;}
-      if(!(file.type==="application/pdf"||file.type.startsWith("image/"))){showToast("Choose a PDF, JPG or PNG file");event.target.value="";return;}
+      if(!(file.type==="application/pdf"||String(file.type||"").startsWith("image/"))){showToast("Choose a PDF, JPG or PNG file");event.target.value="";return;}
       const status=document.getElementById("companyDocStatus_"+key);if(status)status.textContent="Preparing document...";
       try {
-        // Images are compressed to <=64 KB. PDF documents remain original and readable.
-        const isImage=file.type.startsWith("image/");
-        const packed=isImage?await pcCompressImageUnder64KB(file,{maxSide:1600}):null;
-        const uploadFile=packed?packed.blob:file;
-        const uploadType=packed?"image/jpeg":file.type;
-        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-        const ref=storage.ref(`companyCompliance/${key}_${Date.now()}_${safeName}${packed?".jpg":""}`);
-        const snap=await ref.put(uploadFile,{contentType:uploadType});
-        const url=await snap.ref.getDownloadURL();
-        const record={name:label,fileName:file.name,url,contentType:uploadType,size:uploadFile.size,originalSize:file.size,uploadedAt:Date.now()};
+        const isImage=String(file.type||"").startsWith("image/");
+        let record;
+        if(isImage){
+          const compressor=window.pcCompressImageUnder64KB||window.pcCompressImageUnder100KB;
+          const packed=await compressor(file,{maxSide:1600});
+          if(!packed?.dataUrl||packed.dataUrl.length>64*1024)throw new Error("Image could not be compressed below 64 KB.");
+          record={name:label,fileName:file.name,url:packed.dataUrl,contentType:"image/jpeg",size:packed.size,originalSize:file.size,uploadedAt:Date.now()};
+        }else{
+          if(file.size>10*1024*1024)throw new Error("PDF document must be 10 MB or smaller.");
+          const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+          const ref=storage.ref(`companyCompliance/${key}_${Date.now()}_${safeName}`);
+          const snap=await ref.put(file,{contentType:"application/pdf"});
+          const url=await snap.ref.getDownloadURL();
+          record={name:label,fileName:file.name,url,contentType:"application/pdf",size:file.size,originalSize:file.size,uploadedAt:Date.now()};
+        }
         await db.ref(`settings/companyDocuments/${key}`).set(record);
         appSettings.companyDocuments=appSettings.companyDocuments||{};appSettings.companyDocuments[key]=record;
-        if(status)status.innerHTML=`<a class="text-blue-700 underline font-semibold" href="${url}" target="_blank" rel="noopener">${label} uploaded — Open</a>`;
-        showToast(isImage?`${label} image compressed to ${(uploadFile.size/1024).toFixed(1)} KB and uploaded`:`${label} PDF uploaded successfully`);
-      } catch(err) {if(status)status.textContent="Upload failed — check connection / storage access";showToast("Document upload failed: "+err.message);}
+        if(status)status.innerHTML=`<a class="text-blue-700 underline font-semibold" href="${record.url}" target="_blank" rel="noopener">${label} uploaded — Open</a>`;
+        showToast(isImage?`${label} image saved in Firebase Database (under 64 KB).`:`${label} PDF uploaded successfully`);
+      } catch(err) {if(status)status.textContent="Upload failed — "+err.message;showToast("Document upload failed: "+err.message);}
     }
 
     async function handleExtraCompanyDocumentUpload() {
       const label=document.getElementById("admExtraDocName").value.trim();
       const file=document.getElementById("admExtraDocFile").files?.[0];
       if(!label||!file){showToast("Enter a document name and choose a file");return;}
-      if(file.size>10*1024*1024||!(file.type==="application/pdf"||file.type.startsWith("image/"))){showToast("Choose a PDF, JPG or PNG file up to 10 MB");return;}
+      if(!(file.type==="application/pdf"||String(file.type||"").startsWith("image/"))){showToast("Choose a PDF, JPG or PNG file");return;}
       try {
-        // Keep PDFs unchanged; compress image uploads to a maximum of 64 KB.
-        const packed=file.type.startsWith("image/")?await pcCompressImageUnder64KB(file,{maxSide:1600}):null;
-        const uploadFile=packed?packed.blob:file;
-        const uploadType=packed?"image/jpeg":file.type;
-        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-        const ref=storage.ref(`companyCompliance/extra_${Date.now()}_${safeName}${packed?".jpg":""}`);
-        const snap=await ref.put(uploadFile,{contentType:uploadType});const url=await snap.ref.getDownloadURL();
-        const docs=[...(appSettings.companyExtraDocuments||[]),{label,fileName:file.name,url,contentType:uploadType,size:uploadFile.size,originalSize:file.size,uploadedAt:Date.now()}];
+        let record;
+        if(String(file.type||"").startsWith("image/")){
+          const compressor=window.pcCompressImageUnder64KB||window.pcCompressImageUnder100KB;
+          const packed=await compressor(file,{maxSide:1600});
+          if(!packed?.dataUrl||packed.dataUrl.length>64*1024)throw new Error("Image could not be compressed below 64 KB.");
+          record={label,fileName:file.name,url:packed.dataUrl,contentType:"image/jpeg",size:packed.size,originalSize:file.size,uploadedAt:Date.now()};
+        }else{
+          if(file.size>10*1024*1024)throw new Error("PDF document must be 10 MB or smaller.");
+          const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+          const ref=storage.ref(`companyCompliance/extra_${Date.now()}_${safeName}`);
+          const snap=await ref.put(file,{contentType:"application/pdf"});const url=await snap.ref.getDownloadURL();
+          record={label,fileName:file.name,url,contentType:"application/pdf",size:file.size,originalSize:file.size,uploadedAt:Date.now()};
+        }
+        const docs=[...(appSettings.companyExtraDocuments||[]),record];
         await db.ref("settings/companyExtraDocuments").set(docs);appSettings.companyExtraDocuments=docs;
         document.getElementById("admExtraDocName").value="";document.getElementById("admExtraDocFile").value="";
         const list=document.getElementById("companyExtraDocsList");if(list)list.innerHTML=docs.map(d=>`<div class="flex justify-between gap-2 border-b py-1"><span>${d.label}</span><a class="text-blue-700 underline" href="${d.url}" target="_blank" rel="noopener">Open</a></div>`).join("");
-        showToast(packed?`Additional image compressed to ${(uploadFile.size/1024).toFixed(1)} KB and uploaded`:"Additional company PDF uploaded");
+        showToast(record.contentType==="image/jpeg"?"Additional image saved in Firebase Database (under 64 KB).":"Additional company PDF uploaded");
       } catch(err){showToast("Document upload failed: "+err.message);}
     }
 
@@ -7962,7 +7961,6 @@ Note: Pickup OTP / PIN is not included in this message.`;
       if(window.__pcImageUploadLocks[fieldName]){showToast("এই ছবিটি সেভ হচ্ছে, একটু অপেক্ষা করুন।");return;}
       window.__pcImageUploadLocks[fieldName]=true;const wasDisabled=input.disabled;input.disabled=true;
       try{
-        if(file.size>20*1024*1024)throw new Error("Image must be smaller than 20 MB.");
         const packed=await pcCompressImageUnder64KB(file,{maxSide:/LogoUrl$/.test(fieldName)?1000:1600});
         if(!packed||!packed.blob||packed.size>64*1024)throw new Error("ছবিটি ৬৪ KB-এর মধ্যে কমপ্রেস হয়নি।");
         // RTDB set() resolves only after the write succeeds. The existing settings listener
@@ -8810,11 +8808,12 @@ Note: Pickup OTP / PIN is not included in this message.`;
 let pcPendingBookingWhatsApp="";
 async function pcUploadPaymentScreenshot(inputId,folder,userId){
  const f=document.getElementById(inputId)?.files?.[0];if(!f)return "";
- if(!f.type.startsWith("image/")||f.size>20*1024*1024)throw new Error("Screenshot must be an image smaller than 20 MB.");
- const packed=await pcCompressImageUnder64KB(f,{maxSide:1600});
- const safe=String(userId||"user").replace(/[^a-z0-9_-]/gi,"_");
- const ref=storage.ref(`paymentScreenshots/${folder}/${safe}_${Date.now()}.jpg`);
- const snap=await ref.put(packed.blob,{contentType:"image/jpeg"});return await snap.ref.getDownloadURL();
+ if(!String(f.type||"").startsWith("image/"))throw new Error("Screenshot must be an image.");
+ const compressor=window.pcCompressImageUnder64KB||window.pcCompressImageUnder100KB;
+ if(typeof compressor!=="function")throw new Error("Image compression is not ready. Reload and try again.");
+ const packed=await compressor(f,{maxSide:1600});
+ if(!packed?.dataUrl||packed.dataUrl.length>64*1024)throw new Error("Screenshot could not be compressed below 64 KB.");
+ return packed.dataUrl;
 }
 function showPcBookingWhatsApp(id,name,phone,pickup,drop,category,fare){
  pcPendingBookingWhatsApp=`Public Cab Booking Request\nBooking ID: ${id}\nCustomer: ${name}\nPhone: ${phone}\nVehicle: ${category}\nPickup: ${pickup}\nDrop: ${drop}\nFare: ₹${fare}\n\nবাংলা: আমার বুকিংটি দ্রুত অনুমোদন করার জন্য অনুগ্রহ করে যাচাই করুন।\nEnglish: Please review and approve my booking as soon as possible.\nहिन्दी: कृपया मेरी बुकिंग को जल्द से जल्द जाँचकर मंज़ूर करें।`;
@@ -9213,7 +9212,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     const btn=$('partnerRegisterForm')?.querySelector('button[onclick="registerPartner()"]');if(btn){btn.disabled=true;btn.textContent='Submitting…';}
     try{
       const exists=await dbRef('partners/'+id).once('value');if(exists.exists())throw new Error('এই ফোন নম্বরে আগে থেকেই রেজিস্ট্রেশন আছে। Login করুন।');
-      if(photoFile.size>20*1024*1024)throw new Error('ছবির সাইজ ২০ MB-এর কম হতে হবে।');
       const packed=await pcCompressImageUnder64KB(photoFile,{maxSide:1200});if(!packed?.dataUrl)throw new Error('Profile photo compress করা যায়নি।');
       const hasLoc=latRaw!==''&&lngRaw!==''&&Number.isFinite(Number(latRaw))&&Number.isFinite(Number(lngRaw));
       const rec={id,role,name,phone,email,password,workCat,profilePhotoUrl:packed.dataUrl,center_lat:hasLoc?Number(latRaw):null,center_lng:hasLoc?Number(lngRaw):null,radius_km:Number(appSettings.staffRadiusDefault??100),commissionPct:roleRate(role,appSettings),walletBalance:0,works:{},status:'Pending',approvalStatus:'Pending',isOnline:false,joinedAt:now(),createdAt:now(),locationSubmitted:hasLoc,locationSubmittedAt:hasLoc?now():null};
@@ -9586,7 +9584,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     }
     if(!photo){toast('Shop Profile Photo is required. Please take a photo or choose one from Gallery.');return;}
     if(!photo.type || !photo.type.startsWith('image/')){toast('Please select a valid image file.');return;}
-    if(photo.size > 25*1024*1024){toast('Please select an image smaller than 25 MB.');return;}
 
     const id = 'SRV_' + phone;
     if(submit){submit.disabled=true;submit.dataset.oldText=submit.textContent;submit.textContent='Uploading & Registering…';}
@@ -11935,20 +11932,13 @@ let query="";
 let paymentsReady=false;
 
 async function uploadProof(inputId,folder,userId){
- const file=$(inputId)?.files?.[0];
- if(!file)return "";
- if(!file.type.startsWith("image/"))throw Error("Please choose a JPG, PNG or WEBP screenshot.");
- if(file.size>20*1024*1024)throw Error("Image must be smaller than 20 MB.");
- let blob=file;
- if(typeof window.pcCompressImageUnder64KB==="function"){
-   try{const packed=await window.pcCompressImageUnder64KB(file,{maxSide:1800});if(packed?.blob)blob=packed.blob;}catch(e){console.warn("Image compression skipped",e);}
- }
- const storage=window.firebase?.storage?.();
- if(!storage)throw Error("Firebase Storage is not initialized.");
- const uid=String(userId||"user").replace(/[^a-z0-9_-]/gi,"_");
- const ref=storage.ref("paymentScreenshots/"+folder+"/"+uid+"_"+Date.now()+".jpg");
- const snap=await ref.put(blob,{contentType:blob.type||"image/jpeg"});
- return await snap.ref.getDownloadURL();
+ const file=$(inputId)?.files?.[0];if(!file)return "";
+ if(!String(file.type||"").startsWith("image/"))throw Error("Please choose a JPG, PNG or WEBP screenshot.");
+ const compressor=window.pcCompressImageUnder64KB||window.pcCompressImageUnder100KB;
+ if(typeof compressor!=="function")throw Error("Image compression is not ready. Reload and try again.");
+ const packed=await compressor(file,{maxSide:1600});
+ if(!packed?.dataUrl||packed.dataUrl.length>64*1024)throw Error("Screenshot could not be compressed below 64 KB.");
+ return packed.dataUrl;
 }
 async function savePayment(data){
  const database=root();if(!database)throw Error("Firebase Realtime Database is not initialized.");
@@ -11978,7 +11968,7 @@ async function submitWallet(){
  try{
    const screenshotUrl=await uploadProof("drvWalletScreenshot","driver-wallet",d.id);
    if(!screenshotUrl)throw Error("Please attach the payment screenshot before submitting.");
-   const id=await savePayment({type:"Driver Wallet Due",userId:d.id,userName:d.name||d.fullName||"",userPhone:d.phone||"",amount,utr,screenshotUrl,proofMethod:screenshotUrl?"Firebase Storage screenshot":"UTR"});
+   const id=await savePayment({type:"Driver Wallet Due",userId:d.id,userName:d.name||d.fullName||"",userPhone:d.phone||"",amount,utr,screenshotUrl,proofMethod:screenshotUrl?"Compressed database screenshot":"UTR"});
    openWhatsApp("PUBLIC CAB — DRIVER WALLET PAYMENT\nPayment ID: "+id+"\nDriver: "+(d.name||"")+"\nDriver ID: "+d.id+"\nPhone: "+(d.phone||"")+"\nAmount: ₹"+amount+"\nUTR: "+utr+"\nScreenshot: "+(screenshotUrl||"Saved UTR; screenshot not attached"),pre);
    if($("drvPayAmountInput"))$("drvPayAmountInput").value="";
    if($("drvPayUtrInput"))$("drvPayUtrInput").value="";
@@ -12000,7 +11990,7 @@ async function submitSubscription(){
  try{
   const screenshotUrl=await uploadProof("drvSubScreenshot","driver-subscription",d.id);
   if(!screenshotUrl)throw Error("Please attach the payment screenshot before submitting.");
-  const id=await savePayment({type:"Driver Subscription",userId:d.id,userName:d.name||"",userPhone:d.phone||"",category:cat,planDays:days,amount,utr,screenshotUrl,proofMethod:screenshotUrl?"Firebase Storage screenshot":"UTR"});
+  const id=await savePayment({type:"Driver Subscription",userId:d.id,userName:d.name||"",userPhone:d.phone||"",category:cat,planDays:days,amount,utr,screenshotUrl,proofMethod:screenshotUrl?"Compressed database screenshot":"UTR"});
   openWhatsApp("PUBLIC CAB — DRIVER SUBSCRIPTION PAYMENT\nPayment ID: "+id+"\nDriver: "+(d.name||"")+"\nPhone: "+(d.phone||"")+"\nPlan: "+days+" days\nAmount: ₹"+amount+"\nUTR: "+utr+"\nScreenshot: "+(screenshotUrl||"Not attached"),pre);
   if($("drvSubPendingText"))$("drvSubPendingText").textContent="Payment saved. Status: Pending Admin Approval.";
   toast("Subscription payment saved and sent for Admin approval.");
@@ -12247,25 +12237,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(typeof window.renderServiceProvidersList==="function")window.renderServiceProvidersList();
     toast("Service provider category plans saved successfully.");
   };
-  // Canvas compression + Firebase Storage upload. The existing registration flow stores the returned
-  // download URL in its established profilePhotoUrl/documents fields before writing the DB record.
-  window.readAndCompressDriverImage=async function(file,_maxSide=1000,_quality=.7){
-    if(!file)throw new Error("A registration image is missing.");
-    if(!String(file.type||"").startsWith("image/"))throw new Error("Please select an image file.");
-    const image=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(u);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(u);reject(new Error("Could not read selected image."));};img.src=u;});
-    const scale=Math.min(1,1000/Math.max(image.naturalWidth,image.naturalHeight));
-    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-    const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("Image compression is unavailable in this browser.");
-    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
-    const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Image compression failed.")),"image/jpeg",.70));
-    const storage=window.firebase?.storage?.();if(!storage)throw new Error("Firebase Storage is not initialized.");
-    const driverId=String(window.currentRegistrationDriverId||$("drvRegPhone")?.value||"registration").replace(/[^A-Za-z0-9_-]/g,"_");
-    const field=(file.name||"document").replace(/[^A-Za-z0-9_-]/g,"_").slice(0,40);
-    const ref=storage.ref("driverRegistrations/"+driverId+"/"+Date.now()+"_"+field+".jpg");
-    const progress=$("driverUploadProgress");
-    const task=ref.put(blob,{contentType:"image/jpeg",cacheControl:"public,max-age=31536000"});
-    const url=await new Promise((resolve,reject)=>task.on("state_changed",s=>{if(progress){progress.classList.remove("hidden");progress.textContent="Uploading registration documents… "+Math.round(100*s.bytesTransferred/Math.max(1,s.totalBytes))+"%";}},reject,async()=>{try{resolve(await ref.getDownloadURL());}catch(e){reject(e);}}));
-    return url;
+  // Canonical registration image compressor. Returns a <=64 KB data URL for the existing RTDB fields.
+  window.readAndCompressDriverImage=async function(file,_maxSide=1600,_quality=.7){
+    const compressor=window.pcCompressImageUnder64KB || (typeof pcCompressImageUnder64KB==='function'?pcCompressImageUnder64KB:null) || (typeof pcCompressImageUnder100KB==='function'?pcCompressImageUnder100KB:null);
+    if(!file||!compressor)throw new Error("Image compression is not available. Reload Public Cab and try again.");
+    const packed=await compressor(file,{maxSide:_maxSide||1600});
+    if(!packed?.dataUrl||packed.size>46*1024||packed.dataUrl.length>64*1024)throw new Error("ডকুমেন্ট ৬৪ KB-এর মধ্যে তৈরি হয়নি।");
+    const progress=document.getElementById("driverUploadProgress");
+    if(progress){progress.classList.remove("hidden");progress.textContent="✓ ছবি ৬৪ KB-এর মধ্যে প্রস্তুত — Database-এ সেভ হচ্ছে…";}
+    return packed.dataUrl;
   };
   // Driver ledger wording: fees are customer-paid company charges, never driver deductions.
   function renderDriverWalletRideLedger(){
@@ -13180,5 +13160,46 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <style id="pc-finance-contrast-fix-v1">
 .pc-finance-card,.pc-status-panel,.pc-claim-card,.pc-savings-card{color:#183247!important} .pc-finance-card p,.pc-finance-card span,.pc-finance-card small,.pc-status-panel p,.pc-status-panel span{color:#334155} .pc-finance-card h4,.pc-finance-card h5,.pc-status-panel h5{color:#12324a!important} .pc-finance-card button{color:#fff} .pc-finance-card input,.pc-finance-card textarea{background:#fff!important;color:#172b3a!important;border-color:#94a3b8!important} #drvTab_profile .text-black,#drvTab_profile [class*=text-gray-900],#drvTab_profile [class*=text-slate-900]{color:#eaf2ff!important} #drvTab_profile [class*=text-gray-500],#drvTab_profile [class*=text-slate-500]{color:#cbd5e1!important} #drvTab_profile [class*=bg-black],#drvTab_profile [class*=bg-slate-950]{background:#172b40!important} @media(prefers-color-scheme:dark){.pc-finance-card,.pc-status-panel{color:#183247!important;background:#fff!important}.pc-finance-card p,.pc-finance-card span,.pc-status-panel p{color:#334155!important}}
 </style>
+
+<style id="pc-driver-idle-animation-final-cross-device-fix">
+/* Idle (pre-booking) driver home: restore a stable visible stage on short/older Android screens. */
+#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-booking-search{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;min-height:clamp(500px,calc(100dvh - 245px),720px)!important;height:auto!important;max-height:none!important;
+  overflow:visible!important;box-sizing:border-box!important;padding:12px 10px 18px!important;gap:8px!important;
+}
+#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-search-stage{
+  display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;
+  flex:0 0 auto!important;align-self:center!important;width:min(94vw,520px)!important;
+  min-width:0!important;min-height:clamp(280px,42vh,420px)!important;height:clamp(280px,42vh,420px)!important;
+  max-width:520px!important;max-height:420px!important;margin:4px auto!important;overflow:visible!important;
+}
+#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-car-core-wrap{
+  display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;
+  width:100%!important;height:100%!important;min-height:280px!important;align-items:center!important;justify-content:center!important;
+}
+#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-search-stage img.pc-search-car,
+#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-search-stage img.pc-search-core{
+  display:block!important;visibility:visible!important;opacity:1!important;width:min(88vw,480px)!important;
+  height:clamp(210px,34vh,320px)!important;max-width:96%!important;max-height:90%!important;
+  object-fit:contain!important;object-position:center!important;background:transparent!important;
+  position:relative!important;transform:none!important;animation:pcDriverIdleFloatFinal 3.4s ease-in-out infinite!important;
+  filter:drop-shadow(0 14px 18px rgba(15,23,42,.25))!important;
+}
+#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-search-orbit,
+#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-search-glow{display:block!important;visibility:visible!important;opacity:.75!important;}
+#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home #driverIncomingRequestsList{
+  display:flex!important;visibility:visible!important;position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+  flex:0 0 auto!important;width:100%!important;max-height:18vh!important;min-height:42px!important;margin:0!important;
+  overflow-y:auto!important;z-index:6!important;
+}
+@keyframes pcDriverIdleFloatFinal{0%,100%{transform:translateY(4px) scale(.98)}50%{transform:translateY(-7px) scale(1.015)}}
+@media(max-height:720px){
+ #driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-booking-search{min-height:480px!important;padding:8px!important}
+ #driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-search-stage{min-height:280px!important;height:280px!important}
+}
+@media(prefers-reduced-motion:reduce){#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-search-stage img.pc-search-car{animation:none!important}}
+</style>
+
 </body>
 </html>
