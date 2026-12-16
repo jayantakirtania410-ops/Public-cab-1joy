@@ -35,6 +35,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <!-- Public Cab Cloud Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-storage-compat.js"></script>
 
@@ -3443,10 +3444,47 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const storage = firebase.storage();
+    // PUBLIC CAB WORKER AUTH BRIDGE — phone/password credentials never leave the browser except to the Worker over HTTPS.
+    const PC_AUTH_WORKER_URL = "https://publiccab-auth.publiccabonline.workers.dev";
+    async function pcWorkerAuthenticate(role, phone, password, admin=false) {
+      const endpoint = admin ? "/api/auth/admin-login" : "/api/auth/login";
+      const payload = admin ? { phone, password } : { role, phone, password };
+      const response = await fetch(PC_AUTH_WORKER_URL + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+        credentials: "omit"
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok || !result.token) {
+        const message = result.error === "ACCOUNT_PENDING" ? "আপনার অ্যাকাউন্ট অ্যাডমিন ভেরিফিকেশনের অপেক্ষায় আছে।" :
+          result.error === "ACCOUNT_RESTRICTED" ? "আপনার অ্যাকাউন্ট সাময়িকভাবে বন্ধ রয়েছে।" :
+          result.error === "Invalid phone number or password" ? "মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।" :
+          (result.error || "Login করা যায়নি। পরে আবার চেষ্টা করুন।");
+        throw new Error(message);
+      }
+      if (!firebase.auth) throw new Error("Firebase Authentication SDK লোড হয়নি।");
+      const auth = firebase.auth();
+      await auth.signInWithCustomToken(result.token);
+      const signedInUser = auth.currentUser;
+      if (!signedInUser) throw new Error("Firebase session তৈরি হয়নি। আবার চেষ্টা করুন।");
+      const tokenInfo = await signedInUser.getIdTokenResult(true);
+      const claims = tokenInfo && tokenInfo.claims ? tokenInfo.claims : {};
+      const expectedRole = admin ? "admin" : (role === "service" ? "serviceprovider" : role);
+      const expectedPath = admin ? "admins" : ({ driver:"drivers", service:"serviceProviders", partner:"partners", manager:"partners", worker:"partners", customer:"customers" }[role] || "");
+      const expectedId = admin ? "publiccab-owner" : String(result.recordId || "");
+      if (claims.role !== expectedRole || claims.accountPath !== expectedPath || String(claims.accountId || "") !== expectedId || (admin && claims.panel !== "admin")) {
+        await auth.signOut().catch(()=>{});
+        throw new Error("নিরাপত্তার কারণে লগইন বন্ধ করা হয়েছে: সার্ভার থেকে পাওয়া পরিচয় যাচাই হয়নি।");
+      }
+      return { ...result, uid: signedInUser.uid, verifiedClaims: { role: claims.role, accountPath: claims.accountPath, accountId: claims.accountId } };
+    }
+
 
     // 2. GLOBAL STATE (NO FAKE DATA - REAL FIREBASE RECORDS ONLY)
-    const ADMIN_PHONE = "9932956815";
-    const ADMIN_PASS = "78764825555";
+    // Admin credentials are verified only by the Cloudflare Worker.
+
     let secretTapCount = 0;
     let secretTapTimer = null;
 
@@ -4696,14 +4734,13 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       } catch (err) { console.warn("Admin login voice unavailable:", err); }
     }
 
-    function verifyAdminLogin() {
+    async function verifyAdminLogin() {
       const phone = document.getElementById("adminLoginPhoneInput").value.trim();
-      const pass = document.getElementById("adminLoginPassInput").value.trim();
-      if (phone === ADMIN_PHONE && pass === ADMIN_PASS) {
-        // Successful login must always dismiss the login overlay.
+      const pass = document.getElementById("adminLoginPassInput").value;
+      try {
+        await pcWorkerAuthenticate("admin", phone, pass, true);
         const loginModal = document.getElementById("adminLoginModal");
         if (loginModal) loginModal.classList.add("hidden");
-        document.body.classList.add("pc-admin-authenticated");
         document.getElementById("mainAppWrapper")?.classList.add("hidden");
         const adminPanel = document.getElementById("adminPanelWrapper");
         if (adminPanel) adminPanel.classList.remove("hidden");
@@ -4715,14 +4752,16 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
           showToast("Login successful. Some dashboard widgets could not load; open a panel tab to retry.");
         }
         pcSpeakAdminLogin("success");
-        showToast("Welcome, Jayanta Kirtaniya!");
-      } else {
+        showToast("Welcome to Public Cab Admin Panel!");
+      } catch (err) {
+        console.error("Admin authentication failed:", err);
         pcSpeakAdminLogin("denied");
-        showToast("Invalid Public Cab owner phone number or password!");
+        showToast(err.message || "Admin login failed.");
       }
     }
 
     function exitAdminPanel() {
+      if (firebase.auth) firebase.auth().signOut().catch(console.warn);
       document.body.classList.remove("pc-admin-authenticated","pc-admin-desktop-mode");
       document.getElementById("adminPanelWrapper").classList.add("hidden");
       document.getElementById("adminLoginPhoneInput").value="";
@@ -4977,35 +5016,35 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       }
     }
 
-    function loginDriver() {
+    async function loginDriver() {
       const phone = document.getElementById("drvLoginPhone").value.trim();
-      const pass = document.getElementById("drvLoginPass").value.trim();
-      const found = Object.values(allDrivers).find(d => d.phone === phone && d.password === pass);
-
-      if (!found) {
-        showToast("Invalid Driver Mobile or Password");
-        return;
-      }
-      if (found.status === "Pending") {
-        showToast("Your ID is Pending Public Cab Verification!");
-        return;
-      }
-      if (["Suspended","Blocked","Deactivated"].includes(found.status)) {
-        showAccountRestriction(found,"driver");
-        return;
-      }
-
-      currentDriverId = found.id;
-      localStorage.setItem("pc_driver_id", found.id);
-      openSection("driverDashboardView");
-      renderDriverDashboard();
-      showToast(`Welcome, ${found.name}!`);
+      const pass = document.getElementById("drvLoginPass").value;
+      try {
+        const authResult = await pcWorkerAuthenticate("driver", phone, pass);
+        const driverId = String(authResult.recordId || authResult.profile?.id || "");
+        if (!driverId) throw new Error("Driver record পাওয়া যায়নি।");
+        let found = authResult.profile || {};
+        try {
+          const snap = await db.ref("drivers/" + driverId).once("value");
+          if (snap.exists()) found = { ...found, ...(snap.val() || {}) };
+        } catch (readError) { console.warn("Driver profile read deferred:", readError); }
+        found.id = driverId;
+        allDrivers[driverId] = found;
+        if (["Pending", "Unverified"].includes(String(found.status || ""))) { showToast("Your ID is Pending Public Cab Verification!"); return; }
+        if (["Suspended", "Blocked", "Deactivated"].includes(String(found.status || ""))) { showAccountRestriction(found, "driver"); return; }
+        currentDriverId = driverId;
+        localStorage.setItem("pc_driver_id", driverId);
+        openSection("driverDashboardView");
+        renderDriverDashboard();
+        showToast(`Welcome, ${found.name || "Driver"}!`);
+      } catch (err) { console.error("Driver login failed:", err); showToast(err.message || "Invalid Driver Mobile or Password"); }
     }
 
     function logoutDriver() {
       stopDriverLocationTracking();
       currentDriverId = null;
       localStorage.removeItem("pc_driver_id");
+      if (firebase.auth) firebase.auth().signOut().catch(console.warn);
       openSection("customerHomeView");
     }
 
@@ -5597,30 +5636,34 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       const id="SRV_"+phone; try { const packed=await pcCompressImageUnder100KB(photo,{maxSide:1600}); if(!packed.dataUrl||packed.dataUrl.length>64*1024)throw new Error("Photo must be saved below 64 KB."); const photoUrl=packed.dataUrl; await db.ref(`serviceProviders/${id}`).set({id,shopName,category,phone,password,address,timing,photoUrl,photoBase64:photoUrl,photoGenerated:false,photoSizeBytes:packed.size,photoMimeType:"image/jpeg",ownerName,startingPrice,workDetails,lat:lat||null,lng:lng||null,isSubscribed:false,status:"Pending",approvalStatus:"Pending",isActive:false,verified:false,createdAt:new Date().toISOString()}); currentServiceId=id; localStorage.setItem("pc_service_id",id); document.getElementById("serviceAuthModal").classList.add("hidden"); showToast("Business registered. Photo saved under 64 KB and sent for Admin approval."); renderServiceProvidersList(); } catch(e){console.error(e);showToast("Registration failed: "+(e.message||"Check Firebase Database connection / rules."));}
     }
 
-    function loginServiceProvider() {
+    async function loginServiceProvider() {
       const phone = document.getElementById("srvLoginPhone").value.trim();
-      const pass = document.getElementById("srvLoginPass").value.trim();
-      const found = Object.values(allServices).find(s => s.phone === phone && s.password === pass);
-      if (!found) {
-        showToast("Invalid Mobile or Password");
-        return;
-      }
-      if(["Suspended","Blocked","Deactivated"].includes(found.status)){
-        showAccountRestriction(found,"service");return;
-      }
-      if(found.status==="Pending"||found.status==="Unverified"){
-        showToast("আপনার ব্যবসার অ্যাকাউন্ট অ্যাডমিন ভেরিফিকেশনের অপেক্ষায় আছে।");return;
-      }
-      currentServiceId = found.id;
-      localStorage.setItem("pc_service_id", found.id);
-      document.getElementById("serviceAuthModal").classList.add("hidden");
-      showToast(`Logged in as ${found.shopName}`);
-      renderServiceProvidersList();
+      const pass = document.getElementById("srvLoginPass").value;
+      try {
+        const authResult = await pcWorkerAuthenticate("service", phone, pass);
+        const serviceId = String(authResult.recordId || authResult.profile?.id || "");
+        if (!serviceId) throw new Error("Service Provider record পাওয়া যায়নি।");
+        let found = authResult.profile || {};
+        try {
+          const snap = await db.ref("serviceProviders/" + serviceId).once("value");
+          if (snap.exists()) found = { ...found, ...(snap.val() || {}) };
+        } catch (readError) { console.warn("Service profile read deferred:", readError); }
+        found.id = serviceId;
+        allServices[serviceId] = found;
+        if (["Suspended", "Blocked", "Deactivated"].includes(String(found.status || ""))) { showAccountRestriction(found, "service"); return; }
+        if (["Pending", "Unverified"].includes(String(found.status || ""))) { showToast("আপনার ব্যবসার অ্যাকাউন্ট অ্যাডমিন ভেরিফিকেশনের অপেক্ষায় আছে।"); return; }
+        currentServiceId = serviceId;
+        localStorage.setItem("pc_service_id", serviceId);
+        document.getElementById("serviceAuthModal")?.classList.add("hidden");
+        showToast(`Logged in as ${found.shopName || found.businessName || "Service Provider"}`);
+        renderServiceProvidersList();
+      } catch (err) { console.error("Service login failed:", err); showToast(err.message || "Invalid Mobile or Password"); }
     }
 
     function logoutServiceProvider() {
       currentServiceId = null;
       localStorage.removeItem("pc_service_id");
+      if (firebase.auth) firebase.auth().signOut().catch(console.warn);
       renderServiceProvidersList();
     }
 
@@ -5826,24 +5869,37 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       });
     }
 
-    function loginPartner() {
+    async function loginPartner() {
       const phone = document.getElementById("ptrLoginPhone").value.trim();
-      const pass = document.getElementById("ptrLoginPass").value.trim();
-      const found = Object.values(allPartners).find(p => p.phone === phone && p.password === pass);
-      if (!found) {
-        showToast("Invalid Partner Phone or Password");
-        return;
-      }
-      currentPartnerId = found.id;
-      currentPartnerRole = found.role;
-      localStorage.setItem("pc_partner_id", found.id);
-      localStorage.setItem("pc_partner_role", found.role);
-      renderPartnerDashboard();
+      const pass = document.getElementById("ptrLoginPass").value;
+      try {
+        const requestedRole = String(currentPartnerRole || localStorage.getItem("pc_partner_role") || "staff").toLowerCase();
+        const authResult = await pcWorkerAuthenticate("partner", phone, pass);
+        const partnerId = String(authResult.recordId || authResult.profile?.id || "");
+        if (!partnerId) throw new Error("Partner record পাওয়া যায়নি।");
+        let found = authResult.profile || {};
+        try {
+          const snap = await db.ref("partners/" + partnerId).once("value");
+          if (snap.exists()) found = { ...found, ...(snap.val() || {}) };
+        } catch (readError) { console.warn("Partner profile read deferred:", readError); }
+        found.id = partnerId;
+        const actualRole = String(found.role || requestedRole).toLowerCase();
+        if (requestedRole === "worker" && actualRole !== "worker") throw new Error("এই অ্যাকাউন্টটি Field Worker নয়।");
+        if (requestedRole !== "worker" && actualRole === "worker") throw new Error("এই অ্যাকাউন্টটি Field Worker প্যানেলের জন্য।");
+        allPartners[partnerId] = found;
+        currentPartnerId = partnerId;
+        currentPartnerRole = actualRole;
+        localStorage.setItem("pc_partner_id", partnerId);
+        localStorage.setItem("pc_partner_role", actualRole);
+        renderPartnerDashboard();
+      } catch (err) { console.error("Partner login failed:", err); showToast(err.message || "Invalid Partner Phone or Password"); }
     }
 
     function logoutPartner() {
       currentPartnerId = null;
       localStorage.removeItem("pc_partner_id");
+      localStorage.removeItem("pc_partner_role");
+      if (firebase.auth) firebase.auth().signOut().catch(console.warn);
       renderPartnerDashboard();
     }
 
@@ -6420,7 +6476,7 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
             <td class="p-2 font-mono">${p.utr}${p.screenshotUrl?`<br><a href="${p.screenshotUrl}" target="_blank" rel="noopener" class="text-blue-700 underline text-[10px] font-bold">View Payment Screenshot</a>`:""}</td>
             <td class="p-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${p.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span></td>
             <td class="p-2">
-              ${p.status === 'Pending' ? `<button onclick="approvePaymentSubmission('${p.id}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[10px] font-bold">Approve & Activate</button>` : 'Done'}
+              ${p.status === 'Pending' ? `<button onclick="approvePaymentSubmission('${p.id}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[10px] font-bold">Approve & Activate</button>` : (String(p.type||'').trim().toLowerCase()==='driver wallet due' && p.status === 'Approving' ? `<button onclick="approvePaymentSubmission('${p.id}')" class="bg-amber-600 text-white px-2.5 py-1 rounded text-[10px] font-bold">Resume Wallet Approval</button>` : 'Done')}
             </td>
           </tr>
         `).join("") || '<tr><td colspan="6" class="p-4 text-center text-gray-400">No payment submissions yet</td></tr>'
@@ -6475,15 +6531,18 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       const gst=Number(snap.gstAmount??booking.gstAmount??0);
       const gstOn=!!(snap.gstEnabled??booking.gstEnabled);
       const gstDriver=gstOn && (snap.gstPayer??booking.gstPayer)==='driver' ? gst : 0;
-      const savedGross=Number(snap.driverEarnings??booking.driverEarnings??0);
+      // Root driverEarnings already deducts driver-paid GST. The legacy snapshot
+      // field does not, so only deduct GST when falling back to that snapshot value.
+      const rootGross=Number(booking.driverEarnings||0);
+      const snapshotGross=Number(snap.driverEarnings||0);
+      const savedGross=rootGross>0?rootGross:(snapshotGross>0?Math.max(0,snapshotGross-gstDriver):0);
       const fallback=Math.max(0,Number(booking.finalFare??booking.fare??0)
         -Number(snap.platformFee??booking.platformFee??0)
         -Number(snap.fixedExtraCharge??booking.fixedExtraCharge??0)
         -Number(snap.extraPerKmTotal??booking.hiddenExtraTotal??0)
         -(gstOn && (snap.gstPayer??booking.gstPayer)!=='driver' ? gst : 0));
       const gross=Math.max(0,savedGross>0?savedGross:((base+extraKm)>0?base+extraKm-gstDriver:fallback));
-      const commission=Math.round(gross*pct)/100;
-      const roundedCommission=Math.round(commission*100)/100;
+      const roundedCommission=Math.round((gross*pct/100)*100)/100;
       if(!(roundedCommission>0)) return;
       const driverRef=db.ref('drivers/'+String(booking.driverId));
       const tx=await driverRef.transaction(d=>{
@@ -6570,10 +6629,11 @@ img,video,canvas,svg{max-width:100%}button,input,select,textarea{max-width:100%;
       const gstOn=!!(snap.gstEnabled??b?.gstEnabled),gstDriver=gstOn&&(snap.gstPayer??b?.gstPayer)==="driver"?gst:0;
       const stored=Number(snap.driverNetEarning??b?.driverNetEarning??0);
       if(stored>0)return stored;
-      const storedGross=Number(snap.driverEarnings??b?.driverEarnings??0);
-      const gross=storedGross>0?storedGross:((base+extra)>0?base+extra:Math.max(0,total-platform-fixed-perKm-(gstOn&&((snap.gstPayer??b?.gstPayer)!=="driver")?gst:0)));
+      const rootGross=Number(b?.driverEarnings||0),snapshotGross=Number(snap.driverEarnings||0);
+      const storedGross=rootGross>0?rootGross:(snapshotGross>0?Math.max(0,snapshotGross-gstDriver):0);
+      const gross=storedGross>0?storedGross:((base+extra)>0?Math.max(0,base+extra-gstDriver):Math.max(0,total-platform-fixed-perKm-(gstOn&&((snap.gstPayer??b?.gstPayer)!=="driver")?gst:0)));
       const commission=Number(snap.driverCommission??b?.driverCommission??0);
-      return Math.max(0,gross-commission-gstDriver);
+      return Math.max(0,gross-commission);
     }
     function pcAdminFormatDate(value){
       if(!value) return "Date not recorded";
@@ -7659,78 +7719,17 @@ Note: Pickup OTP / PIN is not included in this message.`;
       const oldUpi=pcNormalizeUPI(drv.referralUpiId||drv.upiId||"");let reservation=null;try{reservation=await pcReserveDriverIdentity(drv.id,{upiId:upi});await db.ref("drivers/"+drv.id).update({referralUpiId:upi,upiId:upi,upiVerificationStatus:"Format Valid"});if(oldUpi&&oldUpi!==upi)await pcReleaseDriverIdentity(drv.id,{license:"",vehicle:"",upi:pcUniqueIndexKey(oldUpi)});showToast("UPI ID saved. Duplicate check passed.");}catch(e){if(reservation){try{await pcReleaseDriverIdentity(drv.id,reservation);}catch(_){}}showToast(e.message||"UPI ID save হয়নি");}
     }
     async function processReferralBookingCompletion(booking){
-      if(!booking || booking.status!=="Completed" || !booking.id) return;
-      if(appSettings.referralEnabled===false) return;
-      const customerPhone=String(booking.customerPhone||"").replace(/\D/g,"");
-      const driverId=String(booking.driverId||"");
-      const tasks=[];
-      if(customerPhone)tasks.push({role:"Customer",referredId:customerPhone,path:"customers/"+customerPhone});
-      if(driverId)tasks.push({role:"Driver",referredId:driverId,path:"drivers/"+driverId});
-
-      for(const task of tasks){
-        const profileSnap=await db.ref(task.path).once("value"),profile=profileSnap.val()||{};
-        const code=String(profile.referredByCode||"").trim().toUpperCase();if(!code)continue;
-        const prefix=task.role==="Customer"?"customer":"driver";
-        const required=Math.max(1,Number(appSettings[prefix+"ReferralBookingsRequired"]||3));
-        const quota=Math.max(1,Number(appSettings[prefix+"ReferralsPerBonus"]||1));
-        const amount=Math.max(0,Number(appSettings[prefix+"ReferralBonus"]||0));
-
-        const markerRef=db.ref("referralBookingCompletions/"+prefix+"/"+task.referredId+"/"+booking.id);
-        const marker=await markerRef.transaction(current=>{
-          if(current)return;return {bookingId:booking.id,role:task.role,completedAt:booking.completedAt||new Date().toISOString()};
-        });
-        if(!marker.committed)continue;
-
-        const countResult=await db.ref(task.path+"/referralCompletedBookings").transaction(v=>Number(v||0)+1);
-        const completedCount=Number(countResult.snapshot.val()||0);
-        const isQualified=completedCount>=required;
-        await db.ref(task.path).update({referralStatus:isQualified?"Active":"In Progress"});
-
-        if(!isQualified)continue;
-        const [ds,cs,ps]=await Promise.all([db.ref("drivers").once("value"),db.ref("customers").once("value"),db.ref("partners").once("value")]);
-        const sets=[["drivers",ds.val()||{}],["customers",cs.val()||{}],["partners",ps.val()||{}]];
-        let referrer=null,referrerPath="";
-        for(const [node,items] of sets){for(const [key,item] of Object.entries(items)){
-          if(String(item.publicReferralCode||item.referralCode||"").trim().toUpperCase()===code){referrer=item;referrerPath=node+"/"+key;break;}
-        }if(referrer)break;}
-        if(!referrer)continue;
-
-        const qualificationId="QUAL_"+prefix.toUpperCase()+"_"+task.referredId;
-        const qualification=await db.ref("referralRewards/"+qualificationId).transaction(current=>{
-          if(current)return;return {id:qualificationId,referredRole:task.role,referredId:task.referredId,
-            referrerId:referrer.id||referrerPath.split("/").pop(),referrerPath,referralCode:code,
-            completedBookings:completedCount,requiredBookings:required,status:"Active",
-            qualifiedAt:new Date().toISOString(),payoutStatus:"Waiting for referral quota"};
-        });
-        if(!qualification.committed)continue;
-
-        // Each newly qualified referred account increments the inviter's quota exactly once.
-        const quotaRef=db.ref(referrerPath+"/referralQualifiedCount");
-        const quotaResult=await quotaRef.transaction(v=>Number(v||0)+1);
-        const qualifiedTotal=Number(quotaResult.snapshot.val()||0);
-        await db.ref("referralRewards/"+qualificationId).update({referrerQualifiedTotal:qualifiedTotal,quotaRequired:quota});
-        if(qualifiedTotal%quota!==0){
-          await db.ref("referralRewards/"+qualificationId).update({payoutStatus:"Waiting for referral quota"});
-          continue;
-        }
-        if(amount<=0)continue;
-
-        const cycle=Math.floor(qualifiedTotal/quota);
-        const payoutId="REFPAY_"+prefix.toUpperCase()+"_"+String(referrer.id||referrerPath.split("/").pop())+"_C"+cycle;
-        const payoutRef=db.ref("payments/"+payoutId);
-        const payoutResult=await payoutRef.transaction(current=>{
-          if(current)return;return {id:payoutId,userId:referrer.id||referrerPath.split("/").pop(),
-            userRole:referrerPath.split("/")[0]==="drivers"?"Driver":"Customer",
-            amount,upiId:referrer.referralUpiId||referrer.upiId||"",transactionRef:"",
-            type:"referral_payout",purpose:task.role+" referral quota bonus",
-            referralQuota:quota,qualifiedReferralCount:qualifiedTotal,referralCycle:cycle,
-            status:"Pending",completed:false,createdAt:new Date().toISOString()};
-        });
-        if(payoutResult.committed){
-          await db.ref(referrerPath).update({referralEarned:Number(referrer.referralEarned||0)+amount,referralCount:Number(referrer.referralCount||0)+quota});
-          await db.ref("referralRewards").child(qualificationId).update({payoutStatus:"Pending",payoutId});
-        }
-      }
+      if(!booking || !booking.id || String(booking.status||'').toLowerCase()!=='completed') return;
+      const user=window.firebase?.auth?.()?.currentUser;
+      if(!user) throw new Error('Referral recovery: আগে Login করুন।');
+      const token=await user.getIdToken(true);
+      const response=await fetch('https://publiccab-auth.publiccabonline.workers.dev/api/booking/referral-qualification',{
+        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+        body:JSON.stringify({bookingId:String(booking.id)}),cache:'no-store',credentials:'omit'
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok || !result.ok) throw new Error(result.error||'Referral qualification server recovery failed');
+      return result;
     }
     function renderReferralPayoutHistory(role,id){
       const target=role==="driver"?"drvReferralPayoutList":"custReferralPayoutList";const el=document.getElementById(target);if(!el)return;
@@ -9929,10 +9928,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         return Number.isFinite(value) ? Math.max(0, value) : 0;
       }
       var checkbox = document.getElementById(id + "_on");
+      var monthly = ["Room Rental", "Maid", "Physiotherapy"].includes(String(label));
+      var monthlyPrice = read("30");
       controls[categoryKey(label)] = {
+        ...previous,
         displayName: String(label),
         enabled: checkbox ? checkbox.checked === true : previous.enabled !== false,
-        plans: { "1": read("1"), "7": read("7"), "30": read("30") }
+        planMode: monthly ? "monthly" : "flexible",
+        plans: monthly ? { "1": 0, "7": 0, "30": monthlyPrice } : { "1": read("1"), "7": read("7"), "30": monthlyPrice }
       };
     });
     try {
@@ -10325,9 +10328,9 @@ body.pc-admin-desktop-mode #adminPanelWrapper>main{min-width:760px!important}
   if(!$('admTab_pc_broadcast')){
    const sec=document.createElement('section');sec.id='admTab_pc_broadcast';sec.className='adm-tab-section hidden bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-4';
    sec.innerHTML=`<div><h2 class="text-xl font-black text-slate-900">Public Cab Notifications</h2><p class="text-sm text-slate-600 mt-1">Customer, Driver এবং Service Provider-এর স্ক্রিনে বড় ডিজিটাল নোটিফিকেশন পাঠান।</p></div>
-   <div class="rounded-2xl border border-blue-200 bg-blue-50 p-4 space-y-3">
+   <div class="rounded-2xl border border-blue-200 bg-blue-50 p-4 space-y-3"><p class="text-xs text-blue-900">এখান থেকে In-app এবং মোবাইল Browser Push—দুই মাধ্যমেই পাঠানো হবে। ছবি R2 Media storage-এ রাখা হবে।</p>
     <label class="block text-sm font-bold text-slate-800">কাদের কাছে পাঠাবেন?</label>
-    <select id="pcBroadcastAudience" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"><option value="all">সবাই — Customer, Driver ও Service Provider</option><option value="customer">শুধু Customer</option><option value="driver">শুধু Driver</option><option value="serviceProvider">শুধু Service Provider</option></select>
+    <select id="pcBroadcastAudience" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"><option value="all">সবাই — সব Role</option><option value="customer">শুধু Customer</option><option value="driver">শুধু Driver</option><option value="service">শুধু Service Provider</option><option value="partner">শুধু Partner</option><option value="manager">শুধু Manager</option><option value="worker">শুধু Worker</option></select>
     <label class="block text-sm font-bold text-slate-800">নোটিফিকেশনের শিরোনাম</label><input id="pcBroadcastTitle" maxlength="90" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm" placeholder="যেমন: বিশেষ অফার / জরুরি ঘোষণা">
     <label class="block text-sm font-bold text-slate-800">আপনার মেসেজ</label><textarea id="pcBroadcastMessage" rows="5" maxlength="2500" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm" placeholder="এখানে সম্পূর্ণ বার্তা লিখুন..."></textarea>
     <label class="block text-sm font-bold text-slate-800">ছবি (ঐচ্ছিক)</label><input id="pcBroadcastImage" type="file" accept="image/*" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm">
@@ -10357,14 +10360,19 @@ body.pc-admin-desktop-mode #adminPanelWrapper>main{min-width:760px!important}
    if(!window.firebase?.apps?.length)throw new Error('Firebase সংযোগ পাওয়া যায়নি।');
    const db=firebase.database(),id='NOTICE_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
    let imageUrl='';
+   const adminUser=firebase.auth?.().currentUser;if(!adminUser)throw new Error('Admin session পাওয়া যায়নি। আবার Login করুন।');
+   const idToken=await adminUser.getIdToken(true);
    if(file){
-    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-    const ref=firebase.storage().ref('publicCabNotifications/'+id+'/'+safe);
-    const up=await ref.put(file,{contentType:file.type});imageUrl=await up.ref.getDownloadURL();
+    const fd=new FormData();fd.append('file',file,file.name);
+    const mediaRes=await fetch('https://publiccab-auth.publiccabonline.workers.dev/api/push/media',{method:'POST',headers:{'Authorization':'Bearer '+idToken},body:fd});
+    const media=await mediaRes.json().catch(()=>({}));if(!mediaRes.ok||!media.ok)throw new Error(media.error||'ছবি আপলোড হয়নি।');imageUrl=media.url;
    }
-   await db.ref('broadcastNotifications/'+id).set({id,title:title||'Public Cab Notice',message,audience,imageUrl,active:true,createdAt:new Date().toISOString(),createdBy:'Public Cab'});
+   const notice={id,title:title||'Public Cab Notice',message,audience,imageUrl,active:true,createdAt:new Date().toISOString(),createdBy:'Public Cab'};
+   await db.ref('broadcastNotifications/'+id).set(notice);
+   let push={ok:false,sent:0,failed:0,error:'Push service unavailable'};
+   try{const pushRes=await fetch('https://publiccab-auth.publiccabonline.workers.dev/api/push/send',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({title:notice.title,message,audience,imageUrl,noticeId:id})});push=await pushRes.json().catch(()=>({ok:false,error:'Invalid Worker response'}));if(!!pushRes.ok)push.ok=false;}catch(pushError){push={ok:false,error:pushError.message||'Network error'};}
    $('pcBroadcastTitle').value='';$('pcBroadcastMessage').value='';$('pcBroadcastImage').value='';$('pcBroadcastPreview').style.display='none';
-   status.textContent='নোটিফিকেশন সফলভাবে পাঠানো হয়েছে।';
+   status.textContent=push.ok?('সফল: In-app notice সংরক্ষিত; Push পাঠানো হয়েছে '+Number(push.sent||0)+' জনকে। Failed: '+Number(push.failed||0)):('In-app notice সংরক্ষিত হয়েছে, কিন্তু Mobile Push পাঠানো যায়নি: '+(push.error||'Push service configuration পরীক্ষা করুন।'));
   }catch(e){status.textContent='পাঠানো যায়নি: '+(e.message||e)}
   finally{btn.disabled=false;btn.textContent='নোটিফিকেশন পাঠান'}
  }
@@ -10465,5 +10473,228 @@ body { overflow-x:auto !important; -webkit-text-size-adjust:100%; }
 }
 @media(prefers-reduced-motion:reduce){#driverDashboardView:not(.pc-driver-has-incoming):not(.pc-driver-has-active-ride) #drvTab_home .pc-search-stage img.pc-search-car{animation:none!important}}
 </style>
+
+<script id="pc-exact-wallet-payment-client-v1-inline">
+(function(){
+  'use strict';
+  if (window.__PC_EXACT_WALLET_PAYMENT_CLIENT_V1__) return;
+  window.__PC_EXACT_WALLET_PAYMENT_CLIENT_V1__ = true;
+  const WORKER = 'https://publiccab-auth.publiccabonline.workers.dev';
+  const $ = id => document.getElementById(id);
+  function notify(message){
+    if(typeof window.showToast==='function') window.showToast(message);
+    else if(typeof window.notify==='function') window.notify(message);
+    else alert(message);
+  }
+  async function workerPost(path, body){
+    const auth = window.firebase?.auth?.();
+    const user = auth?.currentUser;
+    if(!user) throw new Error('আগে Driver/Admin অ্যাকাউন্টে Login করুন।');
+    const token = await user.getIdToken(true);
+    const response = await fetch(WORKER + path, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify(body), cache:'no-store', credentials:'omit'
+    });
+    const result = await response.json().catch(()=>({}));
+    if(!response.ok || !result.ok) throw new Error(result.error || 'Server payment request failed.');
+    return result;
+  }
+  async function submitExactWalletPayment(){
+    const driverId = String(window.currentDriverId || (typeof currentDriverId!=='undefined' ? currentDriverId : '') || '');
+    const drivers = window.allDrivers || (typeof allDrivers!=='undefined' ? allDrivers : {});
+    const driver = drivers?.[driverId];
+    const amountRaw = $('drvPayAmountInput')?.value;
+    const amount = Number(amountRaw);
+    const utr = String($('drvPayUtrInput')?.value || '').trim();
+    if(!driver || !driverId) throw new Error('Driver account পাওয়া যায়নি। আবার Login করুন।');
+    if(!Number.isFinite(amount) || amount<=0 || !utr) throw new Error('সম্পূর্ণ Wallet Due-এর সঠিক Amount ও UTR দিন।');
+    if(typeof window.pcPaymentWhatsAppWarning==='function' && !(await window.pcPaymentWhatsAppWarning())) return;
+    const waTab = window.open('about:blank','_blank');
+    try{
+      const result = await workerPost('/api/driver/wallet-payment',{amount,utr,proofMethod:'WhatsApp direct'});
+      const settings = window.appSettings || (typeof appSettings!=='undefined' ? appSettings : {});
+      const message = [
+        'PUBLIC CAB — DRIVER WALLET PAYMENT',
+        'Driver: '+String(driver.name||driver.fullName||''),
+        'Driver ID: '+driverId,
+        'Phone: '+String(driver.phone||''),
+        'Amount: ₹'+Number(result.amount).toFixed(2),
+        'UTR / Transaction ID: '+utr,
+        'Payment ID: '+result.paymentId,
+        '',
+        'Please verify the UTR and payment screenshot.'
+      ].join('\n');
+      try {
+        if(typeof window.pcOpenPaymentWhatsApp==='function'){
+          window.pcOpenPaymentWhatsApp(settings.whatsappNumber||settings.supportPhone,message,waTab);
+        } else if(typeof window.pcOpenConfiguredWhatsAppGroup==='function'){
+          await window.pcOpenConfiguredWhatsAppGroup('payment',message,waTab);
+        } else {
+          if(waTab) waTab.close();
+          notify('Payment Request জমা হয়েছে। Payment ID: '+result.paymentId+'। WhatsApp যোগাযোগ সেট করা নেই।');
+          return result;
+        }
+      } catch(waError) {
+        if(waTab) waTab.close();
+        notify('Payment Request জমা হয়েছে, কিন্তু WhatsApp খোলা যায়নি। Payment ID: '+result.paymentId);
+        return result;
+      }
+      notify('Payment Request জমা হয়েছে। Wallet এখনো শূন্য হয়নি। Admin Approval-এর অপেক্ষা করুন।');
+      return result;
+    } catch(error){
+      if(waTab) waTab.close();
+      throw error;
+    }
+  }
+  async function approveExactWalletPayment(paymentId, fallback){
+    const database = window.db || (typeof db!=='undefined' ? db : null);
+    if(!database) throw new Error('Firebase Database connection পাওয়া যায়নি।');
+    const snap = await database.ref('payments/'+paymentId).once('value');
+    const payment = snap.val();
+    if(!payment) throw new Error('Payment record পাওয়া যায়নি।');
+    const isWallet = String(payment.type||'').trim().toLowerCase()==='driver wallet due';
+    if(!isWallet) return fallback ? fallback(paymentId) : undefined;
+    if(String(payment.status||'')!=='Pending' && String(payment.status||'')!=='Approving'){
+      if(payment.status==='Approved' && payment.walletCleared===true){notify('এই Wallet Payment আগেই Approve হয়েছে।');return {duplicate:true};}
+      throw new Error('এই Payment আর Pending নেই।');
+    }
+    if(typeof window.pcDigitalConfirm==='function'){
+      if(!(await window.pcDigitalConfirm('Driver-এর সম্পূর্ণ Unified Wallet Due-এর সমান পেমেন্ট যাচাই করে Approve করবেন?','Wallet Payment Approve','warning'))) return;
+    } else if(!confirm('Driver-এর সম্পূর্ণ Unified Wallet Due-এর সমান পেমেন্ট যাচাই করে Approve করবেন?')) return;
+    const result = await workerPost('/api/admin/driver-wallet-payment/approve',{paymentId:String(paymentId)});
+    if(window.allPayments?.[paymentId]) Object.assign(window.allPayments[paymentId],{status:'Approved',walletCleared:true,approvedAt:Date.now()});
+    notify('Wallet Payment Approved। Unified Wallet ₹0 হয়েছে। Driver-কে অন্যান্য শর্ত পূরণ করে নিজে Online হতে হবে।');
+    return result;
+  }
+  const oldSubmit = window.submitDriverWalletPayment;
+  window.submitDriverWalletPayment = async function(){
+    try{return await submitExactWalletPayment();}
+    catch(error){notify(error.message||'Wallet Payment জমা হয়নি।');throw error;}
+  };
+  window.submitDriverWalletPayment.__pcExactWalletPayment = true;
+
+  const oldApproveSubmission = window.approvePaymentSubmission;
+  window.approvePaymentSubmission = async function(paymentId){
+    try{return await approveExactWalletPayment(paymentId,oldApproveSubmission);}
+    catch(error){notify(error.message||'Payment Approval হয়নি।');throw error;}
+  };
+  window.approvePaymentSubmission.__pcExactWalletPayment = true;
+
+  const oldApprove = window.approvePayment;
+  window.approvePayment = async function(paymentId){
+    try{return await approveExactWalletPayment(paymentId,oldApprove);}
+    catch(error){notify(error.message||'Payment Approval হয়নি।');throw error;}
+  };
+  window.approvePayment.__pcExactWalletPayment = true;
+
+  // Legacy manual clearing bypass is disabled. Only the authenticated Worker approval may clear dues.
+  window.adminResetDriverWallet = function(){
+    notify('নিরাপত্তার কারণে সরাসরি Wallet Clear বন্ধ। Driver-এর পূর্ণ Payment Request Approve করুন।');
+    return false;
+  };
+})();
+
+</script>
+
+<script id="pc-server-referral-payout-client-v1">
+(function(){
+  'use strict';
+  if(window.__PC_SERVER_REFERRAL_PAYOUT_CLIENT_V1__) return;
+  window.__PC_SERVER_REFERRAL_PAYOUT_CLIENT_V1__ = true;
+  const WORKER = 'https://publiccab-auth.publiccabonline.workers.dev';
+  async function post(path, body){
+    const user = window.firebase?.auth?.()?.currentUser;
+    if(!user) throw new Error('আগে Admin অ্যাকাউন্টে Login করুন।');
+    const token = await user.getIdToken(true);
+    const response = await fetch(WORKER + path, {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body:JSON.stringify(body), cache:'no-store', credentials:'omit'});
+    const data = await response.json().catch(()=>({}));
+    if(!response.ok || !data.ok) throw new Error(data.error || 'Server request failed');
+    return data;
+  }
+  function notify(message){ if(typeof window.showToast==='function') window.showToast(message); else alert(message); }
+  window.adminCreateReferralPayout = async function(){
+    try{
+      const userId = String(document.getElementById('refPayUser')?.value||'').trim();
+      const amount = Number(document.getElementById('refPayAmount')?.value);
+      const upiId = String(document.getElementById('refPayUpi')?.value||'').trim();
+      if(!userId || !Number.isFinite(amount) || amount<=0 || !upiId) throw new Error('User ID, valid amount and UPI ID দিন।');
+      const result = await post('/api/admin/referral-payout/create',{userId,amount,upiId});
+      const amountEl=document.getElementById('refPayAmount'); if(amountEl) amountEl.value='';
+      notify('Referral payout Pending হিসেবে তৈরি হয়েছে। ID: '+result.paymentId);
+      if(typeof window.renderAdminDashboard==='function') window.renderAdminDashboard();
+      return result;
+    }catch(e){notify(e.message||'Referral payout তৈরি হয়নি।'); throw e;}
+  };
+  window.adminConfirmReferralPayout = async function(id){
+    try{
+      const payments=window.allPayments || (typeof allPayments!=='undefined'?allPayments:{});
+      const p=payments?.[id];
+      if(!p || p.type!=='referral_payout') throw new Error('Referral payout record পাওয়া যায়নি।');
+      if(p.status==='Completed'){notify('এই payout আগেই Completed হয়েছে।'); return {duplicate:true};}
+      if(p.status!=='Pending' && p.status!=='Processing') throw new Error('শুধু Pending payout confirm করা যাবে।');
+      const ask = typeof window.pcDigitalPrompt==='function' ? await window.pcDigitalPrompt('পেমেন্ট পাঠানোর পর UPI UTR / Transaction Reference লিখুন:','','Payout UTR','UTR / Transaction ID') : prompt('UPI UTR / Transaction Reference লিখুন:');
+      const utr=String(ask||'').trim(); if(!utr) return;
+      const result=await post('/api/admin/referral-payout/confirm',{paymentId:String(id),utr});
+      if(p) Object.assign(p,{status:'Completed',completed:true,transactionRef:utr,confirmedBy:'Admin'});
+      notify('Referral payout server থেকে Completed হয়েছে।');
+      if(typeof window.renderAdminDashboard==='function') window.renderAdminDashboard();
+      return result;
+    }catch(e){notify(e.message||'Referral payout confirm হয়নি।'); throw e;}
+  };
+})();
+</script>
+
+<script id="pc-server-booking-completion-client-v1">
+(function(){
+ 'use strict'; if(window.__PC_SERVER_BOOKING_COMPLETION_CLIENT_V1__)return; window.__PC_SERVER_BOOKING_COMPLETION_CLIENT_V1__=true;
+ const WORKER='https://publiccab-auth.publiccabonline.workers.dev';
+ async function post(bookingId){
+  const user=window.firebase?.auth?.()?.currentUser; if(!user)throw new Error('আগে Login করুন।');
+  const token=await user.getIdToken(true);
+  const response=await fetch(WORKER+'/api/booking/complete',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({bookingId:String(bookingId)}),cache:'no-store',credentials:'omit'});
+  const result=await response.json().catch(()=>({})); if(!response.ok||!result.ok)throw new Error(result.error||'Server booking completion failed'); return result;
+ }
+ function notify(s){if(typeof window.showToast==='function')window.showToast(s);else alert(s);}
+ window.pcServerCompleteBooking=async function(id){
+  try{const result=await post(id);const completed=result.bookingId;
+   const booking=window.allBookings?.[completed];if(booking){booking.status='Completed';booking.earningsApplied=true;booking.driverNetEarning=result.amounts?.net;booking.driverCommission=result.amounts?.commission;}
+   if(typeof window.processReferralBookingCompletion==='function'&&booking){try{await window.processReferralBookingCompletion(booking);}catch(e){console.error('Referral completion needs recovery:',e);}}
+   if(typeof window.renderAdminDashboard==='function')window.renderAdminDashboard();
+   if(typeof window.renderDriverDashboard==='function')window.renderDriverDashboard();
+   notify('Booking Completed. Server Finance Posting: '+result.financeState+'.');return result;
+  }catch(e){notify('Booking completion: '+(e.message||e));throw e;}
+ };
+ window.confirmDriverFareCollected=async function(){
+  const id=window.pendingFareCollection||(typeof pendingFareCollection!=='undefined'?pendingFareCollection:'');
+  if(!id){notify('Booking ID পাওয়া যায়নি।');return;}
+  try{await window.pcServerCompleteBooking(id);if(typeof window.cancelFareCollectionPrompt==='function')window.cancelFareCollectionPrompt();}
+  catch(e){console.error(e);}
+ };
+ window.adminMarkBookingCompleted=async function(id){return window.pcServerCompleteBooking(id);};
+})();
+</script>
+
+<script id="pc-server-driver-online-status-v1">
+(function(){
+ 'use strict';
+ const WORKER='https://publiccab-auth.publiccabonline.workers.dev';
+ async function setOnline(online){
+  const auth=window.firebase?.auth?.(); const user=auth?.currentUser;
+  if(!user) throw new Error('আগে Driver অ্যাকাউন্টে Login করুন।');
+  const token=await user.getIdToken(true);
+  const response=await fetch(WORKER+'/api/driver/online-status',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({online:!!online}),cache:'no-store',credentials:'omit'});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok) throw new Error(result.error||'Server Online status update rejected');
+  const id=window.currentDriverId||(typeof currentDriverId!=='undefined'?currentDriverId:'');
+  if(id&&window.allDrivers?.[id]){window.allDrivers[id].isOnline=!!online;window.allDrivers[id].online=!!online;}
+  if(online){if(typeof window.startDriverLocationTracking==='function')window.startDriverLocationTracking();}
+  else if(typeof window.stopDriverLocationTracking==='function')window.stopDriverLocationTracking();
+  if(typeof window.showToast==='function')window.showToast(online?'You are now ONLINE':'You are now OFFLINE');
+  return result;
+ }
+ window.setDriverOnlineStatus=function(online){return setOnline(online).catch(e=>{if(typeof window.showToast==='function')window.showToast(e.message||'Online status update হয়নি।');else alert(e.message||e);throw e;});};
+})();
+</script>
 </body>
 </html>
