@@ -400,6 +400,24 @@ function notify(message){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>toast.classList.remove("show"),4200);
 }
+function pcWhatsAppUrl(value){
+  const raw=String(value||"").trim();
+  if(!raw) return "";
+  // Accept an existing official WhatsApp URL.
+  if(/^https?:\\/\\/(?:wa\\.me|api\\.whatsapp\\.com|web\\.whatsapp\\.com)\\//i.test(raw)) return raw;
+  // Accept a phone number with spaces, +, brackets or hyphens.
+  const digits=raw.replace(/\\D/g,"");
+  if(digits.length<10 || digits.length>15) return "";
+  return "https://wa.me/"+digits;
+}
+function pcOpenWhatsApp(){
+  const url=pcWhatsAppUrl(PUBLIC_CAB_LINKS.whatsapp);
+  if(!url){
+    notify("সঠিক WhatsApp নম্বর বা wa.me লিংক Firebase-এ সেভ করুন।");
+    return;
+  }
+  window.open(url,"_blank","noopener,noreferrer");
+}
 function openDestination(kind){
   const url = PUBLIC_CAB_LINKS[kind];
   if(url){
@@ -448,13 +466,11 @@ document.querySelectorAll("[data-category]").forEach(el=>{
 });
 document.getElementById("whatsapp-support").addEventListener("click",ev=>{
   ev.preventDefault();
-  if(PUBLIC_CAB_LINKS.whatsapp) window.open(PUBLIC_CAB_LINKS.whatsapp,"_blank","noopener,noreferrer");
-  else notify("Public Cab-এর অফিসিয়াল WhatsApp Support নম্বর এখনও সংযুক্ত করা হয়নি।");
+  pcOpenWhatsApp();
 });
 document.getElementById("floating-wa").addEventListener("click",ev=>{
   ev.preventDefault();
-  if(PUBLIC_CAB_LINKS.whatsapp) window.open(PUBLIC_CAB_LINKS.whatsapp,"_blank","noopener,noreferrer");
-  else document.getElementById("support").scrollIntoView({behavior:"smooth"});
+  pcOpenWhatsApp();
 });
 
 document.querySelectorAll("[data-business-enquiry]").forEach(el=>{
